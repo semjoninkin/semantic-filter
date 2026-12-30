@@ -150,3 +150,9 @@
   status: candidate
   keep: mathematical sense (a chosen section, vector, gauge, embedding); code identifiers
   note: avoid in instructions to the reader; prefer "prefer" or a description such as "the variant depends on the hardware"
+- word: lies
+  category: ambiguity
+  source: intuition
+  status: candidate
+  keep: mathematical sense (a point lies in a subspace, the spectrum lies on a line)
+  note: in folder descriptions "lies in" can also read as "tells untruths"; prefer "is placed in", e.g. "each numbered sub-bridge is placed in a separate subfolder"
