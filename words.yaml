@@ -156,3 +156,9 @@
   status: candidate
   keep: mathematical sense (a point lies in a subspace, the spectrum lies on a line)
   note: in folder descriptions "lies in" can also read as "tells untruths"; prefer "is placed in", e.g. "each numbered sub-bridge is placed in a separate subfolder"
+- word: relies
+  category: dependence
+  source: repository review
+  status: replace where the sense is a code dependency
+  keep: an argument or proof that rests on a source, a theorem or an axiom (relies on the axiom of choice)
+  note: a script that uses a module imports it; "imports" states the mechanism, "relies on" adds a nuance of dependence
