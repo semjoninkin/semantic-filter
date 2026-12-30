@@ -21,3 +21,9 @@
 - `alex`: [alex](https://alexjs.com/), list of insensitive or problematic wording.
 - `proselint`: [proselint](https://github.com/amperser/proselint), rules collected from editorial style guides.
 - `computer-experiment`: [Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment). Shows that "numerical experiment" is an established term.
+
+## Statistics and corpora
+
+- `benjamini-hochberg-1995`: Yoav Benjamini and Yosef Hochberg, "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing", *Journal of the Royal Statistical Society: Series B* 57(1), 1995.
+- `arxiv`: [arXiv](https://arxiv.org/), source of scientific abstracts for the neutral corpus.
+- `huggingface`: [Hugging Face](https://huggingface.co/), host of open-weight models.

@@ -43,6 +43,16 @@ The text under review contains a finite vocabulary (the first target repository 
 2. For the candidate words from [words.yaml](words.yaml), measure how far their vector neighbours in the repository texts shift toward subordination and control compared with a neutral corpus.
 3. Set the anomaly threshold statistically, not by eye. For example, a word is flagged when its shift exceeds two standard deviations. Everything below the threshold stays unmarked, and work continues.
 
+#### Safeguards
+
+1. **Multiple testing.** With about 6,000 words and a threshold of two standard deviations, roughly 5 % of the words, more than a hundred, exceed the threshold by chance alone. The threshold therefore controls the false discovery rate (Benjamini–Hochberg procedure), and the shifts are compared with those of random word sets.
+2. **Comparable neutral corpus.** The neutral corpus consists of scientific prose, for example arXiv abstracts, rather than general text such as Wikipedia. Otherwise the filter flags scientific style instead of subordination and control.
+3. **Agreement of models.** Two or three different open-weight models are run; a word is flagged only when the models agree.
+4. **Rare words.** The mean vector of a rare word is noisy. A word needs a minimum number of occurrences, or its shift carries a confidence interval (for example by bootstrap).
+5. **Control set.** Before any real run, the method is checked on a control set: clearly instrumental words have to be flagged, and clearly neutral words have to pass.
+6. **Replacements.** For each flagged word, the filter proposes neutral alternatives from WordNet.
+7. **Reproducibility.** Model versions, corpus versions and random seeds are pinned, so that every run can be repeated.
+
 ### 4. Linters
 
 Accepted words can be turned into a style package for [Vale](https://vale.sh/), so that any repository can check its texts in CI. [alex](https://alexjs.com/) and [proselint](https://github.com/amperser/proselint) give further external rules.
@@ -54,8 +64,8 @@ Many listed words are also established terms in mathematics, physics or computin
 ## Stages
 
 1. **Three decisions** before any run:
-   - the open-weight model for contextual vectors (for example BERT or RoBERTa, with weights on Hugging Face under open licenses);
-   - the neutral corpus (for example WikiText from Wikipedia);
+   - the open-weight models for contextual vectors (two or three, for example BERT and RoBERTa, with weights on Hugging Face under open licenses);
+   - the neutral corpus of scientific prose (for example arXiv abstracts);
    - the subordination-and-control direction, defined externally through anchor words with high and low dominance scores from the NRC VAD Lexicon.
 2. **Script** in this repository, run in GitHub Actions CI, so that every run is reproducible.
 3. **Review** of the words above the threshold, then an update of [words.yaml](words.yaml).
@@ -75,4 +85,4 @@ Lexicons are not copied into this repository, because they carry their own licen
 
 ## Status
 
-Draft. Neither the lexicon filter nor the contextual embedding method has been run yet. The model and the neutral corpus are not chosen yet. Words marked `candidate` are still under discussion.
+Draft. Neither the lexicon filter nor the contextual embedding method has been run yet. The models and the neutral corpus are not chosen yet. Words marked `candidate` are still under discussion.
