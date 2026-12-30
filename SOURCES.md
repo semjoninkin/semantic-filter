@@ -28,6 +28,15 @@
 - `arxiv`: [arXiv](https://arxiv.org/), source of scientific abstracts for the neutral corpus.
 - `huggingface`: [Hugging Face](https://huggingface.co/), host of open-weight models.
 
+## Text preparation
+
+- `nltk`: [NLTK (Natural Language Toolkit)](https://www.nltk.org/), Python library for natural language processing; Steven Bird, Ewan Klein and Edward Loper, *Natural Language Processing with Python*, O'Reilly, 2009. License: Apache 2.0. Role: preparation stage before the contextual embedding method, working on text only:
+  - tokenization: splitting the prose into sentences and words;
+  - lemmatization: reducing inflected forms to a base form (WordNet lemmatizer), so that each word is counted once;
+  - [WordNet](https://wordnet.princeton.edu/) access: synonyms and related words for expanding the candidate list (see `wordnet`);
+  - VADER: rule-based sentiment analyzer for tonality (C. J. Hutto and Eric Gilbert, "VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text", ICWSM 2014).
+- NLTK computes no contextual vectors; it prepares the word list for the models below.
+
 ## Models for contextual vectors
 
 - `bert`: Jacob Devlin, Ming-Wei Chang, Kenton Lee and Kristina Toutanova, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding", NAACL 2019, [arXiv:1810.04805](https://arxiv.org/abs/1810.04805). Open weights, for example [bert-base-uncased](https://huggingface.co/google-bert/bert-base-uncased) (Apache 2.0).
