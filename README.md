@@ -84,12 +84,18 @@ Phrases are recorded as single entries when the problem lies in the combination,
 
 #### Categories
 
-- **instrumentality**: treats something as a means to be used or owned (use, tool, resource, object).
-- **personal voice**: refers to the authors or addresses the reader (we, our, you). The work is described impersonally.
-- **imperative toward the reader**: commands the reader (choose, need to, must). Instructions describe how things work.
-- **dependence**: wording that adds a nuance of dependence where a mechanism can be named (relies on a module, which is an import).
-- **ambiguity**: wording with a second, unintended reading (lies in a subfolder).
-- Other categories (control, violence, hierarchy) come from the sources listed in [SOURCES.md](SOURCES.md).
+- **instrumentality**: treats something as a means to be used (use, tool, resource, object, user).
+- **ownership**: implies possession (own, its own).
+- **fungibility**: treats parts as replaceable without regard to their nature (interchangeable).
+- **control and force**: domination or restriction (force, control, dominant, power, constrain).
+- **coercion**: obligation imposed on the reader (need to, must).
+- **harm and conflict**: violent or hostile imagery (target, attack, destroy).
+- **programming jargon**: violent or hierarchical computing terms (kill, execute, abort, master, slave).
+- **personal voice**: refers to the authors or addresses the reader (we, our own, you). The work is described impersonally.
+- **imperative toward the reader**: commands the reader (choose). Instructions describe how things work.
+- **dependence**: adds a nuance of dependence where a mechanism can be named (relies on a module, which is an import).
+- **ambiguity**: has a second, unintended reading (lies in a subfolder).
+- **technical term**, **reflexive pronoun**: categories of `cleared` words (embedded, itself).
 
 ## Technical senses
 

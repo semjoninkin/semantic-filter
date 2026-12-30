@@ -140,7 +140,7 @@
   status: candidate
   note: suspicious combination, e.g. "contains its own module"; prefer "contains a separate copy of the module"
 - word: our own
-  category: first person
+  category: personal voice
   source: intuition
   status: candidate
   note: authorship trace, e.g. "our own framework"; prefer "the present framework"
