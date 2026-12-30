@@ -39,6 +39,8 @@ The text under review contains a finite vocabulary (the first target repository 
 
 ### 3. Contextual embedding method (critical)
 
+Before the method runs, the words are prepared with [NLTK](https://www.nltk.org/) (Apache 2.0): tokenization, lemmatization, WordNet synonyms for the candidate list, and VADER for tonality. Details are in [SOURCES.md](SOURCES.md).
+
 1. Pass the ~6,000 distinct words of the repository under review through embeddings from open-weight models, and compute a mean-context vector for each word.
 2. For the candidate words from [words.yaml](words.yaml), measure how far their vector neighbours in the repository texts shift toward subordination and control compared with a neutral corpus.
 3. Set the anomaly threshold statistically, not by eye. For example, a word is flagged when its shift exceeds two standard deviations. Everything below the threshold stays unmarked, and work continues.
