@@ -251,3 +251,9 @@
   source: intuition
   status: candidate
   keep: quoted text from cited sources
+- word: measure
+  category: technical term
+  source: intuition
+  status: cleared
+  keep: all physical and mathematical senses; measure theory (Haar measure), measured values of real data (EHT, Fermi velocity in experiments), the quantum measurement problem, a synchronization measure
+  note: 'carries no subordination; "synthesis" means combining parts and is not a replacement; for values produced by a script, "computed" is more precise than "measured"'
