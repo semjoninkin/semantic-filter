@@ -192,3 +192,9 @@
   status: candidate
   keep: established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)
   note: outside fixed terms it implies use and ownership; prefer "structure", "entity" or a concrete name, e.g. "one structure in three languages" instead of "one object in three languages"
+- word: self
+  category: technical term
+  source: intuition
+  status: cleared
+  keep: all senses; self-dual, self-adjoint, self-similar, self-organized, self-consistent, self-referential, self-synchronization
+  note: describes a structure that refers to, maps to or organizes itself, which is the subject of the reviewed work and of this method; carries no ownership, control or personal voice
