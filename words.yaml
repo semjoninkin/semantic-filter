@@ -1,5 +1,6 @@
 # status: candidate = still under discussion
 # source: key from SOURCES.md, or "intuition"
+# keep: senses in which the word stays unchanged (technical terms); only other senses are flagged
 
 - word: use
   category: instrumentality
@@ -57,6 +58,7 @@
   category: harm and conflict
   source: intuition
   status: candidate
+  keep: target space or target category of a map
 - word: kill
   category: programming jargon
   source: intuition
@@ -73,6 +75,7 @@
   category: programming jargon
   source: google-style
   status: candidate
+  keep: master equation
 - word: slave
   category: programming jargon
   source: google-style
@@ -91,22 +94,27 @@
   category: control and force
   source: intuition
   status: candidate
+  keep: physical force (Newtonian mechanics, field theory)
 - word: control
   category: control and force
   source: intuition
   status: candidate
+  keep: control parameter, control theory
 - word: dominant
   category: control and force
   source: intuition
   status: candidate
+  keep: dominant eigenvalue, dominant term, dominant weight
 - word: power
   category: control and force
   source: intuition
   status: candidate
+  keep: exponent, power series, power law, physical power
 - word: constrain
   category: control and force
   source: intuition
   status: candidate
+  keep: constraint in mathematics and physics
 - word: attack
   category: harm and conflict
   source: intuition
@@ -119,3 +127,4 @@
   category: instrumentality
   source: intuition
   status: candidate
+  keep: pair production and other physical terms

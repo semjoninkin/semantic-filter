@@ -12,6 +12,11 @@ A list of English words that can be technically correct yet carry an unintended 
 1. Start from seed words and from the notions in the sources listed in [SOURCES.md](SOURCES.md).
 2. Collect the distinct words of the text under review and filter them through annotated lexicons; only flagged words are reviewed by hand.
 3. Record every accepted word in [words.yaml](words.yaml) with its category and source. A word without an external source is marked `intuition`.
+4. For each word, record in `keep` the technical senses that stay unchanged, so only the unintended senses are flagged.
+
+## Technical senses
+
+Many listed words are also established terms in mathematics, physics or computing, for example *force* in mechanics or *power* in "power series". The optional `keep` field of a word lists the senses in which it stays unchanged. A review flags only the other senses, for example "force the user".
 
 ## Files
 
