@@ -1,4 +1,4 @@
-# status: candidate = still under discussion
+# status: candidate = still under discussion; cleared = reviewed and not a problem, listed so it is not reviewed again
 # source: key from SOURCES.md, or "intuition"
 # keep: senses in which the word stays unchanged (technical terms); only other senses are flagged
 
@@ -162,3 +162,27 @@
   status: candidate
   keep: an argument or proof that rests on a source, a theorem or an axiom (relies on the axiom of choice)
   note: a script that uses a module imports it; "imports" states the mechanism, "relies on" adds a nuance of dependence
+- word: we
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+  note: also covers "our", "us", "I", "my"; describe the work impersonally, e.g. "the present framework" instead of "our own framework"
+- word: you
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+  note: also covers "your"; address the reader impersonally, e.g. "the variant depends on the hardware" instead of "choose your variant"
+- word: embedded
+  category: technical term
+  source: intuition
+  status: cleared
+  keep: mathematical embedding (a smoothly embedded disk, an embedded subcategory); content shown inside a page (an embedded diagram)
+  note: carries no subordination or control; the repository name "embeddings" uses the same mathematical sense
+- word: itself
+  category: reflexive pronoun
+  source: intuition
+  status: cleared
+  keep: all senses; also covers "themselves", "himself", "herself"
+  note: in the repository it refers to objects (a script, a manifold, a group) or to cited scientists in the third person, not to the authors or the reader
