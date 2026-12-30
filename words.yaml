@@ -144,3 +144,9 @@
   source: intuition
   status: candidate
   note: authorship trace, e.g. "our own framework"; prefer "the present framework"
+- word: choose
+  category: control and force
+  source: intuition
+  status: candidate
+  keep: mathematical sense (a chosen section, vector, gauge, embedding); code identifiers
+  note: avoid in instructions to the reader; prefer "prefer" or a description such as "the variant depends on the hardware"
