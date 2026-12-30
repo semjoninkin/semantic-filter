@@ -1,37 +1,78 @@
 # vocabulary-filter
 
-A list of English words that can be technically correct yet carry an unintended meaning in technical and scientific prose, together with the external sources each word comes from.
+A list of English words that can be technically correct yet carry an unintended meaning in technical and scientific prose, together with the external sources each word comes from, and the methodology for reviewing texts against the list.
 
 ## Purpose
 
-- Words such as *use*, *tool*, *utilize* and *utility* describe something as a mere means. The list collects such words so texts can be reviewed against it.
+- Words such as *use*, *tool*, *utilize* and *utility* describe something as a mere means. The list collects such words so that texts can be reviewed against it.
 - The list is not a ban list. Scientific terms, code identifiers, formulas, paper titles and quotations stay unchanged.
+- The review relies on external sources rather than on the judgement of a single reader: no reader is an oracle, and no one can check the whole English dictionary by hand.
 
-## Method
+## Background
 
-1. Start from seed words and from the notions in the sources listed in [SOURCES.md](SOURCES.md).
-2. Collect the distinct words of the text under review and filter them through annotated lexicons; only flagged words are reviewed by hand.
-3. Record every accepted word in [words.yaml](words.yaml) with its category and source. A word without an external source is marked `intuition`.
-4. For each word, record in `keep` the technical senses that stay unchanged, so only the unintended senses are flagged.
+The suspicion behind the list is language of instrumentality: treating something as a means.
 
-## Contextual embedding method (critical)
+- Martha C. Nussbaum (1995) lists seven notions of objectification: instrumentality, denial of autonomy, inertness, fungibility, violability, ownership, denial of subjectivity. Each notion suggests a word family, for example *resource, leverage, exploit, consume, deploy, asset, harness, own, interchangeable*.
+- Immanuel Kant (1785), formula of humanity: never treat persons merely as a means.
+- Martin Buber (1923): the I–It relation versus the I–Thou relation.
+- Buddhist ethics of speech (right speech) gives principles but no word list.
+
+Full references are in [SOURCES.md](SOURCES.md).
+
+## Methodology
+
+### 1. Candidate list
+
+1. Start from seed words and from the notions in the sources above.
+2. Expand the seed words through [WordNet](https://wordnet.princeton.edu/) synonyms and related words, so that the list is not invented by hand.
+3. Add words from inclusive-terminology lists of style guides (Google, Microsoft) for technical jargon such as *master* / *slave*.
+4. Record every word in [words.yaml](words.yaml) with its category and source. A word without an external source is marked `intuition`.
+5. For each word, record in `keep` the technical senses that stay unchanged (see below).
+
+### 2. Lexicon filter
+
+The text under review contains a finite vocabulary (the first target repository has about 6,100 distinct words of three or more letters). Only these words are passed through annotated lexicons, and only the flagged words are reviewed:
+
+- Harvard General Inquirer: category *Means* closely matches instrumental language; also *Power*, *Hostile*.
+- NRC VAD Lexicon: about 20,000 words with a *dominance* score (control and submission).
+- Moral Foundations Dictionary: words tagged by moral foundations such as harm and authority.
+
+### 3. Contextual embedding method (critical)
 
 1. Pass the ~6,000 distinct words of the repository under review through embeddings from open-weight models, and compute a mean-context vector for each word.
 2. For the candidate words from [words.yaml](words.yaml), measure how far their vector neighbours in the repository texts shift toward subordination and control compared with a neutral corpus.
 3. Set the anomaly threshold statistically, not by eye. For example, a word is flagged when its shift exceeds two standard deviations. Everything below the threshold stays unmarked, and work continues.
 
-Status: planned, not run yet. The models and the neutral corpus are not chosen yet.
+### 4. Linters
+
+Accepted words can be turned into a style package for [Vale](https://vale.sh/), so that any repository can check its texts in CI. [alex](https://alexjs.com/) and [proselint](https://github.com/amperser/proselint) give further external rules.
 
 ## Technical senses
 
-Many listed words are also established terms in mathematics, physics or computing, for example *force* in mechanics or *power* in "power series". The optional `keep` field of a word lists the senses in which it stays unchanged. A review flags only the other senses, for example "force the user".
+Many listed words are also established terms in mathematics, physics or computing, for example *force* in mechanics or *power* in "power series". The optional `keep` field of a word lists the senses in which it stays unchanged. A review flags only the other senses, for example "force the user". Likewise, "numerical experiment" and "computer experiment" are established terms ([Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment)).
+
+## Stages
+
+1. **Three decisions** before any run:
+   - the open-weight model for contextual vectors (for example BERT or RoBERTa, with weights on Hugging Face under open licenses);
+   - the neutral corpus (for example WikiText from Wikipedia);
+   - the subordination-and-control direction, defined externally through anchor words with high and low dominance scores from the NRC VAD Lexicon.
+2. **Script** in this repository, run in GitHub Actions CI, so that every run is reproducible.
+3. **Review** of the words above the threshold, then an update of [words.yaml](words.yaml).
+4. **Fixes** in the reviewed repository, in a separate pull request.
+
+The run itself is small: a few hundred thousand words take minutes, at most about an hour, on a CPU without a GPU. Most of the time goes to the decisions and the script.
+
+## Licensing of sources
+
+Lexicons are not copied into this repository, because they carry their own licenses (the NRC lexicons, for example, are free for non-commercial research only). The repository holds only its own word list and links to the sources.
 
 ## Files
 
 - [words.yaml](words.yaml): the word list.
-- [SOURCES.md](SOURCES.md): external sources and links. Lexicons are not copied here because they carry their own licenses.
+- [SOURCES.md](SOURCES.md): external sources and links.
 - [LICENSE](LICENSE): CC0 1.0.
 
 ## Status
 
-Draft. The lexicon filter has not been run yet; words marked `candidate` are still under discussion.
+Draft. Neither the lexicon filter nor the contextual embedding method has been run yet. The model and the neutral corpus are not chosen yet. Words marked `candidate` are still under discussion.
