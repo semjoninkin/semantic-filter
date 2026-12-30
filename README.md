@@ -107,6 +107,13 @@ Phrases are recorded as single entries when the problem lies in the combination,
 - **ambiguity**: has a second, unintended reading (lies in a subfolder).
 - **technical term**, **reflexive pronoun**: categories of `cleared` words (embedded, itself).
 
+### 9. Optional Detoxify run
+
+1. [Detoxify](https://github.com/unitaryai/detoxify) (Apache 2.0) is an optional run. It can be started after the main checks of the filter when wanted.
+2. Its results are always reviewed by hand afterwards, so that false positives on mathematical terms such as *dominant* are discarded.
+
+Details are in [SOURCES.md](SOURCES.md).
+
 ## Words and expressions
 
 An entry in [words.yaml](words.yaml) matches in one of two modes:
