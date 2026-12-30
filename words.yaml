@@ -145,7 +145,7 @@
   status: candidate
   note: authorship trace, e.g. "our own framework"; prefer "the present framework"
 - word: choose
-  category: control and force
+  category: imperative toward the reader
   source: intuition
   status: candidate
   keep: mathematical sense (a chosen section, vector, gauge, embedding); code identifiers

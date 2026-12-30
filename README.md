@@ -63,6 +63,10 @@ Accepted words can be turned into a style package for [Vale](https://vale.sh/), 
 - Account names chosen within a project avoid the word *user*.
 - Account names inherited from upstream packages stay unchanged, for example `mambauser`, the default account of the official micromamba image. Renaming them adds a layer on top of a layer and makes images diverge from upstream.
 
+### 6. Imperative wording
+
+Instructions to the reader describe how things work instead of commanding. For example, "Choose the variant by hardware" becomes "The variant depends on the hardware", and the heading "Which environment to choose" becomes "Which environment fits". The word itself stays where it carries a mathematical sense, such as "a chosen section".
+
 ## Technical senses
 
 Many listed words are also established terms in mathematics, physics or computing, for example *force* in mechanics or *power* in "power series". The optional `keep` field of a word lists the senses in which it stays unchanged. A review flags only the other senses, for example "force the user". Likewise, "numerical experiment" and "computer experiment" are established terms ([Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment)).
@@ -81,7 +85,12 @@ The run itself is small: a few hundred thousand words take minutes, at most abou
 
 ## Licensing of sources
 
-Lexicons are not copied into this repository, because they carry their own licenses (the NRC lexicons, for example, are free for non-commercial research only). The repository holds only its own word list and links to the sources.
+- Single words carry no copyright, so a word found in a lexicon can be listed here with a link to its source.
+- Protected are the scores, the categories and the selection of each lexicon, and in the European Union also the database as a whole (sui generis database right): extracting a substantial part is not allowed, even though each word is free.
+- Lexicons are therefore not copied into this repository. The NRC lexicons, for example, are free for non-commercial research only, while this repository is CC0.
+- During a run, the script downloads the lexicons from their original sources and does not store them. The repository publishes only the derived results: which words are flagged and what was decided. Lexicon scores and tables are not published.
+- WordNet carries a permissive license and may be included together with its license notice.
+- This section reflects a general reading of copyright and database law, not legal advice.
 
 ## Files
 
