@@ -22,6 +22,10 @@
 - `proselint`: [proselint](https://github.com/amperser/proselint), rules collected from editorial style guides.
 - `computer-experiment`: [Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment). Shows that "numerical experiment" is an established term.
 
+## Toxicity classifiers
+
+- `detoxify`: [Detoxify](https://github.com/unitaryai/detoxify), Python package by Unitary. License: Apache 2.0. Models built on BERT and RoBERTa, trained on comments from the Jigsaw toxic-comment classification challenges. Scores text for toxicity, insults, threats and related categories. Text only.
+
 ## Statistics and corpora
 
 - `benjamini-hochberg-1995`: Yoav Benjamini and Yosef Hochberg, "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing", *Journal of the Royal Statistical Society: Series B* 57(1), 1995.
