@@ -68,6 +68,29 @@ Accepted words can be turned into a style package for [Vale](https://vale.sh/), 
 
 Instructions to the reader describe how things work instead of commanding. For example, "Choose the variant by hardware" becomes "The variant depends on the hardware", and the heading "Which environment to choose" becomes "Which environment fits". The word itself stays where it carries a mathematical sense, such as "a chosen section".
 
+### 7. Manual review while reading
+
+The list grows during reading of the reviewed texts, before and alongside the automated methods. The list is expected to keep growing.
+
+1. A reader flags a word or phrase that reads as instrumental, possessive, imperative, personal or ambiguous.
+2. All occurrences in the reviewed repository are counted and a sample is read in context, so that the decision rests on the actual usage rather than on the word alone.
+3. The senses found are separated into established technical terms and other usage. Technical terms go into `keep`.
+4. A neutral replacement is chosen for the other usage and recorded in `note` with an example. The replacement describes the mechanism or the structure, not a substitute label.
+5. The word is recorded with status `candidate`. A word that turns out to carry no problem is recorded with status `cleared`, so that it is not reviewed again.
+6. Words in the explanations of this list are held to the same rules: an explanation does not use a flagged word outside its `keep` senses.
+7. Changes in the reviewed repository follow in a separate pull request, after review.
+
+Phrases are recorded as single entries when the problem lies in the combination, not in the words, for example "its own" and "our own", while "its" alone is neutral.
+
+#### Categories
+
+- **instrumentality**: treats something as a means to be used or owned (use, tool, resource, object).
+- **personal voice**: refers to the authors or addresses the reader (we, our, you). The work is described impersonally.
+- **imperative toward the reader**: commands the reader (choose, need to, must). Instructions describe how things work.
+- **dependence**: wording that adds a nuance of dependence where a mechanism can be named (relies on a module, which is an import).
+- **ambiguity**: wording with a second, unintended reading (lies in a subfolder).
+- Other categories (control, violence, hierarchy) come from the sources listed in [SOURCES.md](SOURCES.md).
+
 ## Technical senses
 
 Many listed words are also established terms in mathematics, physics or computing, for example *force* in mechanics or *power* in "power series". The optional `keep` field of a word lists the senses in which it stays unchanged. A review flags only the other senses, for example "force the user". Likewise, "numerical experiment" and "computer experiment" are established terms ([Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment)).
