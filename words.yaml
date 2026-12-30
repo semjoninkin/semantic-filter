@@ -128,3 +128,9 @@
   source: intuition
   status: candidate
   keep: pair production and other physical terms
+- word: user
+  category: instrumentality
+  source: intuition
+  status: candidate
+  keep: operating-system concept and keywords (USER directive, useradd, non-root user); account names inherited from upstream packages, e.g. mambauser from the micromamba image
+  note: account names chosen within a project avoid the word user

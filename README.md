@@ -61,6 +61,12 @@ Accepted words can be turned into a style package for [Vale](https://vale.sh/), 
 
 Many listed words are also established terms in mathematics, physics or computing, for example *force* in mechanics or *power* in "power series". The optional `keep` field of a word lists the senses in which it stays unchanged. A review flags only the other senses, for example "force the user". Likewise, "numerical experiment" and "computer experiment" are established terms ([Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment)).
 
+## Operating-system names
+
+- The word *user* is built deep into operating systems (the `USER` directive, `useradd`, "non-root user") and stays unchanged in that sense.
+- Account names chosen within a project avoid the word *user*.
+- Account names inherited from upstream packages stay unchanged, for example `mambauser`, the default account of the official micromamba image. Renaming them adds a layer on top of a layer and makes images diverge from upstream.
+
 ## Stages
 
 1. **Three decisions** before any run:
