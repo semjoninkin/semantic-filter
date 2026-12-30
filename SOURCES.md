@@ -27,3 +27,9 @@
 - `benjamini-hochberg-1995`: Yoav Benjamini and Yosef Hochberg, "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing", *Journal of the Royal Statistical Society: Series B* 57(1), 1995.
 - `arxiv`: [arXiv](https://arxiv.org/), source of scientific abstracts for the neutral corpus.
 - `huggingface`: [Hugging Face](https://huggingface.co/), host of open-weight models.
+
+## Models for contextual vectors
+
+- `bert`: Jacob Devlin, Ming-Wei Chang, Kenton Lee and Kristina Toutanova, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding", NAACL 2019, [arXiv:1810.04805](https://arxiv.org/abs/1810.04805). Open weights, for example [bert-base-uncased](https://huggingface.co/google-bert/bert-base-uncased) (Apache 2.0).
+- `roberta`: Yinhan Liu, Myle Ott, Naman Goyal and co-authors, "RoBERTa: A Robustly Optimized BERT Pretraining Approach", 2019, [arXiv:1907.11692](https://arxiv.org/abs/1907.11692). Open weights, for example [roberta-base](https://huggingface.co/FacebookAI/roberta-base) (MIT).
+- Both are candidates for the contextual embedding method (see Stages in the README); the final choice of two or three models is still open.
