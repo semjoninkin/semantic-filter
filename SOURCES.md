@@ -42,3 +42,8 @@
 - `bert`: Jacob Devlin, Ming-Wei Chang, Kenton Lee and Kristina Toutanova, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding", NAACL 2019, [arXiv:1810.04805](https://arxiv.org/abs/1810.04805). Open weights, for example [bert-base-uncased](https://huggingface.co/google-bert/bert-base-uncased) (Apache 2.0).
 - `roberta`: Yinhan Liu, Myle Ott, Naman Goyal and co-authors, "RoBERTa: A Robustly Optimized BERT Pretraining Approach", 2019, [arXiv:1907.11692](https://arxiv.org/abs/1907.11692). Open weights, for example [roberta-base](https://huggingface.co/FacebookAI/roberta-base) (MIT).
 - Both are candidates for the contextual embedding method (see Stages in the README); the final choice of two or three models is still open.
+
+## Syntactic parsing
+
+- `spacy`: [spaCy](https://spacy.io/), Python library for natural language processing by [Explosion](https://explosion.ai/), Berlin. License: MIT. Role: syntactic parsing that complements NLTK. Dependency parsing separates the senses of a word by its grammatical context, for example *force* as a physical force from *force the user* as coercion; this is what the `keep` field in [words.yaml](words.yaml) relies on.
+- spaCy itself computes no contextual vectors. Through the [spacy-transformers](https://github.com/explosion/spacy-transformers) extension, BERT or RoBERTa can be plugged into a spaCy pipeline.

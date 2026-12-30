@@ -45,6 +45,8 @@ Before the method runs, the words are prepared with [NLTK](https://www.nltk.org/
 2. For the candidate words from [words.yaml](words.yaml), measure how far their vector neighbours in the repository texts shift toward subordination and control compared with a neutral corpus.
 3. Set the anomaly threshold statistically, not by eye. For example, a word is flagged when its shift exceeds two standard deviations. Everything below the threshold stays unmarked, and work continues.
 
+[spaCy](https://spacy.io/) (MIT) is used for syntactic parsing and for separating the senses of a word by its context. spaCy computes no contextual vectors itself; BERT or RoBERTa can be plugged in through the spacy-transformers extension. Details are in [SOURCES.md](SOURCES.md).
+
 #### Safeguards
 
 1. **Multiple testing.** With about 6,000 words and a threshold of two standard deviations, roughly 5 % of the words, more than a hundred, exceed the threshold by chance alone. The threshold therefore controls the false discovery rate (Benjamini–Hochberg procedure), and the shifts are compared with those of random word sets.
