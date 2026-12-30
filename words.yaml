@@ -185,4 +185,10 @@
   source: intuition
   status: cleared
   keep: all senses; also covers "themselves", "himself", "herself"
-  note: in the repository it refers to objects (a script, a manifold, a group) or to cited scientists in the third person, not to the authors or the reader
+  note: in the repository it refers to a script, a manifold, a group or a cited scientist in the third person, not to the authors or the reader
+- word: object
+  category: instrumentality
+  source: intuition
+  status: candidate
+  keep: established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)
+  note: outside fixed terms it implies use and ownership; prefer "structure", "entity" or a concrete name, e.g. "one structure in three languages" instead of "one object in three languages"
