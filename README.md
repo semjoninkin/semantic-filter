@@ -101,6 +101,15 @@ Phrases are recorded as single entries when the problem lies in the combination,
 - **ambiguity**: has a second, unintended reading (lies in a subfolder).
 - **technical term**, **reflexive pronoun**: categories of `cleared` words (embedded, itself).
 
+## Words and expressions
+
+An entry in [words.yaml](words.yaml) matches in one of two modes:
+
+- `word` (default): the entry matches the word as a whole word.
+- `pattern`: the entry matches the case-insensitive regular expressions listed in `patterns`, so that combinations are caught as well as the bare word, for example "the owner of", "X owns Y", "its own", "we show", "let us", "one object in three languages".
+
+Ownership forms (ownership, owner, owned, owns, own) and personal voice (we, our, I, you), together with *object*, are matched in `pattern` mode. *I* is matched case-sensitively and not where it stands as a mathematical symbol, for example *I = 1*. Further entries move to `pattern` mode when a combination, not the bare word, carries the problem.
+
 ## Technical senses
 
 Many listed words are also established terms in mathematics, physics or computing, for example *force* in mechanics or *power* in "power series". The optional `keep` field of a word lists the senses in which it stays unchanged. A review flags only the other senses, for example "force the user". Likewise, "numerical experiment" and "computer experiment" are established terms ([Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment)).

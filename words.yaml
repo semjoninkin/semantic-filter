@@ -1,6 +1,8 @@
 # status: candidate = still under discussion; cleared = reviewed and not a problem, listed so it is not reviewed again
 # source: key from SOURCES.md, or "intuition"
 # keep: senses in which the word stays unchanged (technical terms); only other senses are flagged
+# mode: word (default) = the entry matches the word as a whole word; pattern = the entry matches the regular expressions in patterns
+# patterns: case-insensitive regular expressions (Python syntax) that catch the word and its combinations, e.g. "the owner of", "X owns Y"
 
 - word: use
   category: instrumentality
@@ -168,12 +170,23 @@
   status: candidate
   keep: quoted text from cited sources
   note: describe the work impersonally, e.g. "the present framework" instead of "our own framework"
+  mode: pattern
+  patterns:
+    - '\bwe\b'
+    - '\blet(?:''|’)s\b'
+    - '\blet us\b'
+    - '\bwe (?:have|show|prove|find|obtain|consider|propose|use|see|get|note|claim|assume|define|call)\b'
 - word: you
   category: personal voice
   source: intuition
   status: candidate
   keep: quoted text from cited sources
   note: address the reader impersonally, e.g. "the variant depends on the hardware" instead of "choose your variant"
+  mode: pattern
+  patterns:
+    - '\byou\b'
+    - '\byours?\b'
+    - '\byou (?:can|may|should|need|must|will|have to|want)\b'
 - word: embedded
   category: technical term
   source: intuition
@@ -191,7 +204,11 @@
   source: intuition
   status: candidate
   keep: established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)
-  note: outside fixed terms it implies use and ownership; prefer "structure", "entity" or a concrete name, e.g. "one structure in three languages" instead of "one object in three languages"
+  note: outside fixed terms it implies use and ownership; prefer "entity", "structure" or a concrete name, e.g. "one entity in three languages" instead of "one object in three languages"
+  mode: pattern
+  patterns:
+    - '\bobjects?\b'
+    - '\b(?:one|the same|an?|two|both|different|independent|underlying|local|fundamental) (?:\w+ )?objects?\b'
 - word: self
   category: technical term
   source: intuition
@@ -204,6 +221,11 @@
   status: candidate
   keep: quoted text from cited sources
   note: '"our framework" becomes "the present framework"'
+  mode: pattern
+  patterns:
+    - '\bour\b'
+    - '\bours\b'
+    - '\bour (?:own|work|framework|approach|method|results?|model|hypothesis|analysis)\b'
 - word: "ours"
   category: personal voice
   source: intuition
@@ -225,6 +247,10 @@
   source: intuition
   status: candidate
   keep: quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)
+  mode: pattern
+  patterns:
+    - '(?-i:\bI\b)(?! *[=+\-−·×⊗⊕(])'
+    - '(?-i:\bI (?:think|believe|propose|show|assume|suggest|found|have|am)\b)'
 - word: "me"
   category: personal voice
   source: intuition
@@ -257,3 +283,16 @@
   status: cleared
   keep: all physical and mathematical senses; measure theory (Haar measure), measured values of real data (EHT, Fermi velocity in experiments), the quantum measurement problem, a synchronization measure
   note: 'carries no subordination; "synthesis" means combining parts and is not a replacement; for values produced by a script, "computed" is more precise than "measured"'
+- word: ownership
+  category: ownership
+  source: nussbaum-1995
+  status: candidate
+  mode: pattern
+  patterns:
+    - '\bown(?:s|ed|er|ers|ership)\b'
+    - '\bthe owners? of\b'
+    - '\bowned by\b'
+    - '\b\w+ owns \w+'
+    - '\b(?:its|their|our|his|her|my|your|one(?:''|’)s) own\b'
+  keep: quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)
+  note: 'ownership forms and phrases; "the owner of the repository" becomes an impersonal construction; "its own subfolder" becomes "a separate subfolder"'
