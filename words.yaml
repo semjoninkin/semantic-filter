@@ -167,13 +167,13 @@
   source: intuition
   status: candidate
   keep: quoted text from cited sources
-  note: also covers "our", "us", "I", "my"; describe the work impersonally, e.g. "the present framework" instead of "our own framework"
+  note: describe the work impersonally, e.g. "the present framework" instead of "our own framework"
 - word: you
   category: personal voice
   source: intuition
   status: candidate
   keep: quoted text from cited sources
-  note: also covers "your"; address the reader impersonally, e.g. "the variant depends on the hardware" instead of "choose your variant"
+  note: address the reader impersonally, e.g. "the variant depends on the hardware" instead of "choose your variant"
 - word: embedded
   category: technical term
   source: intuition
@@ -198,3 +198,56 @@
   status: cleared
   keep: all senses; self-dual, self-adjoint, self-similar, self-organized, self-consistent, self-referential, self-synchronization
   note: describes a structure that refers to, maps to or organizes itself, which is the subject of the reviewed work and of this method; carries no ownership, control or personal voice
+- word: "our"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+  note: '"our framework" becomes "the present framework"'
+- word: "ours"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+- word: "us"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+- word: "let's"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+  note: '"let us consider" becomes "consider" or "the following considers"'
+- word: "I"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)
+- word: "me"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+- word: "my"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+- word: "mine"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+- word: "your"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources
+  note: '"your hardware" becomes "the hardware"'
+- word: "yours"
+  category: personal voice
+  source: intuition
+  status: candidate
+  keep: quoted text from cited sources

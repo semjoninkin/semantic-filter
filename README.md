@@ -68,7 +68,11 @@ Accepted words can be turned into a style package for [Vale](https://vale.sh/), 
 
 Instructions to the reader describe how things work instead of commanding. For example, "Choose the variant by hardware" becomes "The variant depends on the hardware", and the heading "Which environment to choose" becomes "Which environment fits". The word itself stays where it carries a mathematical sense, such as "a chosen section".
 
-### 7. Manual review while reading
+### 7. Impersonal description
+
+The texts describe the work impersonally. Personal pronouns that refer to the authors (we, our, ours, us, let's, I, me, my, mine) or address the reader (you, your, yours) are listed one by one in [words.yaml](words.yaml), so that an automated check catches each form. Quoted text from cited sources stays unchanged, and so do mathematical symbols such as *I* for an identity matrix.
+
+### 8. Manual review while reading
 
 The list grows during reading of the reviewed texts, before and alongside the automated methods. The list is expected to keep growing.
 
