@@ -1,0 +1,121 @@
+# status: candidate = still under discussion
+# source: key from SOURCES.md, or "intuition"
+
+- word: use
+  category: instrumentality
+  source: intuition
+  status: candidate
+- word: tool
+  category: instrumentality
+  source: intuition
+  status: candidate
+- word: utilize
+  category: instrumentality
+  source: intuition
+  status: candidate
+- word: utility
+  category: instrumentality
+  source: intuition
+  status: candidate
+- word: resource
+  category: instrumentality
+  source: nussbaum-1995
+  status: candidate
+- word: leverage
+  category: instrumentality
+  source: nussbaum-1995
+  status: candidate
+- word: exploit
+  category: instrumentality
+  source: nussbaum-1995
+  status: candidate
+- word: consume
+  category: instrumentality
+  source: nussbaum-1995
+  status: candidate
+- word: deploy
+  category: instrumentality
+  source: nussbaum-1995
+  status: candidate
+- word: asset
+  category: instrumentality
+  source: nussbaum-1995
+  status: candidate
+- word: harness
+  category: instrumentality
+  source: nussbaum-1995
+  status: candidate
+- word: own
+  category: ownership
+  source: nussbaum-1995
+  status: candidate
+- word: interchangeable
+  category: fungibility
+  source: nussbaum-1995
+  status: candidate
+- word: target
+  category: harm and conflict
+  source: intuition
+  status: candidate
+- word: kill
+  category: programming jargon
+  source: intuition
+  status: candidate
+- word: execute
+  category: programming jargon
+  source: intuition
+  status: candidate
+- word: abort
+  category: programming jargon
+  source: intuition
+  status: candidate
+- word: master
+  category: programming jargon
+  source: google-style
+  status: candidate
+- word: slave
+  category: programming jargon
+  source: google-style
+  status: candidate
+- word: need to
+  category: coercion
+  source: intuition
+  status: candidate
+  note: prefer "will have to"
+- word: must
+  category: coercion
+  source: intuition
+  status: candidate
+  note: prefer "will have to"
+- word: force
+  category: control and force
+  source: intuition
+  status: candidate
+- word: control
+  category: control and force
+  source: intuition
+  status: candidate
+- word: dominant
+  category: control and force
+  source: intuition
+  status: candidate
+- word: power
+  category: control and force
+  source: intuition
+  status: candidate
+- word: constrain
+  category: control and force
+  source: intuition
+  status: candidate
+- word: attack
+  category: harm and conflict
+  source: intuition
+  status: candidate
+- word: destroy
+  category: harm and conflict
+  source: intuition
+  status: candidate
+- word: production
+  category: instrumentality
+  source: intuition
+  status: candidate

@@ -1,0 +1,23 @@
+# Sources
+
+## Theory
+
+- `nussbaum-1995`: Martha C. Nussbaum, "Objectification", *Philosophy & Public Affairs* 24(4), 1995. Seven notions: instrumentality, denial of autonomy, inertness, fungibility, violability, ownership, denial of subjectivity.
+- `kant-1785`: Immanuel Kant, *Groundwork of the Metaphysics of Morals*, 1785. Formula of humanity: never treat persons merely as a means.
+- `buber-1923`: Martin Buber, *I and Thou*, 1923. The I–It relation versus the I–Thou relation.
+
+## Lexicons
+
+- `general-inquirer`: [Harvard General Inquirer](https://inquirer.sites.fas.harvard.edu/). Categories include *Means*, *Power*, *Hostile*.
+- `nrc-vad`: [NRC Valence, Arousal, and Dominance Lexicon](https://saifmohammad.com/WebPages/nrc-vad.html), National Research Council Canada. Dominance scores. Own license; not copied here.
+- `mfd`: [Moral Foundations Dictionary](https://moralfoundations.org/other-materials/). Words tagged by moral foundations such as harm and authority.
+- `wordnet`: [WordNet](https://wordnet.princeton.edu/), Princeton University. Expands seed words through synonyms and related words.
+
+## Style guides and linters
+
+- `google-style`: [Google developer documentation style guide, word list](https://developers.google.com/style/word-list).
+- `microsoft-style`: [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/welcome/).
+- `vale`: [Vale](https://vale.sh/), prose linter with external style packages.
+- `alex`: [alex](https://alexjs.com/), list of insensitive or problematic wording.
+- `proselint`: [proselint](https://github.com/amperser/proselint), rules collected from editorial style guides.
+- `computer-experiment`: [Computer experiment](https://en.wikipedia.org/wiki/Computer_experiment). Shows that "numerical experiment" is an established term.
