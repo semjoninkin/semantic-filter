@@ -61,7 +61,8 @@ Accepted words can be turned into a style package for [Vale](https://vale.sh/), 
 
 - The word *user* is built deep into operating systems (the `USER` directive, `useradd`, "non-root user") and stays unchanged in that sense.
 - Account names chosen within a project avoid the word *user*.
-- Account names inherited from upstream packages stay unchanged, for example `mambauser`, the default account of the official micromamba image. Renaming them adds a layer on top of a layer and makes images diverge from upstream.
+- Default account names inherited from upstream packages are renamed when the package documents a supported method. For example, `mambauser`, the default account of the official micromamba image, is renamed to `mamba` with the method from the micromamba-docker documentation (user and group ids unchanged).
+- Without a documented method, inherited names stay unchanged, because an undocumented rename adds a layer on top of a layer and makes images diverge from upstream.
 
 ### 6. Imperative wording
 

@@ -132,8 +132,8 @@
   category: instrumentality
   source: intuition
   status: candidate
-  keep: operating-system concept and keywords (USER directive, useradd, non-root user); account names inherited from upstream packages, e.g. mambauser from the micromamba image
-  note: account names chosen within a project avoid the word user
+  keep: operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)
+  note: account names avoid the word user; default account names of upstream packages are renamed where the package documents a supported method, e.g. mambauser renamed to mamba
 - word: its own
   category: ownership
   source: nussbaum-1995
