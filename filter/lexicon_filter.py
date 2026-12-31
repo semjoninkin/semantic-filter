@@ -3,9 +3,11 @@
 """Lexicon filter (stage 1).
 
 Stage 1 discovers Markdown files, counts word tokens, and matches text against
-the repository's words.yaml. External lexicon loading and model analysis are
-planned for later stages. Requires Python 3.11 or later; word matching requires
-PyYAML.
+the repository's words.yaml. Word matching runs the pipeline tokenization,
+stemming (NLTK Snowball, English), spaCy lemmatization (en_core_web_sm),
+matching against words.yaml, and reporting. External lexicon loading and model
+analysis are planned for later stages. Requires Python 3.11 or later; word
+matching requires PyYAML, NLTK, and spaCy with en_core_web_sm.
 """
 
 from __future__ import annotations
@@ -30,9 +32,24 @@ REVIEW_NOTE = (
     "field are therefore marked needs_review."
 )
 WORD_FORMS_NOTE = (
-    "Only forms listed in words.yaml, either as literal words or through its "
-    "patterns, are matched. No stemming or automatic inflection is applied."
+    "Word forms are matched exactly as listed in words.yaml or through its "
+    "patterns (match_type exact), through spaCy lemmas (match_type lemma), or "
+    "through NLTK Snowball stems (match_type stem). Precedence is exact > lemma "
+    "> stem. A match found only through a stem is always needs_review."
 )
+PIPELINE = (
+    "tokenization",
+    "stemming",
+    "spacy_lemmatization",
+    "matching",
+    "report",
+)
+MATCH_TYPES = ("exact", "lemma", "stem")
+STATUSES = ("flagged", "needs_review", "reviewed")
+DEFAULT_REVIEWS_PATH = Path(__file__).resolve().parent / "reviews.yaml"
+DEFAULT_SPACY_MODEL = "en_core_web_sm"
+_STEMMER: Any = None
+_NLP: Any = None
 APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'"})
 CONTEXTS = ("text", "code_block", "inline_code", "link", "heading")
 FENCE_PATTERN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
@@ -279,6 +296,62 @@ def markdown_contexts(
     return contexts
 
 
+def get_stemmer() -> Any:
+    """Return the cached NLTK Snowball stemmer for English."""
+    global _STEMMER
+    if _STEMMER is None:
+        from nltk.stem import SnowballStemmer
+
+        _STEMMER = SnowballStemmer("english")
+    return _STEMMER
+
+
+def get_nlp() -> Any:
+    """Return the cached spaCy pipeline used for lemmatization."""
+    global _NLP
+    if _NLP is None:
+        import spacy
+
+        _NLP = spacy.load(DEFAULT_SPACY_MODEL, disable=["parser", "ner"])
+    return _NLP
+
+
+def stem_word(word: str) -> str:
+    """Return the Snowball stem of a lowercase word."""
+    return str(get_stemmer().stem(word))
+
+
+def lemmatize_tokens(text: str, spans: list[tuple[int, int]]) -> list[str]:
+    """Lemmatize regex word tokens with spaCy, using the surrounding text.
+
+    Each regex token receives the lemma of the spaCy token that covers its
+    start. If no spaCy token covers it, the lowercase token itself is used.
+    """
+    normalized = normalize_apostrophes(text)
+    doc = get_nlp()(normalized)
+    spacy_spans = [(token.idx, token.idx + len(token.text), token.lemma_) for token in doc]
+    spacy_spans.sort(key=lambda item: item[0])
+    starts = [item[0] for item in spacy_spans]
+    lemmas: list[str] = []
+    for start, end in spans:
+        position = bisect_right(starts, start) - 1
+        lemma = ""
+        if position >= 0 and spacy_spans[position][1] > start:
+            lemma = spacy_spans[position][2]
+        if not lemma or lemma == "-PRON-":
+            lemma = normalized[start:end]
+        lemmas.append(normalize_apostrophes(lemma).lower())
+    return lemmas
+
+
+def single_word_key(word: str) -> str | None:
+    """Return the lowercase form of a single-word entry, or None for phrases."""
+    parts = normalize_apostrophes(word).lower().split()
+    if len(parts) != 1 or not WORD_PATTERN.fullmatch(parts[0]):
+        return None
+    return parts[0]
+
+
 def match_text(
     text: str, entries: list[WordEntry], file: str
 ) -> list[dict[str, Any]]:
@@ -348,15 +421,150 @@ def match_text(
                     "keep": entry.keep,
                     "context": contexts[start],
                 }
+                hit["match_type"] = "exact"
                 collected.append((start, entry_index, hit))
 
+    collected.extend(
+        derived_hits(text, entries, file, line_starts, contexts, collected)
+    )
     collected.sort(key=lambda item: (item[0], item[1]))
     return [hit for _, _, hit in collected]
 
 
-def build_words_report(root: Path, entries: list[WordEntry]) -> dict[str, Any]:
+def derived_hits(
+    text: str,
+    entries: list[WordEntry],
+    file: str,
+    line_starts: list[int],
+    contexts: list[str],
+    exact: list[tuple[int, int, dict[str, Any]]],
+) -> list[tuple[int, int, dict[str, Any]]]:
+    """Find lemma and stem matches for single-word tokens.
+
+    Tokens already covered by an exact hit of the same entry are skipped.
+    A lemma match takes precedence over a stem match for the same entry and
+    token. Stem-only matches are always needs_review.
+    """
+    spans = [match.span() for match in WORD_PATTERN.finditer(normalize_apostrophes(text))]
+    if not spans:
+        return []
+    lemmas = lemmatize_tokens(text, spans)
+
+    by_lemma: dict[str, list[int]] = {}
+    by_stem: dict[str, list[int]] = {}
+    for index, entry in enumerate(entries):
+        if entry.status == "cleared":
+            continue
+        key = single_word_key(entry.word)
+        if key is None:
+            continue
+        by_lemma.setdefault(key, []).append(index)
+        by_stem.setdefault(stem_word(key), []).append(index)
+
+    exact_by_entry: dict[str, list[tuple[int, int]]] = {}
+    for start, entry_index, hit in exact:
+        exact_by_entry.setdefault(entries[entry_index].word, []).append(
+            (start, start + len(hit["matched"]))
+        )
+
+    found: list[tuple[int, int, dict[str, Any]]] = []
+    for (start, end), lemma in zip(spans, lemmas):
+        surface = normalize_apostrophes(text[start:end]).lower()
+        lemma_entries = set(by_lemma.get(lemma, []))
+        stem_entries = set(by_stem.get(stem_word(surface), []))
+        for entry_index in sorted(lemma_entries | stem_entries):
+            entry = entries[entry_index]
+            if any(
+                a < end and start < b
+                for a, b in exact_by_entry.get(entry.word, [])
+            ):
+                continue
+            if entry_index in lemma_entries:
+                match_type = "lemma"
+                status = "needs_review" if entry.keep else "flagged"
+            else:
+                match_type = "stem"
+                status = "needs_review"
+            found.append(
+                (
+                    start,
+                    entry_index,
+                    {
+                        "file": file,
+                        "line": bisect_right(line_starts, start),
+                        "term": entry.word,
+                        "category": entry.category,
+                        "matched": text[start:end],
+                        "status": status,
+                        "keep": entry.keep,
+                        "context": contexts[start],
+                        "match_type": match_type,
+                    },
+                )
+            )
+    return found
+
+
+@dataclass(frozen=True)
+class Review:
+    """A recorded review decision for a needs_review hit."""
+
+    term: str
+    file: str
+    matched: str
+    decision: str
+    note: str | None
+
+
+def load_reviews(path: Path) -> list[Review]:
+    """Load review decisions from a reviews.yaml file; a missing file is empty."""
+    import yaml
+
+    path = Path(path)
+    if not path.exists():
+        return []
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if data is None:
+        return []
+    if not isinstance(data, list):
+        raise ValueError(f"{path}: expected a list of review decisions")
+    reviews: list[Review] = []
+    for index, item in enumerate(data, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"{path}: review {index} is not a mapping")
+        term, file, matched = item.get("term"), item.get("file"), item.get("matched")
+        decision, note = item.get("decision"), item.get("note")
+        if not all(isinstance(v, str) and v for v in (term, file, matched)):
+            raise ValueError(f"{path}: review {index} needs term, file, and matched")
+        if decision not in ("keep", "replace"):
+            raise ValueError(f"{path}: review {index} has invalid decision {decision!r}")
+        if note is not None and not isinstance(note, str):
+            raise ValueError(f"{path}: review {index} has a non-text note")
+        reviews.append(Review(term, file, matched, decision, note))
+    return reviews
+
+
+def apply_reviews(hits: list[dict[str, Any]], reviews: list[Review]) -> None:
+    """Mark needs_review hits with a recorded decision as reviewed."""
+    index = {(r.term, r.file, r.matched): r for r in reviews}
+    for hit in hits:
+        hit["decision"] = None
+        hit["review_note"] = None
+        review = index.get((hit["term"], hit["file"], hit["matched"]))
+        if review is not None and hit["status"] == "needs_review":
+            hit["status"] = "reviewed"
+            hit["decision"] = review.decision
+            hit["review_note"] = review.note
+
+
+def build_words_report(
+    root: Path,
+    entries: list[WordEntry],
+    reviews: list[Review] | None = None,
+) -> dict[str, Any]:
     """Match all discovered Markdown files and return a stage 1 report."""
     root = Path(root)
+    reviews = reviews or []
     files = find_markdown_files(root)
     hits: list[dict[str, Any]] = []
     file_counts: dict[str, int] = {}
@@ -365,7 +573,9 @@ def build_words_report(root: Path, entries: list[WordEntry]) -> dict[str, Any]:
         file_hits = match_text(path.read_text(encoding="utf-8"), entries, relative)
         file_counts[relative] = len(file_hits)
         hits.extend(file_hits)
+    apply_reviews(hits, reviews)
     return {
+        "pipeline": list(PIPELINE),
         "stage": 1,
         "mode": "words",
         "markdown_files": len(files),
@@ -373,7 +583,11 @@ def build_words_report(root: Path, entries: list[WordEntry]) -> dict[str, Any]:
         "hit_count": len(hits),
         "counts_by_status": {
             status: sum(1 for hit in hits if hit["status"] == status)
-            for status in ("flagged", "needs_review")
+            for status in STATUSES
+        },
+        "counts_by_match_type": {
+            match_type: sum(1 for hit in hits if hit["match_type"] == match_type)
+            for match_type in MATCH_TYPES
         },
         "notes": [REVIEW_NOTE, WORD_FORMS_NOTE],
         "counts_by_context": {
@@ -482,6 +696,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_WORDS_PATH,
         help="Word list for --match-words (default: words.yaml of this repository).",
     )
+    parser.add_argument(
+        "--reviews",
+        type=Path,
+        default=DEFAULT_REVIEWS_PATH,
+        help="Review baseline for --match-words (default: filter/reviews.yaml).",
+    )
     return parser.parse_args(argv)
 
 
@@ -503,7 +723,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.match_words:
-        words_report = build_words_report(root, load_words(args.words))
+        words_report = build_words_report(
+            root, load_words(args.words), load_reviews(args.reviews)
+        )
         args.out.write_text(
             json.dumps(words_report, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
@@ -512,7 +734,25 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Markdown files: {words_report['markdown_files']}")
         print(
             f"Hits: {words_report['hit_count']} "
-            f"(flagged: {counts['flagged']}, needs_review: {counts['needs_review']})"
+            f"(flagged: {counts['flagged']}, needs_review: {counts['needs_review']}, "
+            f"reviewed: {counts['reviewed']})"
+        )
+        types = words_report["counts_by_match_type"]
+        print(
+            f"Match types: exact: {types['exact']}, lemma: {types['lemma']}, "
+            f"stem: {types['stem']}"
+        )
+        for hit in words_report["hits"]:
+            if hit["match_type"] != "exact":
+                print(
+                    f"{hit['match_type']}: {hit['file']}:{hit['line']} "
+                    f"{hit['matched']!r} -> {hit['term']} ({hit['status']})"
+                )
+        for hit in words_report["hits"]:
+            if hit["status"] == "reviewed":
+                print(
+                    f"reviewed: {hit['file']}:{hit['line']} {hit['matched']!r} "
+                    f"-> {hit['term']} decision={hit['decision']}"
         )
         print(REVIEW_NOTE)
         print(WORD_FORMS_NOTE)

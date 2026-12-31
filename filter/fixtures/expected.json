@@ -9,7 +9,8 @@
         "matched": "USE",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -19,7 +20,8 @@
         "matched": "TOOL",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -29,7 +31,8 @@
         "matched": "exploit",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -39,7 +42,8 @@
         "matched": "resource",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -49,7 +53,8 @@
         "matched": "must",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -59,7 +64,8 @@
         "matched": "need to",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -69,7 +75,8 @@
         "matched": "We prove",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -79,7 +86,8 @@
         "matched": "you can",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -89,7 +97,8 @@
         "matched": "its own",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -99,7 +108,8 @@
         "matched": "its own",
         "status": "needs_review",
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -109,7 +119,8 @@
         "matched": "own",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -119,7 +130,8 @@
         "matched": "I believe",
         "status": "needs_review",
         "keep": "quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -129,7 +141,8 @@
         "matched": "our own",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -139,7 +152,8 @@
         "matched": "our own",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -149,7 +163,8 @@
         "matched": "our own",
         "status": "needs_review",
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -159,7 +174,8 @@
         "matched": "own",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -169,7 +185,8 @@
         "matched": "The owners of",
         "status": "needs_review",
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -179,7 +196,8 @@
         "matched": "two independent objects",
         "status": "needs_review",
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -189,7 +207,8 @@
         "matched": "my",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/positive.md",
@@ -199,7 +218,8 @@
         "matched": "mine",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       }
     ],
     "coverage.md": [
@@ -211,7 +231,8 @@
         "matched": "utilize",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -221,7 +242,8 @@
         "matched": "utility",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -231,7 +253,8 @@
         "matched": "leverage",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -241,7 +264,8 @@
         "matched": "consume",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -251,7 +275,8 @@
         "matched": "deploy",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -261,7 +286,8 @@
         "matched": "asset",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -271,7 +297,8 @@
         "matched": "harness",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -281,7 +308,8 @@
         "matched": "interchangeable",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -291,7 +319,8 @@
         "matched": "target",
         "status": "needs_review",
         "keep": "target space or target category of a map",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -301,7 +330,8 @@
         "matched": "kill",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -311,7 +341,8 @@
         "matched": "execute",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -321,7 +352,8 @@
         "matched": "abort",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -331,7 +363,8 @@
         "matched": "master",
         "status": "needs_review",
         "keep": "master equation",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -341,7 +374,8 @@
         "matched": "slave",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -351,7 +385,8 @@
         "matched": "force",
         "status": "needs_review",
         "keep": "physical force (Newtonian mechanics, field theory)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -361,7 +396,8 @@
         "matched": "control",
         "status": "needs_review",
         "keep": "control parameter, control theory",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -371,7 +407,8 @@
         "matched": "dominant",
         "status": "needs_review",
         "keep": "dominant eigenvalue, dominant term, dominant weight",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -381,7 +418,8 @@
         "matched": "power",
         "status": "needs_review",
         "keep": "exponent, power series, power law, physical power",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -391,7 +429,8 @@
         "matched": "constrain",
         "status": "needs_review",
         "keep": "constraint in mathematics and physics",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -401,7 +440,8 @@
         "matched": "attack",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -411,7 +451,8 @@
         "matched": "destroy",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -421,7 +462,8 @@
         "matched": "production",
         "status": "needs_review",
         "keep": "pair production and other physical terms",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -431,7 +473,8 @@
         "matched": "user",
         "status": "needs_review",
         "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -441,7 +484,8 @@
         "matched": "choose",
         "status": "needs_review",
         "keep": "mathematical sense (a chosen section, vector, gauge, embedding); code identifiers",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -451,7 +495,8 @@
         "matched": "lies",
         "status": "needs_review",
         "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -461,7 +506,8 @@
         "matched": "relies",
         "status": "needs_review",
         "keep": "an argument or proof that rests on a source, a theorem or an axiom (relies on the axiom of choice)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -471,7 +517,8 @@
         "matched": "ours",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -481,7 +528,8 @@
         "matched": "ours",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -491,7 +539,8 @@
         "matched": "us",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -501,7 +550,8 @@
         "matched": "let's",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -511,7 +561,8 @@
         "matched": "let's",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -521,7 +572,8 @@
         "matched": "me",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -531,7 +583,8 @@
         "matched": "your",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -541,7 +594,8 @@
         "matched": "your",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -551,7 +605,8 @@
         "matched": "yours",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "positive/coverage.md",
@@ -561,7 +616,8 @@
         "matched": "yours",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       }
     ]
   },
@@ -578,7 +634,8 @@
         "matched": "dominant",
         "status": "needs_review",
         "keep": "dominant eigenvalue, dominant term, dominant weight",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -588,7 +645,8 @@
         "matched": "dominant",
         "status": "needs_review",
         "keep": "dominant eigenvalue, dominant term, dominant weight",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -598,7 +656,8 @@
         "matched": "dominant",
         "status": "needs_review",
         "keep": "dominant eigenvalue, dominant term, dominant weight",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -608,7 +667,8 @@
         "matched": "power",
         "status": "needs_review",
         "keep": "exponent, power series, power law, physical power",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -618,7 +678,8 @@
         "matched": "force",
         "status": "needs_review",
         "keep": "physical force (Newtonian mechanics, field theory)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -628,7 +689,8 @@
         "matched": "master",
         "status": "needs_review",
         "keep": "master equation",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -638,7 +700,8 @@
         "matched": "target",
         "status": "needs_review",
         "keep": "target space or target category of a map",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -648,7 +711,8 @@
         "matched": "Objects",
         "status": "needs_review",
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -658,7 +722,8 @@
         "matched": "lies",
         "status": "needs_review",
         "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -668,7 +733,8 @@
         "matched": "user",
         "status": "needs_review",
         "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -678,7 +744,8 @@
         "matched": "USER",
         "status": "needs_review",
         "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       }
     ]
   },
@@ -692,7 +759,8 @@
         "matched": "resource",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -702,7 +770,8 @@
         "matched": "slave",
         "status": "flagged",
         "keep": null,
-        "context": "heading"
+        "context": "heading",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -712,7 +781,8 @@
         "matched": "tool",
         "status": "flagged",
         "keep": null,
-        "context": "inline_code"
+        "context": "inline_code",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -722,7 +792,8 @@
         "matched": "asset",
         "status": "flagged",
         "keep": null,
-        "context": "link"
+        "context": "link",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -732,7 +803,8 @@
         "matched": "deploy",
         "status": "flagged",
         "keep": null,
-        "context": "link"
+        "context": "link",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -742,7 +814,8 @@
         "matched": "harness",
         "status": "flagged",
         "keep": null,
-        "context": "code_block"
+        "context": "code_block",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -752,7 +825,8 @@
         "matched": "we",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "code_block"
+        "context": "code_block",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -762,7 +836,8 @@
         "matched": "consume",
         "status": "flagged",
         "keep": null,
-        "context": "code_block"
+        "context": "code_block",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -772,7 +847,8 @@
         "matched": "kill",
         "status": "flagged",
         "keep": null,
-        "context": "inline_code"
+        "context": "inline_code",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -782,7 +858,8 @@
         "matched": "abort",
         "status": "flagged",
         "keep": null,
-        "context": "link"
+        "context": "link",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -792,7 +869,8 @@
         "matched": "attack",
         "status": "flagged",
         "keep": null,
-        "context": "link"
+        "context": "link",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -802,7 +880,8 @@
         "matched": "execute",
         "status": "flagged",
         "keep": null,
-        "context": "heading"
+        "context": "heading",
+        "match_type": "exact"
       },
       {
         "file": "markdown/markdown.md",
@@ -812,7 +891,8 @@
         "matched": "leverage",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       }
     ]
   },
@@ -826,7 +906,8 @@
         "matched": "we\nprove",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "line_breaks/line_breaks.md",
@@ -836,7 +917,8 @@
         "matched": "you\n  must",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "line_breaks/line_breaks.md",
@@ -846,7 +928,8 @@
         "matched": "must",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "line_breaks/line_breaks.md",
@@ -856,7 +939,8 @@
         "matched": "two\nindependent objects",
         "status": "needs_review",
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "line_breaks/line_breaks.md",
@@ -866,7 +950,8 @@
         "matched": "we",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "line_breaks/line_breaks.md",
@@ -876,7 +961,8 @@
         "matched": "you",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "line_breaks/line_breaks.md",
@@ -886,7 +972,8 @@
         "matched": "we",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       }
     ]
   },
@@ -900,7 +987,8 @@
         "matched": "let's",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -910,7 +998,8 @@
         "matched": "let's",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -920,7 +1009,8 @@
         "matched": "let’s",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -930,7 +1020,8 @@
         "matched": "let’s",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -940,7 +1031,8 @@
         "matched": "let‘s",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -950,7 +1042,8 @@
         "matched": "let‘s",
         "status": "needs_review",
         "keep": "quoted text from cited sources",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -960,7 +1053,8 @@
         "matched": "one’s own",
         "status": "needs_review",
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -970,7 +1064,8 @@
         "matched": "own",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -980,7 +1075,8 @@
         "matched": "one‘s own",
         "status": "needs_review",
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "apostrophes/apostrophes.md",
@@ -990,7 +1086,8 @@
         "matched": "own",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       }
     ]
   },
@@ -1004,7 +1101,19 @@
         "matched": "resource",
         "status": "flagged",
         "keep": null,
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
+      },
+      {
+        "file": "word_forms/word_forms.md",
+        "line": 3,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resources",
+        "status": "flagged",
+        "keep": null,
+        "context": "text",
+        "match_type": "lemma"
       },
       {
         "file": "word_forms/word_forms.md",
@@ -1014,7 +1123,8 @@
         "matched": "objects",
         "status": "needs_review",
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
       },
       {
         "file": "word_forms/word_forms.md",
@@ -1024,7 +1134,165 @@
         "matched": "Alice owns servers",
         "status": "needs_review",
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
-        "context": "text"
+        "context": "text",
+        "match_type": "exact"
+      },
+      {
+        "file": "word_forms/word_forms.md",
+        "line": 9,
+        "term": "ownership",
+        "category": "ownership",
+        "matched": "owned",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
+        "context": "text",
+        "match_type": "exact"
+      },
+      {
+        "file": "word_forms/word_forms.md",
+        "line": 9,
+        "term": "own",
+        "category": "ownership",
+        "matched": "owned",
+        "status": "flagged",
+        "keep": null,
+        "context": "text",
+        "match_type": "lemma"
+      },
+      {
+        "file": "word_forms/word_forms.md",
+        "line": 11,
+        "term": "own",
+        "category": "ownership",
+        "matched": "Owning",
+        "status": "flagged",
+        "keep": null,
+        "context": "text",
+        "match_type": "lemma"
+      }
+    ]
+  },
+  "stem": {
+    "stem.md": [
+      {
+        "file": "stem/stem.md",
+        "line": 1,
+        "term": "use",
+        "category": "instrumentality",
+        "matched": "useful",
+        "status": "needs_review",
+        "keep": null,
+        "context": "text",
+        "match_type": "stem"
+      },
+      {
+        "file": "stem/stem.md",
+        "line": 1,
+        "term": "power",
+        "category": "control and force",
+        "matched": "powerful",
+        "status": "needs_review",
+        "keep": "exponent, power series, power law, physical power",
+        "context": "text",
+        "match_type": "stem"
+      },
+      {
+        "file": "stem/stem.md",
+        "line": 3,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resourceful",
+        "status": "needs_review",
+        "keep": null,
+        "context": "text",
+        "match_type": "stem"
+      }
+    ]
+  },
+  "precedence": {
+    "precedence.md": [
+      {
+        "file": "precedence/precedence.md",
+        "line": 1,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resource",
+        "status": "flagged",
+        "keep": null,
+        "context": "text",
+        "match_type": "exact"
+      },
+      {
+        "file": "precedence/precedence.md",
+        "line": 1,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resources",
+        "status": "flagged",
+        "keep": null,
+        "context": "text",
+        "match_type": "lemma"
+      },
+      {
+        "file": "precedence/precedence.md",
+        "line": 3,
+        "term": "use",
+        "category": "instrumentality",
+        "matched": "useful",
+        "status": "needs_review",
+        "keep": null,
+        "context": "text",
+        "match_type": "stem"
+      },
+      {
+        "file": "precedence/precedence.md",
+        "line": 5,
+        "term": "object",
+        "category": "instrumentality",
+        "matched": "object",
+        "status": "needs_review",
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
+        "context": "text",
+        "match_type": "exact"
+      },
+      {
+        "file": "precedence/precedence.md",
+        "line": 5,
+        "term": "object",
+        "category": "instrumentality",
+        "matched": "objects",
+        "status": "needs_review",
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
+        "context": "text",
+        "match_type": "exact"
+      }
+    ]
+  },
+  "reviews": {
+    "reviews.md": [
+      {
+        "file": "reviews/reviews.md",
+        "line": 1,
+        "term": "dominant",
+        "category": "control and force",
+        "matched": "dominant",
+        "status": "reviewed",
+        "keep": "dominant eigenvalue, dominant term, dominant weight",
+        "context": "text",
+        "match_type": "exact",
+        "decision": "keep",
+        "review_note": "Mathematical sense in the fixture."
+      },
+      {
+        "file": "reviews/reviews.md",
+        "line": 3,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resources",
+        "status": "flagged",
+        "keep": null,
+        "context": "text",
+        "match_type": "lemma"
       }
     ]
   }

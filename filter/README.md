@@ -21,7 +21,7 @@ read-only input and remain unchanged.
    excluding `.git` and the script's directory `filter/`, counting of lowercase
    word tokens, and matching against the local `words.yaml`. Stage 1 requires
    Python 3.11 or later. Discovery and dry runs need only the standard library;
-   word matching also requires PyYAML.
+   word matching also requires the pinned packages in `filter/requirements.txt`.
 2. **Lexicon loading (planned):** download and loading of the three lexicons at
    run time into a cache directory.
 3. **Run and report (planned):** scoring of texts with the lexicons and RoBERTa,
@@ -62,17 +62,48 @@ original characters.
 Overlapping matches of the same entry are merged into one span;
 matches from different entries are reported separately. Each hit records the
 file, line, canonical term, category, matched text, status, `keep` value, and
-Markdown `context`.
+Markdown `context`, and `match_type`.
 
 All Markdown contexts are scanned, including fenced code. The `context` field
 is one of `text`, `code_block`, `inline_code`, `link`, or `heading`, determined
 by the first character of the match. Fenced code takes precedence, followed by
 inline code, links, and headings.
 
-Only forms listed in `words.yaml`, as literal words or through its patterns,
-are matched. For example, `resource` matches `resource`, but the unlisted plural
-`resources` does not. No stemming is applied. How to handle inflections remains
-an open decision.
+## Pipeline
+
+Word matching (`--match-words`) runs these stages in order:
+
+1. **Tokenization:** word tokens are extracted from the Markdown text.
+2. **Stemming:** each token is stemmed with the NLTK Snowball stemmer for
+   English.
+3. **spaCy lemmatization:** each token is lemmatized with spaCy and the
+   `en_core_web_sm` model.
+4. **Matching against `words.yaml`:** tokens are matched to entries.
+5. **Report:** hits are written as JSON.
+
+Each hit records `match_type`:
+
+- `exact`: the text matches the listed form or one of the entry's patterns.
+  Pattern mode is unchanged and remains a complement to the other stages.
+- `lemma`: the spaCy lemma of the token equals a single-word entry.
+  For example, `resources` matches `resource`, and `owned` and `owning`
+  match `own`.
+- `stem`: the Snowball stem of the token equals the stem of a single-word
+  entry, and neither the exact form nor the lemma matched.
+
+When more than one type applies to the same entry and span, the precedence is
+exact > lemma > stem. Lemma matches follow the entry's normal status rules:
+`flagged`, or `needs_review` when the entry has a `keep` field. A match found
+only through a stem is always `needs_review`, never `flagged`.
+
+## Review baseline
+
+`filter/reviews.yaml` records decisions for `needs_review` hits. It is a list
+of items with `term`, `file`, `matched`, `decision` (`keep` or `replace`), and
+an optional `note`. A `needs_review` hit whose term, file, and matched text
+equal an item receives status `reviewed`, and the decision is included in the
+report. Reviewed hits are counted separately. The baseline starts empty. The
+`--reviews` option selects another baseline file.
 
 Entries with status `cleared` are omitted. Matches for candidate entries
 without a `keep` field are `flagged`. The root `README.md` describes preserved
@@ -87,7 +118,7 @@ Git ignores the cache directory and generated reports named `lexicon_report.json
 
 ## Test fixtures
 
-The `fixtures/` directory contains eight Markdown files:
+The `fixtures/` directory contains eleven Markdown files:
 
 - `positive/positive.md` and `positive/coverage.md`: together, these texts
   exercise every non-cleared entry in `words.yaml`.
@@ -98,7 +129,10 @@ The `fixtures/` directory contains eight Markdown files:
 - `markdown/markdown.md`: hits in each Markdown context.
 - `line_breaks/line_breaks.md`: soft line breaks and paragraph boundaries.
 - `apostrophes/apostrophes.md`: straight and typographic apostrophes.
-- `word_forms/word_forms.md`: listed forms and an unlisted inflection.
+- `word_forms/word_forms.md`: listed forms and inflections matched through lemmas.
+- `stem/stem.md`: matches found only through stems.
+- `precedence/precedence.md`: exact, lemma, and stem matches side by side.
+- `reviews/reviews.md` and `reviews/reviews.yaml`: a fixture-only review decision.
 
 `fixtures/expected.json` lists the exact expected hits per category and file.
 The fixtures are excluded when scanning the root of this repository and are
@@ -114,11 +148,12 @@ The **Vocabulary Filter** workflow in
 `.github/workflows/validation-lexicon-filter.yml` runs on pushes to
 `feat/executable-filter` that change `filter/**`, the workflow itself,
 `words.yaml`, `README.md`, or `SOURCES.md`, and also supports manual starts.
-With Python 3.12, it installs pinned dependencies, compiles the script and tests,
+With Python 3.12, it installs the pinned dependencies from `filter/requirements.txt`, compiles the script and tests,
 runs dry scans of the fixtures and this repository, matches this repository
 against `words.yaml`, and runs the tests. It uploads the reports and JUnit test
-results as workflow artifacts. Stage 1 does not download external lexicons or
-run models.
+results as workflow artifacts. CI is report-only: findings in the scanned texts
+never fail the workflow, and only test failures or errors do. Stage 1 does not
+download external lexicons or run models.
 
 ## License
 

@@ -32,6 +32,9 @@ def assert_fixture_category(category: str) -> None:
         "line_breaks",
         "apostrophes",
         "word_forms",
+        "stem",
+        "precedence",
+        "reviews",
     }
     entries = lexicon_filter.load_words(REPO_ROOT / "words.yaml")
     report = lexicon_filter.build_words_report(FIXTURES / category, entries)
@@ -92,13 +95,22 @@ def test_repository_itself(
         "markdown_files",
         "files",
         "hit_count",
+        "pipeline",
         "counts_by_status",
+        "counts_by_match_type",
         "counts_by_context",
         "notes",
         "hits",
     }
     assert report["stage"] == 1
     assert report["mode"] == "words"
+    assert report["pipeline"] == [
+        "tokenization",
+        "stemming",
+        "spacy_lemmatization",
+        "matching",
+        "report",
+    ]
     assert isinstance(report["files"], dict)
     assert {"README.md", "SOURCES.md"} <= set(report["files"])
     assert report["markdown_files"] == len(report["files"])
@@ -122,7 +134,17 @@ def test_repository_itself(
             "status",
             "keep",
             "context",
+            "match_type",
+            "decision",
+            "review_note",
         }
+        assert hit["match_type"] in {"exact", "lemma", "stem"}
+        if hit["match_type"] == "stem":
+            assert hit["status"] in {"needs_review", "reviewed"}
+        if hit["status"] == "reviewed":
+            assert hit["decision"] in {"keep", "replace"}
+        else:
+            assert hit["decision"] is None
         assert hit["context"] in {
             "text",
             "code_block",
@@ -135,7 +157,7 @@ def test_repository_itself(
         assert isinstance(hit["term"], str) and hit["term"]
         assert isinstance(hit["category"], str) and hit["category"]
         assert isinstance(hit["matched"], str) and hit["matched"]
-        assert hit["status"] in {"flagged", "needs_review"}
+        assert hit["status"] in {"flagged", "needs_review", "reviewed"}
         assert hit["keep"] is None or isinstance(hit["keep"], str)
         lines = (
             (REPO_ROOT / hit["file"])
@@ -158,7 +180,11 @@ def test_repository_itself(
         assert report["files"][name] == len(category_hits)
     assert report["counts_by_status"] == {
         status: sum(1 for hit in report["hits"] if hit["status"] == status)
-        for status in ("flagged", "needs_review")
+        for status in ("flagged", "needs_review", "reviewed")
+    }
+    assert report["counts_by_match_type"] == {
+        match_type: sum(1 for hit in report["hits"] if hit["match_type"] == match_type)
+        for match_type in ("exact", "lemma", "stem")
     }
     assert report["notes"] == [lexicon_filter.REVIEW_NOTE, lexicon_filter.WORD_FORMS_NOTE]
     assert report["counts_by_context"] == {
@@ -174,4 +200,21 @@ def test_repository_itself(
             f"README.md={report['files']['README.md']}, "
             f"SOURCES.md={report['files']['SOURCES.md']}"
         )
+        counts = report["counts_by_status"]
+        types = report["counts_by_match_type"]
+        print(
+            f"Repository status counts: flagged={counts['flagged']}, "
+            f"needs_review={counts['needs_review']}, reviewed={counts['reviewed']}"
+        )
+        print(
+            f"Repository match types: exact={types['exact']}, "
+            f"lemma={types['lemma']}, stem={types['stem']}"
+        )
+        for kind in ("lemma", "stem"):
+            examples = [hit for hit in report["hits"] if hit["match_type"] == kind][:5]
+            for hit in examples:
+                print(
+                    f"example {kind}: {hit['file']}:{hit['line']} "
+                    f"{hit['matched']!r} -> {hit['term']} ({hit['status']})"
+                )
     assert captured.err == ""

@@ -112,18 +112,92 @@ def test_typographic_apostrophes() -> None:
         ]
 
 
-def test_only_listed_word_forms(capsys: pytest.CaptureFixture[str]) -> None:
-    """Listed forms match, while an unlisted plural produces no hit."""
+def test_word_forms_match_through_lemmas(capsys: pytest.CaptureFixture[str]) -> None:
+    """Unlisted inflections match through spaCy lemmas."""
     hits = assert_exact_fixture("word_forms")
     source = (REPO_ROOT / "words.yaml").read_text(encoding="utf-8")
-    unlisted = "resources"
-    assert not re.search(rf"\b{unlisted}\b", source, re.IGNORECASE)
-    assert not any(hit["line"] == 3 for hit in hits)
+    for unlisted in ("resources", "owning"):
+        assert not re.search(rf"\b{unlisted}\b", source, re.IGNORECASE)
+    assert any(
+        hit["matched"] == "resources"
+        and hit["term"] == "resource"
+        and hit["match_type"] == "lemma"
+        and hit["status"] == "flagged"
+        for hit in hits
+    )
+    assert any(
+        hit["matched"] == "owned"
+        and hit["term"] == "own"
+        and hit["match_type"] == "lemma"
+        for hit in hits
+    )
+    assert any(
+        hit["matched"] == "Owning"
+        and hit["term"] == "own"
+        and hit["match_type"] == "lemma"
+        for hit in hits
+    )
     assert any(hit["line"] == 1 and hit["term"] == "resource" for hit in hits)
     assert any(hit["matched"] == "objects" and hit["term"] == "object" for hit in hits)
 
-    report = lexicon_filter.build_words_report(
-        FIXTURES / "word_forms", entries()
-    )
+    report = lexicon_filter.build_words_report(FIXTURES / "word_forms", entries())
     assert lexicon_filter.WORD_FORMS_NOTE in report["notes"]
-    assert "Only forms listed in words.yaml" in lexicon_filter.WORD_FORMS_NOTE
+    with capsys.disabled():
+        for hit in hits:
+            if hit["match_type"] == "lemma":
+                print(
+                    f"lemma hit: {hit['file']}:{hit['line']} "
+                    f"{hit['matched']!r} -> {hit['term']} ({hit['status']})"
+                )
+
+
+def test_stem_only_matches_need_review(capsys: pytest.CaptureFixture[str]) -> None:
+    """Matches found only through a stem are needs_review."""
+    hits = assert_exact_fixture("stem")
+    assert hits
+    assert all(hit["match_type"] == "stem" for hit in hits)
+    assert all(hit["status"] == "needs_review" for hit in hits)
+    with capsys.disabled():
+        for hit in hits:
+            print(
+                f"stem hit: {hit['file']}:{hit['line']} "
+                f"{hit['matched']!r} -> {hit['term']} ({hit['status']})"
+            )
+
+
+def test_match_type_precedence() -> None:
+    """Exact matches win over lemma matches, and lemma matches win over stems."""
+    hits = assert_exact_fixture("precedence")
+    by_match = {(hit["matched"], hit["term"]): hit["match_type"] for hit in hits}
+    assert by_match[("resource", "resource")] == "exact"
+    assert by_match[("resources", "resource")] == "lemma"
+    assert by_match[("useful", "use")] == "stem"
+    assert by_match[("object", "object")] == "exact"
+    assert by_match[("objects", "object")] == "exact"
+    assert not any(
+        hit["matched"] == "resources" and hit["match_type"] == "stem" for hit in hits
+    )
+
+
+def test_reviews_baseline_is_applied() -> None:
+    """A recorded decision turns a needs_review hit into reviewed."""
+    reviews = lexicon_filter.load_reviews(FIXTURES / "reviews" / "reviews.yaml")
+    assert len(reviews) == 1
+    expected = json.loads((FIXTURES / "expected.json").read_text(encoding="utf-8"))
+    report = lexicon_filter.build_words_report(
+        FIXTURES / "reviews", entries(), reviews
+    )
+    assert report["hits"] == expected["reviews"]["reviews.md"]
+    assert report["counts_by_status"]["reviewed"] == 1
+    reviewed = [hit for hit in report["hits"] if hit["status"] == "reviewed"]
+    assert reviewed[0]["decision"] == "keep"
+    assert reviewed[0]["term"] == "dominant"
+
+    baseline = lexicon_filter.load_reviews(FILTER_DIR / "reviews.yaml")
+    assert baseline == []
+    plain = lexicon_filter.build_words_report(FIXTURES / "reviews", entries())
+    assert all(hit["status"] != "reviewed" for hit in plain["hits"])
+    assert any(
+        hit["term"] == "dominant" and hit["status"] == "needs_review"
+        for hit in plain["hits"]
+    )
