@@ -76,6 +76,8 @@ def normalize_apostrophes(text: str) -> str:
 
 
 WORD_PATTERN = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
+DERIVED_TOKEN_PATTERN = re.compile(r"[^\W\d]+(?:'[^\W\d]+)*")
+I_EXCLUSION = re.compile(r" *[=+\-\u2212\u00b7\u00d7\u2297\u2295(]")
 
 
 def find_markdown_files(root: Path) -> list[Path]:
@@ -445,7 +447,10 @@ def derived_hits(
     A lemma match takes precedence over a stem match for the same entry and
     token. Stem-only matches are always needs_review.
     """
-    spans = [match.span() for match in WORD_PATTERN.finditer(normalize_apostrophes(text))]
+    spans = [
+        match.span()
+        for match in DERIVED_TOKEN_PATTERN.finditer(normalize_apostrophes(text))
+    ]
     if not spans:
         return []
     lemmas = lemmatize_tokens(text, spans)
@@ -479,6 +484,12 @@ def derived_hits(
                 for a, b in exact_by_entry.get(entry.word, [])
             ):
                 continue
+            if entry.word == "I":
+                surface_original = text[start:end]
+                if surface_original.lower() == "i" and surface_original != "I":
+                    continue
+                if surface_original == "I" and I_EXCLUSION.match(text, end):
+                    continue
             if entry_index in lemma_entries:
                 match_type = "lemma"
                 status = "needs_review" if entry.keep else "flagged"
