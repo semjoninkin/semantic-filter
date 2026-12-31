@@ -1,0 +1,34 @@
+# Dharma Filter — Design Notes
+
+## Principle
+
+Semantic filtering via distilled open-weight models is an **approximation**, not a judgment.
+The dharma in canonical texts is carried by distinctions that often hinge on a single word in context — exactly the nuance a statistical model smooths away.
+
+We are asking a model that itself does not know the canon to decide what aligns with the canon. That is a category error.
+
+## The Gap
+
+- Distilled models compress meaning into probability distributions.
+- Dharma distinctions are **binary and contextual**: allowed / not allowed, in this sentence, under this rule.
+- A probability threshold cannot express "this word is fine in a scientific paper but not here."
+
+## Approach: Formal Verification Instead of Probabilistic Filtering
+
+If dharma is formalizable as a set of constraints, verification becomes **deterministic**, not probabilistic:
+
+1. **Encode rules as predicates** — each canonical constraint becomes a checkable function: `allowed(token, context, rule) -> bool`.
+2. **Layer the filter**:
+   - Layer 1: deterministic predicate checks (fast, exact, no model needed).
+   - Layer 2: semantic model as a *candidate proposer*, never as the final judge — its output must pass Layer 1.
+3. **Separate scientific usage from repository content** — words legitimate in academic prose are not automatically legitimate inside the repo. The filter's scope is the repository, not the literature.
+
+## Non-goals
+
+- Not rewriting or censoring scientific works.
+- Not training or fine-tuning the semantic model on dharma texts (that would bake approximation into the judge).
+
+## Open Questions
+
+- Which subset of the canon is strict enough to formalize without losing the living distinction?
+- How to version rule changes so the predicate set stays auditable?
