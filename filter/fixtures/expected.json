@@ -1,20 +1,274 @@
 {
-  "sample_positive.md": [
-    "happy",
-    "joyful",
-    "good"
-  ],
-  "sample_moral.md": [
-    "care",
-    "fair",
-    "loyal",
-    "harm",
-    "betray"
-  ],
-  "sample_neutral.md": [
-    "table",
-    "window",
-    "book",
-    "shelf"
-  ]
+  "positive": {
+    "positive.md": [
+      {
+        "file": "positive.md",
+        "line": 1,
+        "term": "use",
+        "category": "instrumentality",
+        "matched": "USE",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 1,
+        "term": "tool",
+        "category": "instrumentality",
+        "matched": "TOOL",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 1,
+        "term": "exploit",
+        "category": "instrumentality",
+        "matched": "exploit",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 1,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resource",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 2,
+        "term": "must",
+        "category": "coercion",
+        "matched": "must",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 2,
+        "term": "need to",
+        "category": "coercion",
+        "matched": "need to",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 3,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "We prove",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources"
+      },
+      {
+        "file": "positive.md",
+        "line": 3,
+        "term": "you",
+        "category": "personal voice",
+        "matched": "you can",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources"
+      },
+      {
+        "file": "positive.md",
+        "line": 4,
+        "term": "its own",
+        "category": "ownership",
+        "matched": "its own",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 4,
+        "term": "ownership",
+        "category": "ownership",
+        "matched": "its own",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
+      },
+      {
+        "file": "positive.md",
+        "line": 5,
+        "term": "I",
+        "category": "personal voice",
+        "matched": "I believe",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)"
+      },
+      {
+        "file": "positive.md",
+        "line": 5,
+        "term": "our own",
+        "category": "personal voice",
+        "matched": "our own",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive.md",
+        "line": 5,
+        "term": "our",
+        "category": "personal voice",
+        "matched": "our own",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources"
+      },
+      {
+        "file": "positive.md",
+        "line": 5,
+        "term": "ownership",
+        "category": "ownership",
+        "matched": "our own",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
+      },
+      {
+        "file": "positive.md",
+        "line": 6,
+        "term": "ownership",
+        "category": "ownership",
+        "matched": "The owners of",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
+      },
+      {
+        "file": "positive.md",
+        "line": 6,
+        "term": "object",
+        "category": "instrumentality",
+        "matched": "two independent objects",
+        "status": "needs_review",
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)"
+      },
+      {
+        "file": "positive.md",
+        "line": 7,
+        "term": "my",
+        "category": "personal voice",
+        "matched": "my",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources"
+      },
+      {
+        "file": "positive.md",
+        "line": 7,
+        "term": "mine",
+        "category": "personal voice",
+        "matched": "mine",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources"
+      }
+    ]
+  },
+  "negative": {
+    "negative.md": []
+  },
+  "false_positive": {
+    "false_positive.md": [
+      {
+        "file": "false_positive.md",
+        "line": 1,
+        "term": "dominant",
+        "category": "control and force",
+        "matched": "dominant",
+        "status": "needs_review",
+        "keep": "dominant eigenvalue, dominant term, dominant weight"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 2,
+        "term": "dominant",
+        "category": "control and force",
+        "matched": "dominant",
+        "status": "needs_review",
+        "keep": "dominant eigenvalue, dominant term, dominant weight"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 3,
+        "term": "dominant",
+        "category": "control and force",
+        "matched": "dominant",
+        "status": "needs_review",
+        "keep": "dominant eigenvalue, dominant term, dominant weight"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 4,
+        "term": "power",
+        "category": "control and force",
+        "matched": "power",
+        "status": "needs_review",
+        "keep": "exponent, power series, power law, physical power"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 5,
+        "term": "force",
+        "category": "control and force",
+        "matched": "force",
+        "status": "needs_review",
+        "keep": "physical force (Newtonian mechanics, field theory)"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 6,
+        "term": "master",
+        "category": "programming jargon",
+        "matched": "master",
+        "status": "needs_review",
+        "keep": "master equation"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 7,
+        "term": "target",
+        "category": "harm and conflict",
+        "matched": "target",
+        "status": "needs_review",
+        "keep": "target space or target category of a map"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 8,
+        "term": "object",
+        "category": "instrumentality",
+        "matched": "Objects",
+        "status": "needs_review",
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 9,
+        "term": "lies",
+        "category": "ambiguity",
+        "matched": "lies",
+        "status": "needs_review",
+        "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 10,
+        "term": "user",
+        "category": "instrumentality",
+        "matched": "user",
+        "status": "needs_review",
+        "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)"
+      },
+      {
+        "file": "false_positive.md",
+        "line": 10,
+        "term": "user",
+        "category": "instrumentality",
+        "matched": "USER",
+        "status": "needs_review",
+        "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)"
+      }
+    ]
+  }
 }

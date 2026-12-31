@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: CC0-1.0
+"""Stage 1 tests for deterministic matching against the local word list."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+FILTER_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = FILTER_DIR.parent
+FIXTURES = FILTER_DIR / "fixtures"
+sys.path.insert(0, str(FILTER_DIR))
+
+import lexicon_filter  # noqa: E402
+
+
+def assert_fixture_category(category: str) -> None:
+    """Assert that every fixture in a category produces exactly the expected hits."""
+    expected: dict[str, Any] = json.loads(
+        (FIXTURES / "expected.json").read_text(encoding="utf-8")
+    )
+    assert set(expected) == {"positive", "negative", "false_positive"}
+    entries = lexicon_filter.load_words(REPO_ROOT / "words.yaml")
+    report = lexicon_filter.build_words_report(FIXTURES / category, entries)
+
+    wanted: list[dict[str, Any]] = []
+    for relative in sorted(expected[category]):
+        wanted.extend(expected[category][relative])
+
+    assert list(report["files"]) == sorted(expected[category])
+    actual = [
+        {**hit, "file": f"{category}/{hit['file']}"} for hit in report["hits"]
+    ]
+    assert actual == wanted
+    assert report["hit_count"] == len(wanted)
+
+    if category == "negative":
+        assert actual == []
+    elif category == "positive":
+        assert actual
+        assert any(hit["status"] == "flagged" for hit in actual)
+    elif category == "false_positive":
+        assert actual
+        assert all(hit["status"] == "needs_review" for hit in actual)
+    assert report["notes"] == [lexicon_filter.REVIEW_NOTE]
+
+
+def test_positive() -> None:
+    """Texts containing vocabulary from words.yaml produce the expected hits."""
+    assert_fixture_category("positive")
+
+
+def test_negative() -> None:
+    """Clean technical and mathematical texts produce no hits."""
+    assert_fixture_category("negative")
+
+
+def test_false_positive() -> None:
+    """Mathematical and technical senses are marked for manual review."""
+    assert_fixture_category("false_positive")
+
+
+def test_repository_itself(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The repository scan has the expected structure and excludes filter/."""
+    entries = lexicon_filter.load_words(REPO_ROOT / "words.yaml")
+    output = Path(os.environ.get("FILTER_TEST_REPORT", str(tmp_path / "report.json")))
+    monkeypatch.chdir(REPO_ROOT)
+    result = lexicon_filter.main(
+        ["--repo-root", str(REPO_ROOT), "--out", str(output), "--match-words"]
+    )
+    assert result == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+
+    assert set(report) == {
+        "stage",
+        "mode",
+        "markdown_files",
+        "files",
+        "hit_count",
+        "counts_by_status",
+        "notes",
+        "hits",
+    }
+    assert report["stage"] == 1
+    assert report["mode"] == "words"
+    assert isinstance(report["files"], dict)
+    assert {"README.md", "SOURCES.md"} <= set(report["files"])
+    assert report["markdown_files"] == len(report["files"])
+    assert all(
+        isinstance(count, int) and count >= 0 for count in report["files"].values()
+    )
+    assert not any(
+        name == "filter" or name.startswith("filter/") or ".git" in Path(name).parts
+        for name in report["files"]
+    )
+    assert report["hits"] == sorted(
+        report["hits"], key=lambda hit: (hit["file"], hit["line"])
+    )
+    for hit in report["hits"]:
+        assert set(hit) == {
+            "file",
+            "line",
+            "term",
+            "category",
+            "matched",
+            "status",
+            "keep",
+        }
+        assert hit["file"] in report["files"]
+        assert isinstance(hit["line"], int) and hit["line"] >= 1
+        assert isinstance(hit["term"], str) and hit["term"]
+        assert isinstance(hit["category"], str) and hit["category"]
+        assert isinstance(hit["matched"], str) and hit["matched"]
+        assert hit["status"] in {"flagged", "needs_review"}
+        assert hit["keep"] is None or isinstance(hit["keep"], str)
+        line = (
+            (REPO_ROOT / hit["file"])
+            .read_text(encoding="utf-8")
+            .splitlines()[hit["line"] - 1]
+        )
+        assert hit["matched"] in line
+
+    cleared = {entry.word for entry in entries if entry.status == "cleared"}
+    assert not any(hit["term"] in cleared for hit in report["hits"])
+    assert report["hit_count"] == len(report["hits"])
+    assert sum(report["files"].values()) == report["hit_count"]
+    for name in ("README.md", "SOURCES.md"):
+        category_hits = [hit for hit in report["hits"] if hit["file"] == name]
+        assert report["files"][name] == len(category_hits)
+    assert report["counts_by_status"] == {
+        status: sum(1 for hit in report["hits"] if hit["status"] == status)
+        for status in ("flagged", "needs_review")
+    }
+    assert report["notes"] == [lexicon_filter.REVIEW_NOTE]
+
+    captured = capsys.readouterr()
+    with capsys.disabled():
+        print(
+            "Repository hits: "
+            f"README.md={report['files']['README.md']}, "
+            f"SOURCES.md={report['files']['SOURCES.md']}"
+        )
+    assert captured.err == ""
