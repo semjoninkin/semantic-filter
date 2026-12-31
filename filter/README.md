@@ -71,8 +71,14 @@ inline code, links, and headings.
 
 Only forms listed in `words.yaml`, as literal words or through its patterns,
 are matched. For example, `resource` matches `resource`, but the unlisted plural
-`resources` does not. No stemming is applied. How to handle inflections remains
-an open decision.
+`resources` does not.
+
+Decision on word forms: stemming is not used, because stemmers conflate distinct
+words and produce false positives, in particular on mathematical terms. Word
+forms are listed explicitly in `words.yaml`, either as separate entries or as
+pattern variants, following the approach of prose linters such as Vale and
+alex. If the lists become hard to maintain, dictionary-based lemmatization with
+spaCy (see `SOURCES.md`) is the accepted fallback.
 
 Entries with status `cleared` are omitted. Matches for candidate entries
 without a `keep` field are `flagged`. The root `README.md` describes preserved
