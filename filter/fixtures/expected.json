@@ -2,7 +2,7 @@
   "positive": {
     "positive.md": [
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 1,
         "term": "use",
         "category": "instrumentality",
@@ -11,7 +11,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 1,
         "term": "tool",
         "category": "instrumentality",
@@ -20,7 +20,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 1,
         "term": "exploit",
         "category": "instrumentality",
@@ -29,7 +29,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 1,
         "term": "resource",
         "category": "instrumentality",
@@ -38,7 +38,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 2,
         "term": "must",
         "category": "coercion",
@@ -47,7 +47,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 2,
         "term": "need to",
         "category": "coercion",
@@ -56,7 +56,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 3,
         "term": "we",
         "category": "personal voice",
@@ -65,7 +65,7 @@
         "keep": "quoted text from cited sources"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 3,
         "term": "you",
         "category": "personal voice",
@@ -74,7 +74,7 @@
         "keep": "quoted text from cited sources"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 4,
         "term": "its own",
         "category": "ownership",
@@ -83,7 +83,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 4,
         "term": "ownership",
         "category": "ownership",
@@ -92,7 +92,16 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
+        "line": 4,
+        "term": "own",
+        "category": "ownership",
+        "matched": "own",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive/positive.md",
         "line": 5,
         "term": "I",
         "category": "personal voice",
@@ -101,7 +110,7 @@
         "keep": "quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 5,
         "term": "our own",
         "category": "personal voice",
@@ -110,7 +119,7 @@
         "keep": null
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 5,
         "term": "our",
         "category": "personal voice",
@@ -119,7 +128,7 @@
         "keep": "quoted text from cited sources"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 5,
         "term": "ownership",
         "category": "ownership",
@@ -128,7 +137,16 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
+        "line": 5,
+        "term": "own",
+        "category": "ownership",
+        "matched": "own",
+        "status": "flagged",
+        "keep": null
+      },
+      {
+        "file": "positive/positive.md",
         "line": 6,
         "term": "ownership",
         "category": "ownership",
@@ -137,7 +155,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 6,
         "term": "object",
         "category": "instrumentality",
@@ -146,7 +164,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 7,
         "term": "my",
         "category": "personal voice",
@@ -155,7 +173,7 @@
         "keep": "quoted text from cited sources"
       },
       {
-        "file": "positive.md",
+        "file": "positive/positive.md",
         "line": 7,
         "term": "mine",
         "category": "personal voice",
@@ -171,7 +189,7 @@
   "false_positive": {
     "false_positive.md": [
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 1,
         "term": "dominant",
         "category": "control and force",
@@ -180,7 +198,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 2,
         "term": "dominant",
         "category": "control and force",
@@ -189,7 +207,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 3,
         "term": "dominant",
         "category": "control and force",
@@ -198,7 +216,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 4,
         "term": "power",
         "category": "control and force",
@@ -207,7 +225,7 @@
         "keep": "exponent, power series, power law, physical power"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 5,
         "term": "force",
         "category": "control and force",
@@ -216,7 +234,7 @@
         "keep": "physical force (Newtonian mechanics, field theory)"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 6,
         "term": "master",
         "category": "programming jargon",
@@ -225,7 +243,7 @@
         "keep": "master equation"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 7,
         "term": "target",
         "category": "harm and conflict",
@@ -234,7 +252,7 @@
         "keep": "target space or target category of a map"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 8,
         "term": "object",
         "category": "instrumentality",
@@ -243,7 +261,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 9,
         "term": "lies",
         "category": "ambiguity",
@@ -252,7 +270,7 @@
         "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 10,
         "term": "user",
         "category": "instrumentality",
@@ -261,7 +279,7 @@
         "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)"
       },
       {
-        "file": "false_positive.md",
+        "file": "false_positive/false_positive.md",
         "line": 10,
         "term": "user",
         "category": "instrumentality",
