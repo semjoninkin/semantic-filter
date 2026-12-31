@@ -1432,6 +1432,19 @@
       },
       {
         "file": "word_forms/word_forms.md",
+        "line": 7,
+        "term": "own",
+        "category": "ownership",
+        "matched": "owns",
+        "status": "flagged",
+        "keep": null,
+        "context": "text",
+        "match_type": "lemma",
+        "decision": null,
+        "review_note": null
+      },
+      {
+        "file": "word_forms/word_forms.md",
         "line": 9,
         "term": "own",
         "category": "ownership",
