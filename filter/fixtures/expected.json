@@ -8,7 +8,8 @@
         "category": "instrumentality",
         "matched": "USE",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -17,7 +18,8 @@
         "category": "instrumentality",
         "matched": "TOOL",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -26,7 +28,8 @@
         "category": "instrumentality",
         "matched": "exploit",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -35,7 +38,8 @@
         "category": "instrumentality",
         "matched": "resource",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -44,7 +48,8 @@
         "category": "coercion",
         "matched": "must",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -53,7 +58,8 @@
         "category": "coercion",
         "matched": "need to",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -62,7 +68,8 @@
         "category": "personal voice",
         "matched": "We prove",
         "status": "needs_review",
-        "keep": "quoted text from cited sources"
+        "keep": "quoted text from cited sources",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -71,7 +78,8 @@
         "category": "personal voice",
         "matched": "you can",
         "status": "needs_review",
-        "keep": "quoted text from cited sources"
+        "keep": "quoted text from cited sources",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -80,7 +88,8 @@
         "category": "ownership",
         "matched": "its own",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -89,7 +98,8 @@
         "category": "ownership",
         "matched": "its own",
         "status": "needs_review",
-        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -98,7 +108,8 @@
         "category": "ownership",
         "matched": "own",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -107,7 +118,8 @@
         "category": "personal voice",
         "matched": "I believe",
         "status": "needs_review",
-        "keep": "quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)"
+        "keep": "quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -116,7 +128,8 @@
         "category": "personal voice",
         "matched": "our own",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -125,7 +138,8 @@
         "category": "personal voice",
         "matched": "our own",
         "status": "needs_review",
-        "keep": "quoted text from cited sources"
+        "keep": "quoted text from cited sources",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -134,7 +148,8 @@
         "category": "ownership",
         "matched": "our own",
         "status": "needs_review",
-        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -143,7 +158,8 @@
         "category": "ownership",
         "matched": "own",
         "status": "flagged",
-        "keep": null
+        "keep": null,
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -152,7 +168,8 @@
         "category": "ownership",
         "matched": "The owners of",
         "status": "needs_review",
-        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)"
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -161,7 +178,8 @@
         "category": "instrumentality",
         "matched": "two independent objects",
         "status": "needs_review",
-        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)"
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -170,7 +188,8 @@
         "category": "personal voice",
         "matched": "my",
         "status": "needs_review",
-        "keep": "quoted text from cited sources"
+        "keep": "quoted text from cited sources",
+        "context": "text"
       },
       {
         "file": "positive/positive.md",
@@ -179,7 +198,370 @@
         "category": "personal voice",
         "matched": "mine",
         "status": "needs_review",
-        "keep": "quoted text from cited sources"
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      }
+    ],
+    "coverage.md": [
+      {
+        "file": "positive/coverage.md",
+        "line": 1,
+        "term": "utilize",
+        "category": "instrumentality",
+        "matched": "utilize",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 3,
+        "term": "utility",
+        "category": "instrumentality",
+        "matched": "utility",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 5,
+        "term": "leverage",
+        "category": "instrumentality",
+        "matched": "leverage",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 7,
+        "term": "consume",
+        "category": "instrumentality",
+        "matched": "consume",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 9,
+        "term": "deploy",
+        "category": "instrumentality",
+        "matched": "deploy",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 11,
+        "term": "asset",
+        "category": "instrumentality",
+        "matched": "asset",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 13,
+        "term": "harness",
+        "category": "instrumentality",
+        "matched": "harness",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 15,
+        "term": "interchangeable",
+        "category": "fungibility",
+        "matched": "interchangeable",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 17,
+        "term": "target",
+        "category": "harm and conflict",
+        "matched": "target",
+        "status": "needs_review",
+        "keep": "target space or target category of a map",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 19,
+        "term": "kill",
+        "category": "programming jargon",
+        "matched": "kill",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 21,
+        "term": "execute",
+        "category": "programming jargon",
+        "matched": "execute",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 23,
+        "term": "abort",
+        "category": "programming jargon",
+        "matched": "abort",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 25,
+        "term": "master",
+        "category": "programming jargon",
+        "matched": "master",
+        "status": "needs_review",
+        "keep": "master equation",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 27,
+        "term": "slave",
+        "category": "programming jargon",
+        "matched": "slave",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 29,
+        "term": "force",
+        "category": "control and force",
+        "matched": "force",
+        "status": "needs_review",
+        "keep": "physical force (Newtonian mechanics, field theory)",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 31,
+        "term": "control",
+        "category": "control and force",
+        "matched": "control",
+        "status": "needs_review",
+        "keep": "control parameter, control theory",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 33,
+        "term": "dominant",
+        "category": "control and force",
+        "matched": "dominant",
+        "status": "needs_review",
+        "keep": "dominant eigenvalue, dominant term, dominant weight",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 35,
+        "term": "power",
+        "category": "control and force",
+        "matched": "power",
+        "status": "needs_review",
+        "keep": "exponent, power series, power law, physical power",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 37,
+        "term": "constrain",
+        "category": "control and force",
+        "matched": "constrain",
+        "status": "needs_review",
+        "keep": "constraint in mathematics and physics",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 39,
+        "term": "attack",
+        "category": "harm and conflict",
+        "matched": "attack",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 41,
+        "term": "destroy",
+        "category": "harm and conflict",
+        "matched": "destroy",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 43,
+        "term": "production",
+        "category": "instrumentality",
+        "matched": "production",
+        "status": "needs_review",
+        "keep": "pair production and other physical terms",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 45,
+        "term": "user",
+        "category": "instrumentality",
+        "matched": "user",
+        "status": "needs_review",
+        "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 47,
+        "term": "choose",
+        "category": "imperative toward the reader",
+        "matched": "choose",
+        "status": "needs_review",
+        "keep": "mathematical sense (a chosen section, vector, gauge, embedding); code identifiers",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 49,
+        "term": "lies",
+        "category": "ambiguity",
+        "matched": "lies",
+        "status": "needs_review",
+        "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 51,
+        "term": "relies",
+        "category": "dependence",
+        "matched": "relies",
+        "status": "needs_review",
+        "keep": "an argument or proof that rests on a source, a theorem or an axiom (relies on the axiom of choice)",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 53,
+        "term": "our",
+        "category": "personal voice",
+        "matched": "ours",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 53,
+        "term": "ours",
+        "category": "personal voice",
+        "matched": "ours",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 55,
+        "term": "us",
+        "category": "personal voice",
+        "matched": "us",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 57,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "let's",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 57,
+        "term": "let's",
+        "category": "personal voice",
+        "matched": "let's",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 59,
+        "term": "me",
+        "category": "personal voice",
+        "matched": "me",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 61,
+        "term": "you",
+        "category": "personal voice",
+        "matched": "your",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 61,
+        "term": "your",
+        "category": "personal voice",
+        "matched": "your",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 63,
+        "term": "you",
+        "category": "personal voice",
+        "matched": "yours",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "positive/coverage.md",
+        "line": 63,
+        "term": "yours",
+        "category": "personal voice",
+        "matched": "yours",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
       }
     ]
   },
@@ -195,7 +577,8 @@
         "category": "control and force",
         "matched": "dominant",
         "status": "needs_review",
-        "keep": "dominant eigenvalue, dominant term, dominant weight"
+        "keep": "dominant eigenvalue, dominant term, dominant weight",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -204,7 +587,8 @@
         "category": "control and force",
         "matched": "dominant",
         "status": "needs_review",
-        "keep": "dominant eigenvalue, dominant term, dominant weight"
+        "keep": "dominant eigenvalue, dominant term, dominant weight",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -213,7 +597,8 @@
         "category": "control and force",
         "matched": "dominant",
         "status": "needs_review",
-        "keep": "dominant eigenvalue, dominant term, dominant weight"
+        "keep": "dominant eigenvalue, dominant term, dominant weight",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -222,7 +607,8 @@
         "category": "control and force",
         "matched": "power",
         "status": "needs_review",
-        "keep": "exponent, power series, power law, physical power"
+        "keep": "exponent, power series, power law, physical power",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -231,7 +617,8 @@
         "category": "control and force",
         "matched": "force",
         "status": "needs_review",
-        "keep": "physical force (Newtonian mechanics, field theory)"
+        "keep": "physical force (Newtonian mechanics, field theory)",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -240,7 +627,8 @@
         "category": "programming jargon",
         "matched": "master",
         "status": "needs_review",
-        "keep": "master equation"
+        "keep": "master equation",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -249,7 +637,8 @@
         "category": "harm and conflict",
         "matched": "target",
         "status": "needs_review",
-        "keep": "target space or target category of a map"
+        "keep": "target space or target category of a map",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -258,7 +647,8 @@
         "category": "instrumentality",
         "matched": "Objects",
         "status": "needs_review",
-        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)"
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -267,7 +657,8 @@
         "category": "ambiguity",
         "matched": "lies",
         "status": "needs_review",
-        "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)"
+        "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -276,7 +667,8 @@
         "category": "instrumentality",
         "matched": "user",
         "status": "needs_review",
-        "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)"
+        "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
+        "context": "text"
       },
       {
         "file": "false_positive/false_positive.md",
@@ -285,7 +677,354 @@
         "category": "instrumentality",
         "matched": "USER",
         "status": "needs_review",
-        "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)"
+        "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
+        "context": "text"
+      }
+    ]
+  },
+  "markdown": {
+    "markdown.md": [
+      {
+        "file": "markdown/markdown.md",
+        "line": 1,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resource",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 3,
+        "term": "slave",
+        "category": "programming jargon",
+        "matched": "slave",
+        "status": "flagged",
+        "keep": null,
+        "context": "heading"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 5,
+        "term": "tool",
+        "category": "instrumentality",
+        "matched": "tool",
+        "status": "flagged",
+        "keep": null,
+        "context": "inline_code"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 7,
+        "term": "asset",
+        "category": "instrumentality",
+        "matched": "asset",
+        "status": "flagged",
+        "keep": null,
+        "context": "link"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 7,
+        "term": "deploy",
+        "category": "instrumentality",
+        "matched": "deploy",
+        "status": "flagged",
+        "keep": null,
+        "context": "link"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 10,
+        "term": "harness",
+        "category": "instrumentality",
+        "matched": "harness",
+        "status": "flagged",
+        "keep": null,
+        "context": "code_block"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 11,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "we",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "code_block"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 16,
+        "term": "consume",
+        "category": "instrumentality",
+        "matched": "consume",
+        "status": "flagged",
+        "keep": null,
+        "context": "code_block"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 19,
+        "term": "kill",
+        "category": "programming jargon",
+        "matched": "kill",
+        "status": "flagged",
+        "keep": null,
+        "context": "inline_code"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 19,
+        "term": "abort",
+        "category": "programming jargon",
+        "matched": "abort",
+        "status": "flagged",
+        "keep": null,
+        "context": "link"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 21,
+        "term": "attack",
+        "category": "harm and conflict",
+        "matched": "attack",
+        "status": "flagged",
+        "keep": null,
+        "context": "link"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 23,
+        "term": "execute",
+        "category": "programming jargon",
+        "matched": "execute",
+        "status": "flagged",
+        "keep": null,
+        "context": "heading"
+      },
+      {
+        "file": "markdown/markdown.md",
+        "line": 26,
+        "term": "leverage",
+        "category": "instrumentality",
+        "matched": "leverage",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      }
+    ]
+  },
+  "line_breaks": {
+    "line_breaks.md": [
+      {
+        "file": "line_breaks/line_breaks.md",
+        "line": 1,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "we\nprove",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "line_breaks/line_breaks.md",
+        "line": 2,
+        "term": "you",
+        "category": "personal voice",
+        "matched": "you\n  must",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "line_breaks/line_breaks.md",
+        "line": 3,
+        "term": "must",
+        "category": "coercion",
+        "matched": "must",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "line_breaks/line_breaks.md",
+        "line": 5,
+        "term": "object",
+        "category": "instrumentality",
+        "matched": "two\nindependent objects",
+        "status": "needs_review",
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
+        "context": "text"
+      },
+      {
+        "file": "line_breaks/line_breaks.md",
+        "line": 8,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "we",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "line_breaks/line_breaks.md",
+        "line": 10,
+        "term": "you",
+        "category": "personal voice",
+        "matched": "you",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "line_breaks/line_breaks.md",
+        "line": 14,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "we",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      }
+    ]
+  },
+  "apostrophes": {
+    "apostrophes.md": [
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 1,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "let's",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 1,
+        "term": "let's",
+        "category": "personal voice",
+        "matched": "let's",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 3,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "let’s",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 3,
+        "term": "let's",
+        "category": "personal voice",
+        "matched": "let’s",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 5,
+        "term": "we",
+        "category": "personal voice",
+        "matched": "let‘s",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 5,
+        "term": "let's",
+        "category": "personal voice",
+        "matched": "let‘s",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 7,
+        "term": "ownership",
+        "category": "ownership",
+        "matched": "one’s own",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 7,
+        "term": "own",
+        "category": "ownership",
+        "matched": "own",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 9,
+        "term": "ownership",
+        "category": "ownership",
+        "matched": "one‘s own",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
+        "context": "text"
+      },
+      {
+        "file": "apostrophes/apostrophes.md",
+        "line": 9,
+        "term": "own",
+        "category": "ownership",
+        "matched": "own",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      }
+    ]
+  },
+  "word_forms": {
+    "word_forms.md": [
+      {
+        "file": "word_forms/word_forms.md",
+        "line": 1,
+        "term": "resource",
+        "category": "instrumentality",
+        "matched": "resource",
+        "status": "flagged",
+        "keep": null,
+        "context": "text"
+      },
+      {
+        "file": "word_forms/word_forms.md",
+        "line": 5,
+        "term": "object",
+        "category": "instrumentality",
+        "matched": "objects",
+        "status": "needs_review",
+        "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
+        "context": "text"
+      },
+      {
+        "file": "word_forms/word_forms.md",
+        "line": 7,
+        "term": "ownership",
+        "category": "ownership",
+        "matched": "Alice owns servers",
+        "status": "needs_review",
+        "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
+        "context": "text"
       }
     ]
   }

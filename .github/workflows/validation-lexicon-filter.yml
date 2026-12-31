@@ -39,7 +39,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check PyYAML==6.0.5 pytest==9.2.0
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/tests/test_stage1.py
+        run: python -m py_compile filter/lexicon_filter.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py
 
       - name: Check fixture scanning
         run: |
@@ -52,17 +52,17 @@ jobs:
 
           reported_count="$(sed -n 's/^  "markdown_files": \([0-9]*\),$/\1/p' "$fixture_report")"
           listed_count="$(grep -c '\.md$' "$fixture_log")"
-          if [[ "$reported_count" != "3" || "$listed_count" != "3" ]]; then
-            echo "Expected 3 fixture Markdown files; report: $reported_count, listed: $listed_count" >&2
+          if [[ "$reported_count" != "8" || "$listed_count" != "8" ]]; then
+            echo "Expected 8 fixture Markdown files; report: $reported_count, listed: $listed_count" >&2
             exit 1
           fi
 
           grep '\.md$' "$fixture_log" | LC_ALL=C sort > "$RUNNER_TEMP/fixture-files.txt"
-          printf '%s\n' false_positive/false_positive.md negative/negative.md positive/positive.md \
+          printf '%s\n' apostrophes/apostrophes.md false_positive/false_positive.md line_breaks/line_breaks.md markdown/markdown.md negative/negative.md positive/coverage.md positive/positive.md word_forms/word_forms.md \
             > "$RUNNER_TEMP/expected-fixture-files.txt"
           diff -u "$RUNNER_TEMP/expected-fixture-files.txt" "$RUNNER_TEMP/fixture-files.txt"
 
-          echo "Fixture scanning checks passed: 3 files found."
+          echo "Fixture scanning checks passed: 8 files found."
 
       - name: Run lexicon filter dry run on this repository
         run: |
@@ -88,7 +88,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/filter-artifacts"
           export FILTER_TEST_REPORT="$RUNNER_TEMP/filter-artifacts/test-repository-report.json"
-          python -m pytest -v -W error -p no:cacheprovider filter/tests/test_stage1.py \
+          python -m pytest -v -W error -p no:cacheprovider filter/tests \
             --junitxml="$RUNNER_TEMP/filter-artifacts/junit.xml"
 
       - name: Upload report artifact

@@ -24,7 +24,15 @@ def assert_fixture_category(category: str) -> None:
     expected: dict[str, Any] = json.loads(
         (FIXTURES / "expected.json").read_text(encoding="utf-8")
     )
-    assert set(expected) == {"positive", "negative", "false_positive"}
+    assert set(expected) == {
+        "positive",
+        "negative",
+        "false_positive",
+        "markdown",
+        "line_breaks",
+        "apostrophes",
+        "word_forms",
+    }
     entries = lexicon_filter.load_words(REPO_ROOT / "words.yaml")
     report = lexicon_filter.build_words_report(FIXTURES / category, entries)
 
@@ -47,7 +55,7 @@ def assert_fixture_category(category: str) -> None:
     elif category == "false_positive":
         assert actual
         assert all(hit["status"] == "needs_review" for hit in actual)
-    assert report["notes"] == [lexicon_filter.REVIEW_NOTE]
+    assert report["notes"] == [lexicon_filter.REVIEW_NOTE, lexicon_filter.WORD_FORMS_NOTE]
 
 
 def test_positive() -> None:
@@ -85,6 +93,7 @@ def test_repository_itself(
         "files",
         "hit_count",
         "counts_by_status",
+        "counts_by_context",
         "notes",
         "hits",
     }
@@ -112,6 +121,14 @@ def test_repository_itself(
             "matched",
             "status",
             "keep",
+            "context",
+        }
+        assert hit["context"] in {
+            "text",
+            "code_block",
+            "inline_code",
+            "link",
+            "heading",
         }
         assert hit["file"] in report["files"]
         assert isinstance(hit["line"], int) and hit["line"] >= 1
@@ -120,12 +137,17 @@ def test_repository_itself(
         assert isinstance(hit["matched"], str) and hit["matched"]
         assert hit["status"] in {"flagged", "needs_review"}
         assert hit["keep"] is None or isinstance(hit["keep"], str)
-        line = (
+        lines = (
             (REPO_ROOT / hit["file"])
             .read_text(encoding="utf-8")
-            .splitlines()[hit["line"] - 1]
+            .splitlines(keepends=True)
         )
-        assert hit["matched"] in line
+        first_line = lines[hit["line"] - 1]
+        from_start = "".join(lines[hit["line"] - 1:])
+        assert any(
+            from_start.startswith(hit["matched"], offset)
+            for offset in range(len(first_line))
+        )
 
     cleared = {entry.word for entry in entries if entry.status == "cleared"}
     assert not any(hit["term"] in cleared for hit in report["hits"])
@@ -138,7 +160,12 @@ def test_repository_itself(
         status: sum(1 for hit in report["hits"] if hit["status"] == status)
         for status in ("flagged", "needs_review")
     }
-    assert report["notes"] == [lexicon_filter.REVIEW_NOTE]
+    assert report["notes"] == [lexicon_filter.REVIEW_NOTE, lexicon_filter.WORD_FORMS_NOTE]
+    assert report["counts_by_context"] == {
+        context: sum(1 for hit in report["hits"] if hit["context"] == context)
+        for context in ("text", "code_block", "inline_code", "link", "heading")
+    }
+    assert sum(report["counts_by_context"].values()) == report["hit_count"]
 
     captured = capsys.readouterr()
     with capsys.disabled():

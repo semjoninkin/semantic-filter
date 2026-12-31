@@ -16,6 +16,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass
+from bisect import bisect_right
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,35 @@ REVIEW_NOTE = (
     "no automatic rule for that distinction. Matches for entries with a keep "
     "field are therefore marked needs_review."
 )
+WORD_FORMS_NOTE = (
+    "Only forms listed in words.yaml, either as literal words or through its "
+    "patterns, are matched. No stemming or automatic inflection is applied."
+)
+APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'"})
+CONTEXTS = ("text", "code_block", "inline_code", "link", "heading")
+FENCE_PATTERN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+HEADING_PATTERN = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+|$)")
+SETEXT_PATTERN = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
+LIST_PATTERN = re.compile(r"^[ \t]*(?:[-+*]|\d+[.)])[ \t]+")
+QUOTE_PATTERN = re.compile(r"^ {0,3}>")
+INLINE_CODE_PATTERN = re.compile(
+    r"(?<!`)(?P<ticks>`+)(?!`)(.+?)(?<!`)(?P=ticks)(?!`)", re.DOTALL
+)
+LINK_PATTERN = re.compile(
+    r"!?\[[^\]\n]*\]\((?:[^()\n]|\([^()\n]*\))*\)"
+    r"|!?\[[^\]\n]+\]\[[^\]\n]*\]"
+    r"|<(?:https?://|mailto:)[^>\s]+>"
+    r"|(?<![\w/<])https?://[^\s<>]+"
+    r"|^ {0,3}\[[^\]\n]+\]:[ \t]*\S+.*$",
+    re.MULTILINE,
+)
+
+
+def normalize_apostrophes(text: str) -> str:
+    """Replace typographic apostrophes with straight apostrophes, preserving length."""
+    return text.translate(APOSTROPHES)
+
+
 WORD_PATTERN = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
 
 
@@ -57,7 +87,7 @@ def find_markdown_files(root: Path) -> list[Path]:
 
 def tokenize(text: str) -> list[str]:
     """Extract lowercase word tokens, preserving apostrophes within words."""
-    normalized = text.lower().replace("\u2019", "'")
+    normalized = normalize_apostrophes(text).lower()
     return WORD_PATTERN.findall(normalized)
 
 
@@ -70,6 +100,7 @@ class WordEntry:
     status: str
     keep: str | None
     patterns: tuple[re.Pattern[str], ...]
+    mode: str = "word"
 
 
 def load_words(path: Path) -> list[WordEntry]:
@@ -119,37 +150,184 @@ def load_words(path: Path) -> list[WordEntry]:
                 status=status,
                 keep=keep,
                 patterns=tuple(
-                    re.compile(expression, re.IGNORECASE)
+                    re.compile(normalize_apostrophes(expression), re.IGNORECASE)
                     for expression in expressions
                 ),
+                mode=mode,
             )
         )
     return entries
 
 
+@dataclass
+class Block:
+    """A sequence of document lines that can be scanned together."""
+
+    kind: str
+    lines: list[int]
+
+
+def document_blocks(lines: list[str]) -> list[Block]:
+    """Split Markdown into paragraphs, headings, and individual code lines."""
+    blocks: list[Block] = []
+    paragraph: list[int] = []
+    fence_char = ""
+    fence_length = 0
+
+    def flush() -> None:
+        if paragraph:
+            blocks.append(Block("text", list(paragraph)))
+            paragraph.clear()
+
+    for index, line in enumerate(lines):
+        fence = FENCE_PATTERN.match(line)
+        if fence_char:
+            blocks.append(Block("code_block", [index]))
+            if (
+                fence
+                and fence.group(1)[0] == fence_char
+                and len(fence.group(1)) >= fence_length
+                and not fence.group(2).strip()
+            ):
+                fence_char = ""
+                fence_length = 0
+            continue
+        if fence and not (
+            fence.group(1)[0] == "`" and "`" in fence.group(2)
+        ):
+            flush()
+            fence_char = fence.group(1)[0]
+            fence_length = len(fence.group(1))
+            blocks.append(Block("code_block", [index]))
+            continue
+        if not line.strip():
+            flush()
+            continue
+        if HEADING_PATTERN.match(line):
+            flush()
+            blocks.append(Block("heading", [index]))
+            continue
+        if paragraph and SETEXT_PATTERN.match(line):
+            blocks.append(Block("heading", list(paragraph)))
+            paragraph.clear()
+            continue
+        if LIST_PATTERN.match(line) or QUOTE_PATTERN.match(line):
+            flush()
+        paragraph.append(index)
+    flush()
+    return blocks
+
+
+@dataclass
+class JoinedText:
+    """Normalized scan text with a mapping back to original character offsets."""
+
+    text: str
+    starts: list[int]
+    ends: list[int]
+
+
+def join_lines(original: str, parts: list[tuple[int, int]]) -> JoinedText:
+    """Join one or more lines, replacing soft line breaks with a single space."""
+    chars: list[str] = []
+    starts: list[int] = []
+    ends: list[int] = []
+    previous_end = 0
+    for index, (start, end) in enumerate(parts):
+        if index > 0:
+            while start < end and original[start].isspace():
+                start += 1
+            chars.append(" ")
+            starts.append(previous_end)
+            ends.append(start)
+        if index < len(parts) - 1:
+            while end > start and original[end - 1].isspace():
+                end -= 1
+        for position in range(start, end):
+            chars.append(normalize_apostrophes(original[position]))
+            starts.append(position)
+            ends.append(position + 1)
+        previous_end = end
+    return JoinedText("".join(chars), starts, ends)
+
+
+def markdown_contexts(
+    original: str,
+    parts: list[tuple[int, int]],
+    blocks: list[Block],
+) -> list[str]:
+    """Classify every character of a Markdown document by its context."""
+    contexts = ["text"] * len(original)
+
+    def mark(start: int, end: int, context: str) -> None:
+        contexts[start:end] = [context] * (end - start)
+
+    for block in blocks:
+        if block.kind == "code_block":
+            for index in block.lines:
+                mark(parts[index][0], parts[index][1], "code_block")
+            continue
+        start = parts[block.lines[0]][0]
+        end = parts[block.lines[-1]][1]
+        segment = original[start:end]
+        if block.kind == "heading":
+            mark(start, end, "heading")
+        for match in LINK_PATTERN.finditer(segment):
+            mark(start + match.start(), start + match.end(), "link")
+        for match in INLINE_CODE_PATTERN.finditer(segment):
+            mark(start + match.start(), start + match.end(), "inline_code")
+    return contexts
+
+
 def match_text(
     text: str, entries: list[WordEntry], file: str
 ) -> list[dict[str, Any]]:
-    """Match text line by line against candidate word entries.
+    """Match Markdown against candidate word entries without skipping code.
 
-    Overlapping matches of the same entry are merged into one span. Different
-    entries that overlap are reported separately. Cleared entries are omitted.
-    Inline case-sensitive groups in the configured patterns remain effective.
+    Pattern-mode entries are matched across soft line breaks within a paragraph.
+    Word-mode entries are matched line by line. Overlapping matches of the same
+    entry are merged into one span; different entries remain separate. Cleared
+    entries are omitted. Each hit records the starting line and the context of
+    its first character, while matched text retains the original characters.
     """
-    hits: list[dict[str, Any]] = []
-    for line_number, line in enumerate(text.splitlines(), start=1):
-        line_hits: list[tuple[int, int, dict[str, Any]]] = []
+    split = text.splitlines(keepends=True)
+    lines: list[str] = []
+    parts: list[tuple[int, int]] = []
+    line_starts: list[int] = []
+    offset = 0
+    for raw in split:
+        content = raw.splitlines()[0] if raw else ""
+        lines.append(content)
+        parts.append((offset, offset + len(content)))
+        line_starts.append(offset)
+        offset += len(raw)
+
+    blocks = document_blocks(lines)
+    contexts = markdown_contexts(text, parts, blocks)
+    collected: list[tuple[int, int, dict[str, Any]]] = []
+
+    for block in blocks:
+        single = [join_lines(text, [parts[index]]) for index in block.lines]
+        joined = (
+            single[0]
+            if len(single) == 1
+            else join_lines(text, [parts[index] for index in block.lines])
+        )
         for entry_index, entry in enumerate(entries):
             if entry.status == "cleared":
                 continue
+            scans = [joined] if entry.mode == "pattern" else single
             spans: list[tuple[int, int]] = []
-            for pattern in entry.patterns:
-                for match in pattern.finditer(line):
-                    if match.start() == match.end():
-                        raise ValueError(
-                            f"Entry {entry.word!r} produced an empty match"
+            for scan in scans:
+                for pattern in entry.patterns:
+                    for match in pattern.finditer(scan.text):
+                        if match.start() == match.end():
+                            raise ValueError(
+                                f"Entry {entry.word!r} produced an empty match"
+                            )
+                        spans.append(
+                            (scan.starts[match.start()], scan.ends[match.end() - 1])
                         )
-                    spans.append(match.span())
             spans.sort(key=lambda span: (span[0], -span[1]))
             merged: list[tuple[int, int]] = []
             for start, end in spans:
@@ -159,19 +337,21 @@ def match_text(
                 else:
                     merged.append((start, end))
             for start, end in merged:
+                line_number = bisect_right(line_starts, start)
                 hit = {
                     "file": file,
                     "line": line_number,
                     "term": entry.word,
                     "category": entry.category,
-                    "matched": line[start:end],
+                    "matched": text[start:end],
                     "status": "needs_review" if entry.keep else "flagged",
                     "keep": entry.keep,
+                    "context": contexts[start],
                 }
-                line_hits.append((start, entry_index, hit))
-        line_hits.sort(key=lambda item: (item[0], item[1]))
-        hits.extend(hit for _, _, hit in line_hits)
-    return hits
+                collected.append((start, entry_index, hit))
+
+    collected.sort(key=lambda item: (item[0], item[1]))
+    return [hit for _, _, hit in collected]
 
 
 def build_words_report(root: Path, entries: list[WordEntry]) -> dict[str, Any]:
@@ -195,7 +375,11 @@ def build_words_report(root: Path, entries: list[WordEntry]) -> dict[str, Any]:
             status: sum(1 for hit in hits if hit["status"] == status)
             for status in ("flagged", "needs_review")
         },
-        "notes": [REVIEW_NOTE],
+        "notes": [REVIEW_NOTE, WORD_FORMS_NOTE],
+        "counts_by_context": {
+            context: sum(1 for hit in hits if hit["context"] == context)
+            for context in CONTEXTS
+        },
         "hits": hits,
     }
 
@@ -331,6 +515,7 @@ def main(argv: list[str] | None = None) -> int:
             f"(flagged: {counts['flagged']}, needs_review: {counts['needs_review']})"
         )
         print(REVIEW_NOTE)
+        print(WORD_FORMS_NOTE)
         return 0
 
     files = find_markdown_files(root)

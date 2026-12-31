@@ -49,12 +49,30 @@ and exits with status 2.
 
 ## Local word matching
 
-Matching is case-insensitive and line-based. In `word` mode, an entry matches
-the whole word or phrase; no inflections are inferred. In `pattern` mode, the
+Matching is case-insensitive. In `word` mode, an entry matches
+the whole word or phrase within a line. In `pattern` mode, the
 entry's regular expressions define the matches, including the case-sensitive
-rules for *I*. Overlapping matches of the same entry are merged into one span;
+rules for *I*. Pattern matching joins soft-wrapped lines within a paragraph,
+and each hit records the line on which it starts. Patterns do not join text
+across blank lines, headings, list-item boundaries, or fenced code lines.
+The typographic apostrophes ’ (U+2019) and ‘ (U+2018) are treated as straight
+apostrophes during tokenization and matching; the reported match retains the
+original characters.
+
+Overlapping matches of the same entry are merged into one span;
 matches from different entries are reported separately. Each hit records the
-file, line, canonical term, category, matched text, status, and `keep` value.
+file, line, canonical term, category, matched text, status, `keep` value, and
+Markdown `context`.
+
+All Markdown contexts are scanned, including fenced code. The `context` field
+is one of `text`, `code_block`, `inline_code`, `link`, or `heading`, determined
+by the first character of the match. Fenced code takes precedence, followed by
+inline code, links, and headings.
+
+Only forms listed in `words.yaml`, as literal words or through its patterns,
+are matched. For example, `resource` matches `resource`, but the unlisted plural
+`resources` does not. No stemming is applied. How to handle inflections remains
+an open decision.
 
 Entries with status `cleared` are omitted. Matches for candidate entries
 without a `keep` field are `flagged`. The root `README.md` describes preserved
@@ -69,19 +87,25 @@ Git ignores the cache directory and generated reports named `lexicon_report.json
 
 ## Test fixtures
 
-The `fixtures/` directory contains three files:
+The `fixtures/` directory contains eight Markdown files:
 
-- `positive/positive.md`: texts that contain terms from `words.yaml`.
-- `negative/negative.md`: technical and mathematical texts with no expected hits.
+- `positive/positive.md` and `positive/coverage.md`: together, these texts
+  exercise every non-cleared entry in `words.yaml`.
+- `negative/negative.md`: technical and mathematical texts with no expected
+  hits, including the cleared entries.
 - `false_positive/false_positive.md`: mathematical and technical senses expected
   to be marked `needs_review`.
+- `markdown/markdown.md`: hits in each Markdown context.
+- `line_breaks/line_breaks.md`: soft line breaks and paragraph boundaries.
+- `apostrophes/apostrophes.md`: straight and typographic apostrophes.
+- `word_forms/word_forms.md`: listed forms and an unlisted inflection.
 
 `fixtures/expected.json` lists the exact expected hits per category and file.
 The fixtures are excluded when scanning the root of this repository and are
 discovered when the fixtures directory is scanned directly.
 
 ```bash
-python -m pytest -v filter/tests/test_stage1.py
+python -m pytest -v filter/tests
 ```
 
 ## Continuous integration
