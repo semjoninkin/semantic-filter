@@ -1,0 +1,4 @@
+lexicon_report.json
+/filter/.cache/
+__pycache__/
+*.pyc

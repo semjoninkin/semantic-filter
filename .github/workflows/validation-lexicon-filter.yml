@@ -1,0 +1,75 @@
+name: Vocabulary Filter
+
+on:
+  push:
+    branches:
+      - feat/executable-filter
+    paths:
+      - filter/**
+      - .github/workflows/validation-lexicon-filter.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vocabulary-filter:
+    name: Vocabulary Filter Dry Run
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout vocabulary-filter
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Compile lexicon filter
+        run: python -m py_compile filter/lexicon_filter.py
+
+      - name: Check fixture scanning
+        run: |
+          set -euo pipefail
+          fixture_log="$RUNNER_TEMP/fixture-scan.txt"
+          fixture_report="$RUNNER_TEMP/fixture-report.json"
+          python filter/lexicon_filter.py \
+            --repo-root filter/fixtures \
+            --out "$fixture_report" --dry-run | tee "$fixture_log"
+
+          reported_count="$(sed -n 's/^  "markdown_files": \([0-9]*\),$/\1/p' "$fixture_report")"
+          listed_count="$(grep -c '\.md$' "$fixture_log")"
+          if [[ "$reported_count" != "3" || "$listed_count" != "3" ]]; then
+            echo "Expected 3 fixture Markdown files; report: $reported_count, listed: $listed_count" >&2
+            exit 1
+          fi
+
+          grep '\.md$' "$fixture_log" | LC_ALL=C sort > "$RUNNER_TEMP/fixture-files.txt"
+          printf '%s\n' sample_moral.md sample_neutral.md sample_positive.md \
+            > "$RUNNER_TEMP/expected-fixture-files.txt"
+          diff -u "$RUNNER_TEMP/expected-fixture-files.txt" "$RUNNER_TEMP/fixture-files.txt"
+
+          echo "Fixture scanning checks passed: 3 files found."
+
+      - name: Run lexicon filter dry run on this repository
+        run: |
+          set -euo pipefail
+          scan_log="$RUNNER_TEMP/repository-scan.txt"
+          python filter/lexicon_filter.py --repo-root . --out lexicon_report.json --dry-run | tee "$scan_log"
+          if grep -q '^filter/' "$scan_log"; then
+            echo "Scan included files from filter/" >&2
+            exit 1
+          fi
+          echo "Exclusion check passed: filter/ excluded from the repository scan."
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: lexicon-report
+          path: lexicon_report.json
+          if-no-files-found: error

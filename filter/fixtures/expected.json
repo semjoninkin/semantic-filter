@@ -1,0 +1,20 @@
+{
+  "sample_positive.md": [
+    "happy",
+    "joyful",
+    "good"
+  ],
+  "sample_moral.md": [
+    "care",
+    "fair",
+    "loyal",
+    "harm",
+    "betray"
+  ],
+  "sample_neutral.md": [
+    "table",
+    "window",
+    "book",
+    "shelf"
+  ]
+}
