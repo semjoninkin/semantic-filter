@@ -45,7 +45,7 @@ def test_general_inquirer_merges_senses() -> None:
     gi = load_synthetic()["general-inquirer"]
     assert gi.categories == ["Positiv", "Negativ", "Power", "Weak"]
     assert gi.lookup("flim") == {"Positiv", "Negativ", "Weak"}
-    assert gi.lookup("zorp") == {"Power"}
+    assert gi.lookup("tool") == {"Power"}
     assert gi.lookup("missing") is None
 
 
@@ -57,7 +57,7 @@ def test_nrc_vad_parses_dimensions() -> None:
 
 def test_mfd_parses_foundation_and_polarity() -> None:
     mfd = load_synthetic()["mfd"]
-    assert mfd.lookup("zorp") == [
+    assert mfd.lookup("tool") == [
         {"category": "authority.virtue", "foundation": "authority", "polarity": "virtue"}
     ]
     assert mfd.lookup("flim")[0]["polarity"] == "vice"
@@ -95,7 +95,7 @@ def test_entry_lookup_uses_word_and_marks_patterns() -> None:
     scored = score_entries(
         [
             entry("flim"),
-            entry("zorps"),
+            entry("tools"),  # spaCy lemma: tool
             entry("need to"),
             entry("object", mode="pattern"),
             entry("blorp", status="cleared"),
@@ -103,8 +103,8 @@ def test_entry_lookup_uses_word_and_marks_patterns() -> None:
         lexicons,
     )
     assert scored[0]["scores"]["nrc_vad"]["found"] is True
-    # zorps is looked up through its lemma zorp.
-    assert "zorp" in scored[1]["lookup"]
+    # tools is looked up through its lemma tool.
+    assert scored[1]["lookup"] == ["tools", "tool"]
     assert scored[1]["scores"]["general_inquirer"]["categories"] == ["Power"]
     assert scored[2]["lookup"] == "not_applicable"
     assert scored[3]["lookup"] == "not_applicable"
@@ -119,9 +119,9 @@ def test_entry_lookup_uses_word_and_marks_patterns() -> None:
 
 def test_hit_scores_use_matched_lemma() -> None:
     lexicons = load_synthetic()
-    text = "The zorps were blorp."
+    text = "The tools were blorp."
     hits = [
-        {"file": "a.md", "line": 1, "term": "zorp", "category": "group-a", "matched": "zorps", "match_type": "lemma", "status": "flagged"},
+        {"file": "a.md", "line": 1, "term": "tool", "category": "group-a", "matched": "tools", "match_type": "lemma", "status": "flagged"},
         {"file": "a.md", "line": 1, "term": "blorp", "category": "group-b", "matched": "blorp", "match_type": "exact", "status": "flagged"},
         {"file": "a.md", "line": 1, "term": "need to", "category": "group-b", "matched": "need to", "match_type": "exact", "status": "flagged"},
     ]
