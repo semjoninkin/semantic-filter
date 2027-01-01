@@ -11,6 +11,11 @@
 #
 # Both long-lived branches are protected first and verified before automatic
 # deletion of merged branches is enabled, so that staging is preserved.
+#
+# Branches are required to be up to date before merging into staging, but not
+# into main. Requiring this for main would make every staging-to-main merge
+# commit force a staging sync after every release. All required checks still
+# gate merges into main.
 
 set -euo pipefail
 
@@ -58,7 +63,7 @@ protect_branch() {
     + (if $branch == "main" then ["PR into main must come from staging"] else [] end)
     | {
         required_status_checks: {
-          strict: true,
+          strict: (if $branch == "main" then false else true end),
           checks: (map({context: ., app_id: $app}))
         },
         enforce_admins: true,
@@ -78,7 +83,7 @@ protect_branch() {
 
   jq -e --argjson expected "$expected" '
     def checks: map({context: .context, app_id: .app_id}) | sort_by(.context);
-    .required_status_checks.strict == true
+    .required_status_checks.strict == $expected.required_status_checks.strict
     and ((.required_status_checks.checks | checks) == ($expected.required_status_checks.checks | checks))
     and .enforce_admins.enabled == true
     and .required_pull_request_reviews.required_approving_review_count == 0
