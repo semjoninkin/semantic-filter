@@ -138,7 +138,7 @@ def test_deny_is_not_removed(tmp_path: Path) -> None:
     hits = [hit for hit in report["hits"] if hit["file"] == "script.py"]
     assert hits
     assert hits[0]["cleanup_after"]["decision"] == "deny"
-    assert report["rejected"] == []
+    assert "rejected" not in report
 
 
 def test_false_positive_verdict_moves_hit_and_confirmed_stays(tmp_path: Path) -> None:
@@ -163,7 +163,7 @@ def test_empty_verdicts_and_rules_change_nothing(tmp_path: Path) -> None:
     (tmp_path / "notes.md").write_text("use and tool" + NL, encoding="utf-8")
     plain = lexicon_filter.build_words_report(tmp_path, entries())
     report = run(tmp_path, tmp_path / "absent-rules.yaml", REPO_ROOT / "verdicts.yaml")
-    assert report["rejected"] == []
+    assert "rejected" not in report
     assert report["hits"] == plain["hits"]
     assert report["hit_count"] == plain["hit_count"]
 
