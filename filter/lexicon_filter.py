@@ -113,9 +113,9 @@ def write_report(report: dict[str, Any], out: Path) -> None:
 
 def finish_verification(report: dict[str, Any], context: PassContext) -> None:
     """Store rejected hits and refresh counts after the verification pass."""
-    report["rejected"] = context.rejected
     if not context.rejected:
         return
+    report["rejected"] = context.rejected
     hits = report["hits"]
     report["hit_count"] = len(hits)
     report["counts_by_status"] = {
