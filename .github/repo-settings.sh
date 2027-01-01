@@ -16,6 +16,11 @@
 # into main. Requiring this for main would make every staging-to-main merge
 # commit force a staging sync after every release. All required checks still
 # gate merges into main.
+#
+# Merge methods are limited per branch with repository rulesets: feature
+# branches are squash-merged into staging, and staging is merged into main
+# with a merge commit so that the two branches keep a common history. Each
+# ruleset is found by name and replaced, or created when it does not exist.
 
 set -euo pipefail
 
@@ -104,8 +109,55 @@ protect_branch() {
   echo "Protected and verified: $branch"
 }
 
+set_merge_method() {
+  local branch="$1" method="$2"
+  local name="${branch}-merge-method"
+  local expected id actual
+
+  expected="$(jq -n --arg name "$name" --arg branch "$branch" --arg method "$method" '{
+      name: $name,
+      target: "branch",
+      enforcement: "active",
+      bypass_actors: [],
+      conditions: {ref_name: {include: ["refs/heads/\($branch)"], exclude: []}},
+      rules: [{
+        type: "pull_request",
+        parameters: {
+          required_approving_review_count: 0,
+          dismiss_stale_reviews_on_push: false,
+          require_code_owner_review: false,
+          require_last_push_approval: false,
+          required_review_thread_resolution: false,
+          allowed_merge_methods: [$method]
+        }
+      }]
+    }')"
+
+  id="$(api "repos/$repo/rulesets?per_page=100" \
+    | jq -r --arg name "$name" '.[] | select(.name == $name) | .id')"
+
+  if [[ -n "$id" ]]; then
+    api --method PUT "repos/$repo/rulesets/$id" --input - <<<"$expected" >/dev/null
+  else
+    api --method POST "repos/$repo/rulesets" --input - <<<"$expected" >/dev/null
+  fi
+
+  actual="$(api "repos/$repo/rules/branches/$branch")"
+  jq -e --arg method "$method" '
+    [.[] | select(.type == "pull_request") | .parameters.allowed_merge_methods]
+    == [[$method]]
+  ' <<<"$actual" >/dev/null || {
+    echo "Merge method verification failed for $branch." >&2
+    return 1
+  }
+
+  echo "Merge method set and verified: $branch allows only $method"
+}
+
 protect_branch staging
 protect_branch main
+set_merge_method staging squash
+set_merge_method main merge
 
 deleted_setting="$(api --method PATCH "repos/$repo" -F delete_branch_on_merge=true --jq '.delete_branch_on_merge')"
 actual_setting="$(api "repos/$repo" --jq '.delete_branch_on_merge')"
