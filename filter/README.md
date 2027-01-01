@@ -412,6 +412,56 @@ The breakdown by `match_type` counts an item as a TP or FP for a match type when
 
 CI runs this evaluation as a report-only step, uploads `gold_eval.json` as the `gold-evaluation` artifact, and writes the Markdown tables to the job summary. Metric values never fail the workflow.
 
+## Stage 2: external dictionary scores
+
+Stage 2 adds numeric scores from external dictionaries to the stage 1 findings.
+It is a separate CI job, **Stage 2 Dictionary Scoring**, so the stage 1 tests
+and baselines do not depend on downloading anything.
+
+Sources, pinned by official URL and SHA-256 in `filter/lexicons.yaml`:
+
+- Harvard General Inquirer (Harvard IV-4 categories such as Positiv, Negativ,
+  Power, and Weak). Many categories may be copyrighted, and commercial use of a
+  category requires contacting the maintainers. The official host could not be
+  reached and no checksum could be pinned, so this dictionary is marked
+  `unavailable` in the manifest and is not scored.
+- NRC Valence, Arousal, and Dominance Lexicon, version 2.1. Free for
+  non-commercial research and educational purposes only. Redistribution is not
+  permitted.
+- Moral Foundations Dictionary 2.0, from its Open Science Framework project.
+  The project states no explicit license.
+
+The dictionaries are downloaded at run time into `filter/.cache/lexicons`,
+which is not committed, and checked against the manifest checksum. A checksum
+mismatch is an error. A download is retried several times; if it still fails,
+the dictionary job fails with an error, because that is an environment problem.
+No dictionary content is stored in this repository. In particular, NRC VAD is
+never redistributed.
+
+Each active single-word entry of `words.yaml` is looked up by the entry word
+and by its spaCy lemma. Pattern-mode and multi-word entries are recorded as
+`not_applicable`. Each hit of the repository self-scan and of the gold corpus
+is looked up by the lemma of its matched text. For each lookup the output
+records the General Inquirer categories, the NRC valence, arousal, and
+dominance values, and the Moral Foundations foundation and virtue or vice.
+
+The summary groups entries and hits by `words.yaml` category and overall:
+counts, coverage per dictionary, mean and median valence, arousal, and
+dominance, shares of General Inquirer categories, and Moral Foundations
+counts. For the gold corpus it reports the same statistics per label, including
+mean valence, arousal, and dominance for items labeled problematic and
+technical. These are descriptive statistics only; nothing is tuned to them.
+
+Outputs are `dictionary_scores.json` and `summary.json` in the
+`dictionary-scores` artifact, and Markdown tables in the job summary. Scores
+are report-only and never fail CI.
+
+The scores describe how external dictionaries rate a word out of context. They
+do not decide whether a use is problematic, do not separate technical senses
+from other senses, and do not measure the correctness of the filter. Tests use
+small synthetic lexicon files in `filter/fixtures/lexicons/` with invented
+words and values.
+
 ## License
 
 This script is released under CC0 1.0 Universal. External lexicons and models
