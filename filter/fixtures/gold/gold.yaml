@@ -742,8 +742,9 @@
 - id: control-03
   text: "The controller board is mounted behind the panel."
   term: "control"
-  label: absent
-  reviewed: false
+  label: problematic
+  reviewed: true
+  note: "controller implies one part controlling another (same concern as master/slave)."
 
 - id: choose-04
   text: "The cheese was left to mature in a cool room."
@@ -761,7 +762,8 @@
   text: "The objection was recorded in the minutes."
   term: "object"
   label: absent
-  reviewed: false
+  reviewed: true
+  note: "objection is a legal/procedural word and should not be flagged."
 
 - id: production-03
   text: "The product of the two integers is even."
@@ -778,8 +780,9 @@
 - id: consume-03
   text: "The consumer price index rose slightly."
   term: "consume"
-  label: absent
-  reviewed: false
+  label: problematic
+  reviewed: true
+  note: "the word consumer itself carries the consumption meaning the list targets; the official index name is still a fixed term, but the label reflects the word."
 
 - id: attack-03
   text: "The attachment is listed at the end of the message."
