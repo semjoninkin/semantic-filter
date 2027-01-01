@@ -101,6 +101,22 @@ exact > lemma > stem. Lemma matches follow the entry's normal status rules:
 `flagged`, or `needs_review` when the entry has a `keep` field. A match found
 only through a stem is always `needs_review`, never `flagged`.
 
+## Manual-review routing (temporary)
+
+Until statistics and models are added, every hit goes to manual review,
+Markdown text included. One rule, `route_all_to_review` in
+`filter/lexer/report.py`, runs after matching and before recorded reviews are
+applied. It changes every `flagged` hit to `needs_review`: hits in Markdown
+text, in Python source, in configuration files (YAML, shell, Dockerfile), in
+file and directory names (`context: path`), and in soft-mode files of
+unsupported types. The status value `flagged` remains part of the report
+schema for later use, but it is temporarily unused: no report hit has it.
+Soft-mode hits keep their `mode: soft`
+and `warning` fields. The existing rules are unchanged: stem-only matches and
+entries with a `keep` field stay `needs_review`, and a recorded decision in
+`reviews.yaml` still turns a `needs_review` hit into `reviewed`. Binary files
+are still skipped in soft mode.
+
 ## Python source
 
 Python files are scanned only when `--include-code` is given. In a `*.py`
@@ -293,8 +309,8 @@ python -m pytest -v filter/tests
 ```
 
 - `code/stoplist_imports.py` and `code/stoplist_prose.md`: suppressed keywords
-  and standard library imports, import suggestions, and prose that remains
-  flagged. Their expected hits, together with those of
+  and standard library imports, import suggestions, and prose that is routed to
+  manual review. Their expected hits, together with those of
   `code/sample_identifiers.py`, are in `code/expected.json`.
 - `code/keyword_words.yaml`: fixture-only dictionary for checking keyword
   suppression.

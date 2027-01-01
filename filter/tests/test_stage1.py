@@ -57,7 +57,8 @@ def assert_fixture_category(category: str) -> None:
         assert actual == []
     elif category == "positive":
         assert actual
-        assert any(hit["status"] == "flagged" for hit in actual)
+        # Temporary routing sends every hit to manual review.
+        assert all(hit["status"] == "needs_review" for hit in actual)
     elif category == "false_positive":
         assert actual
         assert all(hit["status"] == "needs_review" for hit in actual)
