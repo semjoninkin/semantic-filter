@@ -14,9 +14,10 @@ lexicons:
     status: unavailable
     reason: >-
       The official host inquirer.sites.fas.harvard.edu closed the connection
-      during the TLS handshake from the development environment, and the
-      Internet Archive copies were rate-limited (HTTP 429), so the file could
-      not be retrieved and no SHA-256 could be pinned. Not scored until the
+      during the TLS handshake from the development environment, and on the CI
+      runner the host name did not resolve (curl: Could not resolve host). The
+      Internet Archive copies were rate-limited (HTTP 429). The file could not
+      be retrieved and no SHA-256 could be pinned. Not scored until the
       official file can be downloaded and pinned.
     license: >-
       Distributed by Harvard University for research. The spreadsheet guide

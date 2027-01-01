@@ -235,8 +235,7 @@ def parse_mfd(text: str) -> Lexicon:
     into foundation and polarity.
     """
     lexicon = Lexicon("mfd")
-    lines = text.replace("\r\n", "\n").split("\n")
-    lines = [line.rstrip("\r") for line in lines]
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     markers = [index for index, line in enumerate(lines) if line.strip() == "%"]
     if len(markers) < 2:
         raise LexiconError("MFD file has no category block delimited by % lines")
