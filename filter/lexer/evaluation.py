@@ -47,7 +47,7 @@ def metrics(tp: int, fp: int, fn: int, tn: int) -> dict[str, Any]:
 
 def asserted_hits(hits: list[dict[str, Any]], term: str, view: str) -> list[dict[str, Any]]:
     """Return hits for one term that count as asserted in the given view."""
-    selected = [hit for hit in hits if hit["term"] == term]
+    selected = [hit for hit in hits if hit.get("term", term) == term]
     if view == "flagged_only":
         selected = [hit for hit in selected if hit["status"] == "flagged"]
     return selected
