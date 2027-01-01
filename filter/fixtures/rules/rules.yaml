@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: CC0-1.0
+# Synthetic Layer 1 rules for the tests. These are not canon rules.
+rules:
+  - id: use-allow-prose
+    term: use
+    scope: prose
+    decision: allow
+    reason: Synthetic allow rule for prose.
+    source: intuition
+  - id: use-deny-import
+    term: use
+    scope: code
+    before: '\bimport\s+$'
+    decision: deny
+    reason: Synthetic deny rule for an import line.
+    source: intuition
+  - id: tool-allow-call
+    term: tool
+    scope: any
+    after: '^\('
+    decision: allow
+    reason: Synthetic allow rule for a following parenthesis.
+    source: intuition
+  - id: resource-deny-config
+    term: resource
+    scope: config
+    decision: deny
+    reason: Synthetic deny rule for configuration files.
+    source: intuition
+  - id: use-deny-retired
+    term: use
+    scope: any
+    decision: deny
+    reason: Synthetic retired rule.
+    source: intuition
+    retired: 2026-12-31

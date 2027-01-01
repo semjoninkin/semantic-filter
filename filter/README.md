@@ -117,6 +117,45 @@ entries with a `keep` field stay `needs_review`, and a recorded decision in
 `reviews.yaml` still turns a `needs_review` hit into `reviewed`. Binary files
 are still skipped in soft mode.
 
+## Layer 1 rules (report mode)
+
+`rules.yaml` in the repository root holds the deterministic Layer 1 rules
+described in `dharma.md`. It is a mapping with one key, `rules`, whose value
+is a list of rules. The list starts empty, until rules are agreed. Each rule
+has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique name of the rule |
+| `term` | Canonical entry from `words.yaml` |
+| `scope` | `code` (Python source, and code blocks, inline code, and import statements in Markdown), `prose` (Markdown text, links, and headings), `config` (YAML, shell, and Dockerfile files), or `any` (every hit, including file and directory names and soft-mode files) |
+| `before` | Optional regular expression (Python syntax) searched in the text left of the match on the same line |
+| `after` | Optional regular expression searched in the text right of the match on the same line |
+| `decision` | `allow` or `deny` |
+| `reason` | Why the rule decides this way |
+| `source` | Key from `SOURCES.md`, or a reference to the canon |
+| `retired` | Optional date (`YYYY-MM-DD`); a retired rule stays in the file for history and is ignored |
+
+`filter/lexer/rules.py` loads and validates the file: rule ids are unique,
+every term is an entry of `words.yaml`, `scope` and `decision` have known
+values, and every regular expression compiles. An invalid file stops
+`--match-words` with exit status 1 and a message. A missing file means that
+there are no rules. The option `--rules` selects another file.
+
+For each hit, the active rules with the same term and a matching scope are
+collected, and their `before` and `after` expressions are checked. If any
+matching rule says `deny`, the outcome is `deny`; otherwise, if any matching
+rule says `allow`, the outcome is `allow`. The checks are literal: no model
+and no part-of-speech analysis take part.
+
+Layer 1 runs in report mode. The outcome is recorded on the hit as
+`layer1: {decision: allow|deny, rules: [ids]}`, where `rules` lists the ids
+of the rules that gave the decision, in file order. A hit that no rule
+matches has no `layer1` field. The status of the hit does not change:
+every hit stays `needs_review`, or `reviewed` when a recorded review applies.
+With the empty `rules.yaml` of this repository, all reports are the same as
+before Layer 1.
+
 ## Python source
 
 Python files are scanned only when `--include-code` is given. In a `*.py`
@@ -349,6 +388,7 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/soft.py` | The scan root and excluded directories | Files of unsupported types and their decoded UTF-8 text, with binary files skipped |
 | `filter/lexer/evaluation.py` | Gold items and compiled `words.yaml` entries | Per-item outcomes and precision, recall, and F1 |
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
+| `filter/lexer/rules.py` | The path of `rules.yaml` and the canonical terms of `words.yaml` | Validated Layer 1 rules, and a recorded Layer 1 outcome on each hit that a rule matches, without changing the hit status |
 | `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
 

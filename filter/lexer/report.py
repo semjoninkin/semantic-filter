@@ -17,6 +17,7 @@ from typing import Any
 from .file_types import CONFIG_TYPES, detect_file_type
 from .matching import WordEntry, match_path_components, match_text
 from .paths import find_path_components
+from .rules import DEFAULT_RULES_PATH, load_rules, record_layer1
 from .soft import SOFT_WARNING, find_soft_files, read_soft_text
 from .stoplist import DEFAULT_STOPLIST_PATH, load_stoplist
 from .tokenization import CODE_SUFFIX, CONTEXTS
@@ -193,12 +194,17 @@ def build_words_report(
     include_config: bool = False,
     include_soft: bool = False,
     soft_output: Path | None = None,
+    rules_path: Path | None = None,
 ) -> dict[str, Any]:
     """Match all discovered files and return a stage 1 report."""
     root = Path(root)
     if stoplist is None:
         stoplist = load_stoplist(DEFAULT_STOPLIST_PATH)
     reviews = reviews or []
+    rules = load_rules(
+        DEFAULT_RULES_PATH if rules_path is None else rules_path,
+        {entry.word for entry in entries},
+    )
     files = find_scan_files(
         root, include_code, include_config=include_config, include_soft=include_soft
     )
@@ -247,6 +253,7 @@ def build_words_report(
     hits.extend(path_hits)
     route_all_to_review(hits)
     apply_reviews(hits, reviews)
+    record_layer1(hits, rules)
     report: dict[str, Any] = {
         "pipeline": list(PIPELINE),
         "stage": 1,

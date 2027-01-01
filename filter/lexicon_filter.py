@@ -22,6 +22,7 @@ from typing import Any
 from lexer.file_types import CONFIG_TYPES, detect_file_type
 from lexer.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
 from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
+from lexer.rules import DEFAULT_RULES_PATH  # noqa: F401
 from lexer.report import (  # noqa: F401
     DEFAULT_REVIEWS_PATH,
     MATCH_TYPES,
@@ -172,6 +173,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Stop list for --match-words (default: stoplist.yaml next to words.yaml).",
     )
     parser.add_argument(
+        "--rules",
+        type=Path,
+        default=DEFAULT_RULES_PATH,
+        help="Layer 1 rules for --match-words (default: rules.yaml of this repository).",
+    )
+    parser.add_argument(
         "--reviews",
         type=Path,
         default=DEFAULT_REVIEWS_PATH,
@@ -198,16 +205,21 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.match_words:
-        words_report = build_words_report(
-            root,
-            load_words(args.words),
-            load_reviews(args.reviews),
-            include_code=args.include_code,
-            include_config=args.include_config,
-            include_soft=args.include_soft,
-            soft_output=args.out if args.include_soft else None,
-            stoplist=load_stoplist(args.stoplist),
-        )
+        try:
+            words_report = build_words_report(
+                root,
+                load_words(args.words),
+                load_reviews(args.reviews),
+                include_code=args.include_code,
+                include_config=args.include_config,
+                include_soft=args.include_soft,
+                soft_output=args.out if args.include_soft else None,
+                stoplist=load_stoplist(args.stoplist),
+                rules_path=args.rules,
+            )
+        except ValueError as error:
+            print(f"Invalid input: {error}", file=sys.stderr)
+            return 1
         args.out.write_text(
             json.dumps(words_report, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
@@ -248,14 +260,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"{hit['match_type']}: {hit['file']}:{hit['line']} "
                     f"{hit['matched']!r} -> {hit['term']} ({hit['status']})"
-                )
+            )
         for hit in words_report["hits"]:
             if hit.get("suggestion") == "suggest_rename":
                 print(
                     f"suggest_rename: {hit['file']}:{hit['line']} "
                     f"{hit['matched']!r} -> {hit['term']} "
                     f"({hit['match_type']}, {hit['status']})"
-                )
+            )
         for hit in words_report["hits"]:
             if hit["status"] == "reviewed":
                 print(
