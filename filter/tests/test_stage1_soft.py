@@ -115,7 +115,10 @@ def test_formal_types_are_never_soft(tmp_path: Path) -> None:
         else:
             assert "mode" not in hit
             assert "warning" not in hit
-            assert hit["status"] == "flagged"
+            if name == "notes.md":
+                assert hit["status"] == "flagged"
+            else:
+                assert hit["status"] == "needs_review"
 
 
 def test_soft_mode_uses_markdown_pipeline(tmp_path: Path) -> None:

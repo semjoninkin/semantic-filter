@@ -145,6 +145,22 @@ def load_reviews(path: Path) -> list[Review]:
     return reviews
 
 
+def route_non_markdown_to_review(hits: list[dict[str, Any]]) -> None:
+    """Temporary manual-review routing: only Markdown text hits may stay flagged.
+
+    Every flagged hit that is not Markdown text becomes needs_review: Python
+    code, configuration files (YAML, shell, Dockerfile), file and directory
+    names (context path), and soft-mode files of unsupported types. Hits that
+    are already needs_review keep that status. Recorded reviews are applied
+    afterwards, so they can still turn a routed hit into reviewed. This rule
+    stays in place until statistics and models are added.
+    """
+    for hit in hits:
+        markdown_text = hit["file_type"] == "markdown" and hit["context"] != "path"
+        if hit["status"] == "flagged" and not markdown_text:
+            hit["status"] = "needs_review"
+
+
 def apply_reviews(hits: list[dict[str, Any]], reviews: list[Review]) -> None:
     """Mark needs_review hits with a recorded decision as reviewed."""
     index = {(r.term, r.file, r.matched): r for r in reviews}
@@ -213,7 +229,6 @@ def build_words_report(
         for hit in file_hits:
             if soft:
                 hit["file_type"] = "other"
-                hit["status"] = "needs_review"
                 hit["mode"] = "soft"
                 hit["warning"] = SOFT_WARNING
             else:
@@ -230,6 +245,7 @@ def build_words_report(
             else detect_file_type(hit["file"]) or "other"
         )
     hits.extend(path_hits)
+    route_non_markdown_to_review(hits)
     apply_reviews(hits, reviews)
     report: dict[str, Any] = {
         "pipeline": list(PIPELINE),
