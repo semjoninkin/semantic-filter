@@ -374,6 +374,18 @@ CI compares the soft-mode fixtures with `filter/fixtures/soft/expected.json`.
 Another report-only step scans this repository with `--include-soft` and uploads
 the report and a count summary as the `repository-soft-self-scan` artifact.
 
+Before installing dependencies, compiling the filter, or running its tests,
+the **Validate interpreter with CPython regression tests** step runs
+`bash filter/validate_interpreter.sh`. The script uses `python -m test` on the
+same interpreter to run the CPython regression test modules listed in
+`filter/interpreter_tests.txt`, without enabling network tests. A missing test
+suite or a failed regression test fails CI because it indicates a broken
+environment, not a finding in scanned text. Passing shows that the standard
+library parts used by the filter behave according to CPython's own tests on this
+runner and Python version. It does not establish the correctness of the filter,
+which is covered by the 60 tests and the baselines, or the correctness of spaCy
+or NLTK.
+
 ## Gold corpus evaluation
 
 The labeled corpus is `filter/fixtures/gold/gold.yaml`. Its header states that the labels are a draft written by the assistant and are pending human review. The file is YAML, so it is not counted among the twelve Markdown fixtures and is not part of the default Markdown scan.

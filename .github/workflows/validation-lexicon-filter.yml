@@ -38,6 +38,9 @@ jobs:
           cache: pip
           cache-dependency-path: filter/requirements.txt
 
+      - name: Validate interpreter with CPython regression tests
+        run: bash filter/validate_interpreter.sh
+
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
