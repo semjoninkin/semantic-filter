@@ -186,3 +186,37 @@ def test_command_line_writes_rejected(tmp_path: Path) -> None:
     report = json.loads(out.read_text(encoding="utf-8"))
     assert "rejected" in report
     assert any(hit["rejection"]["by"] == "cleanup_after" for hit in report["rejected"])
+
+
+def test_repository_rule_moves_only_the_verification_sentence(tmp_path: Path) -> None:
+    sentence = (
+        "- Verification uses `verdicts.yaml`, which holds verdicts produced by an "
+        "LLM review (`false_positive` | `confirmed`), never manual word-by-word labelling."
+    )
+    (tmp_path / "notes.md").write_text(
+        sentence + NL
+        + "The filter uses `verdicts.yaml` differently." + NL
+        + "Verification uses `rules.yaml`." + NL
+        + "Before this. " + sentence[2:] + NL
+        + "Other text uses a word." + NL,
+        encoding="utf-8",
+    )
+    report = run(
+        tmp_path, REPO_ROOT / "rules.yaml", REPO_ROOT / "verdicts.yaml"
+    )
+    moved = [hit for hit in report["rejected"] if hit["context"] != "path"]
+    assert len(moved) == 1
+    assert moved[0]["line"] == 1
+    assert moved[0]["term"] == "use"
+    assert moved[0]["matched"] == "uses"
+    assert moved[0]["rejection"] == {
+        "by": "cleanup_after",
+        "reason": "explicit allow decision of the cleanup_after pass",
+        "rules": ["use-allow-verification-verdicts"],
+    }
+    remaining = [
+        hit["line"]
+        for hit in report["hits"]
+        if hit["context"] != "path" and hit["term"] == "use"
+    ]
+    assert remaining == [2, 3, 4, 5]

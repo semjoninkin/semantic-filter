@@ -169,7 +169,7 @@ change hit statuses.
 
 `rules.yaml` in the repository root holds the deterministic cleanup rules
 described in `dharma.md`. It is a mapping with one key, `rules`, whose value
-is a list of rules. The list starts empty, until rules are agreed. Each rule
+is a list of rules. Each rule
 has these fields:
 
 | Field | Meaning |
@@ -203,7 +203,7 @@ records its outcome on the hit under its own name:
 ids of the rules that gave the decision, in file order. A hit that no rule
 matches has neither field. The status of the hit does not change:
 every hit stays `needs_review`, or `reviewed` when a recorded review applies.
-With the empty `rules.yaml` of this repository, all reports are the same as
+With an empty `rules.yaml`, all reports are the same as
 before the cleanup pass.
 
 ## Verification (report mode)
@@ -230,8 +230,8 @@ the hit even when `cleanup_after` decided `allow`.
 The statuses of the remaining hits do not change. When hits move, `hit_count`,
 the status, match-type, and context counts, and the per-file counts are
 recomputed from the remaining hits. `rejected` is present only when at least one hit was
-rejected. With the empty `rules.yaml` and `verdicts.yaml` of
-this repository, the hits stay the same and `rejected` is absent.
+rejected. With an empty `rules.yaml` and an empty `verdicts.yaml`,
+the hits stay the same and `rejected` is absent.
 
 ## Model registry
 

@@ -93,7 +93,7 @@ def test_repository_itself(
     assert result == 0
     report = json.loads(output.read_text(encoding="utf-8"))
 
-    assert set(report) == {
+    expected_keys = {
         "stage",
         "mode",
         "markdown_files",
@@ -108,6 +108,13 @@ def test_repository_itself(
         "notes",
         "hits",
     }
+    if "rejected" in report:
+        expected_keys.add("rejected")
+        assert report["rejected"]
+        for moved in report["rejected"]:
+            assert moved["rejection"]["by"] in {"verdict", "cleanup_after"}
+            assert moved["rejection"]["reason"]
+    assert set(report) == expected_keys
     assert report["stage"] == 1
     assert report["mode"] == "words"
     assert report["pipeline"] == [

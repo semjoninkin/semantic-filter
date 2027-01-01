@@ -78,8 +78,9 @@ def apply_passes(report: dict, rules: Path | None) -> None:
     run_passes(definitions, report["hits"], PassContext(rules=loaded))
 
 
-def test_repository_rules_file_loads_and_is_empty() -> None:
-    assert load_rules(REPO_ROOT / "rules.yaml", terms()) == []
+def test_repository_rules_file_loads() -> None:
+    rules = load_rules(REPO_ROOT / "rules.yaml", terms())
+    assert "use-allow-verification-verdicts" in [item.id for item in rules]
 
 
 def test_fixture_rules_load() -> None:
