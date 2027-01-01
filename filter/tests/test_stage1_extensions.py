@@ -125,7 +125,7 @@ def test_word_forms_match_through_lemmas(capsys: pytest.CaptureFixture[str]) -> 
         hit["matched"] == "resources"
         and hit["term"] == "resource"
         and hit["match_type"] == "lemma"
-        and hit["status"] == "flagged"
+        and hit["status"] == "needs_review"
         for hit in hits
     )
     assert any(

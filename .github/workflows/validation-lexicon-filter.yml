@@ -1,21 +1,23 @@
-name: Vocabulary Filter
+name: Semantic Filter
 
 on:
   push:
     branches:
       - main
-      - feat/executable-filter
+      - staging
+      - 'feat/**'
   pull_request:
     branches:
       - main
+      - staging
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  vocabulary-filter:
-    name: Vocabulary Filter Tests and Dry Run
+  semantic-filter:
+    name: Semantic Filter Tests and Dry Run
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,7 +25,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout vocabulary-filter
+      - name: Checkout semantic-filter
         uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -381,7 +383,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout vocabulary-filter
+      - name: Checkout semantic-filter
         uses: actions/checkout@v7
         with:
           persist-credentials: false

@@ -9,7 +9,7 @@
 ## Lexicons
 
 - `general-inquirer`: [Harvard General Inquirer](https://inquirer.sites.fas.harvard.edu/). Categories include *Means*, *Power*, *Hostile*.
-- `nrc-vad`: [NRC Valence, Arousal, and Dominance Lexicon](https://saifmohammad.com/WebPages/nrc-vad.html), National Research Council Canada. Dominance scores. Own license; not copied here.
+- `nrc-vad`: [NRC Valence, Arousal, and Dominance Lexicon](https://saifmohammad.com/WebPages/nrc-vad.html), National Research Council Canada. Dominance scores. Free for non-commercial research and educational purposes only under the NRC terms; downloaded at CI runtime and not redistributed here.
 - `mfd`: [Moral Foundations Dictionary](https://moralfoundations.org/other-materials/). Words tagged by moral foundations such as harm and authority.
 - `wordnet`: [WordNet](https://wordnet.princeton.edu/), Princeton University. Expands seed words through synonyms and related words.
 

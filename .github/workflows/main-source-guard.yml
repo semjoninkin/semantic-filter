@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: CC0-1.0
+name: Main Source Guard
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+permissions: {}
+
+jobs:
+  main-source-guard:
+    name: PR into main must come from staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify pull request source
+        shell: bash
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PULL_REQUEST_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          CURRENT_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$HEAD_REF" == "staging" &&
+                "$PULL_REQUEST_HEAD_REF" == "staging" &&
+                -n "$HEAD_REPOSITORY" &&
+                "$HEAD_REPOSITORY" == "$CURRENT_REPOSITORY" ]]; then
+            echo "Pull request comes from the staging branch of this repository."
+          else
+            echo "::error::Pull requests into main are accepted only from the staging branch of this repository."
+            exit 1
+          fi
