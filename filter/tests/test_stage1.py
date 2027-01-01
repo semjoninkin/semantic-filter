@@ -93,6 +93,8 @@ def test_repository_itself(
         "stage",
         "mode",
         "markdown_files",
+        "python_files",
+        "include_code",
         "files",
         "hit_count",
         "pipeline",
@@ -151,6 +153,7 @@ def test_repository_itself(
             "inline_code",
             "link",
             "heading",
+            "code_file",
         }
         assert hit["file"] in report["files"]
         assert isinstance(hit["line"], int) and hit["line"] >= 1
@@ -189,7 +192,7 @@ def test_repository_itself(
     assert report["notes"] == [lexicon_filter.REVIEW_NOTE, lexicon_filter.WORD_FORMS_NOTE]
     assert report["counts_by_context"] == {
         context: sum(1 for hit in report["hits"] if hit["context"] == context)
-        for context in ("text", "code_block", "inline_code", "link", "heading")
+        for context in ("text", "code_block", "inline_code", "link", "heading", "code_file")
     }
     assert sum(report["counts_by_context"].values()) == report["hit_count"]
 

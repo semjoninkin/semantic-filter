@@ -42,6 +42,9 @@ a minimal JSON summary.
 
 ```bash
 python filter/lexicon_filter.py --repo-root . --words words.yaml --out word_report.json --match-words
+
+By default only Markdown files are scanned. The option `--include-code` also
+scans Python (`*.py`) files.
 ```
 
 With neither option, the script reports that stages 2 and 3 are not implemented
@@ -96,6 +99,17 @@ exact > lemma > stem. Lemma matches follow the entry's normal status rules:
 `flagged`, or `needs_review` when the entry has a `keep` field. A match found
 only through a stem is always `needs_review`, never `flagged`.
 
+## Python source
+
+Python files are scanned only when `--include-code` is given. In a `*.py`
+file every hit has context `code_file`. Status rules and `match_type`
+(`exact`, `lemma`, `stem`) are the same as for Markdown, so a review can see
+whether a hit came from an exact form, a lemma, or a stem.
+
+Identifiers are not split. `user_name`, `tool_id`, and `userName` produce no
+hits, because an underscore or a camelCase boundary does not end a word for
+matching. Words in comments and string literals are tokenized normally.
+
 ## Review baseline
 
 `filter/reviews.yaml` records decisions for `needs_review` hits. It is a list
@@ -133,6 +147,8 @@ The `fixtures/` directory contains eleven Markdown files:
 - `stem/stem.md`: matches found only through stems.
 - `precedence/precedence.md`: exact, lemma, and stem matches side by side.
 - `reviews/reviews.md` and `reviews/reviews.yaml`: a fixture-only review decision.
+- `code/sample_identifiers.py`: Python identifiers, comments, string literals,
+  and stemming pairs. It is read as text and is not collected by pytest.
 
 `fixtures/expected.json` lists the exact expected hits per category and file.
 The fixtures are excluded when scanning the root of this repository and are

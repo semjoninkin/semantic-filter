@@ -51,7 +51,8 @@ DEFAULT_SPACY_MODEL = "en_core_web_sm"
 _STEMMER: Any = None
 _NLP: Any = None
 APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'"})
-CONTEXTS = ("text", "code_block", "inline_code", "link", "heading")
+CONTEXTS = ("text", "code_block", "inline_code", "link", "heading", "code_file")
+CODE_SUFFIX = ".py"
 FENCE_PATTERN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 HEADING_PATTERN = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+|$)")
 SETEXT_PATTERN = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
@@ -100,6 +101,30 @@ def find_markdown_files(root: Path) -> list[Path]:
         for name in files:
             path = directory / name
             if name.endswith(".md") and path.is_file():
+                found.append(path)
+    return sorted(found)
+
+
+def find_scan_files(root: Path, include_code: bool = False) -> list[Path]:
+    """Return sorted files to scan: Markdown, plus Python files when opted in.
+
+    The exclusions are the same as for find_markdown_files.
+    """
+    root = Path(root)
+    found = find_markdown_files(root)
+    if not include_code:
+        return found
+    excluded = Path(__file__).resolve().parent
+    for current, directories, files in os.walk(root):
+        directory = Path(current)
+        directories[:] = [
+            name
+            for name in directories
+            if name != ".git" and (directory / name).resolve() != excluded
+        ]
+        for name in files:
+            path = directory / name
+            if name.endswith(CODE_SUFFIX) and path.is_file():
                 found.append(path)
     return sorted(found)
 
@@ -355,7 +380,7 @@ def single_word_key(word: str) -> str | None:
 
 
 def match_text(
-    text: str, entries: list[WordEntry], file: str
+    text: str, entries: list[WordEntry], file: str, code_file: bool = False
 ) -> list[dict[str, Any]]:
     """Match Markdown against candidate word entries without skipping code.
 
@@ -377,8 +402,17 @@ def match_text(
         line_starts.append(offset)
         offset += len(raw)
 
-    blocks = document_blocks(lines)
-    contexts = markdown_contexts(text, parts, blocks)
+    if code_file:
+        # Python source is matched line by line; every hit is code_file.
+        blocks = [
+            Block("code", [index])
+            for index in range(len(lines))
+            if lines[index].strip()
+        ]
+        contexts = ["code_file"] * len(text)
+    else:
+        blocks = document_blocks(lines)
+        contexts = markdown_contexts(text, parts, blocks)
     collected: list[tuple[int, int, dict[str, Any]]] = []
 
     for block in blocks:
@@ -572,16 +606,22 @@ def build_words_report(
     root: Path,
     entries: list[WordEntry],
     reviews: list[Review] | None = None,
+    include_code: bool = False,
 ) -> dict[str, Any]:
-    """Match all discovered Markdown files and return a stage 1 report."""
+    """Match all discovered files and return a stage 1 report."""
     root = Path(root)
     reviews = reviews or []
-    files = find_markdown_files(root)
+    files = find_scan_files(root, include_code)
     hits: list[dict[str, Any]] = []
     file_counts: dict[str, int] = {}
     for path in files:
         relative = path.relative_to(root).as_posix()
-        file_hits = match_text(path.read_text(encoding="utf-8"), entries, relative)
+        file_hits = match_text(
+            path.read_text(encoding="utf-8"),
+            entries,
+            relative,
+            code_file=path.suffix == CODE_SUFFIX,
+        )
         file_counts[relative] = len(file_hits)
         hits.extend(file_hits)
     apply_reviews(hits, reviews)
@@ -589,7 +629,9 @@ def build_words_report(
         "pipeline": list(PIPELINE),
         "stage": 1,
         "mode": "words",
-        "markdown_files": len(files),
+        "markdown_files": sum(1 for path in files if path.suffix == ".md"),
+        "python_files": sum(1 for path in files if path.suffix == CODE_SUFFIX),
+        "include_code": include_code,
         "files": file_counts,
         "hit_count": len(hits),
         "counts_by_status": {
@@ -708,6 +750,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Word list for --match-words (default: words.yaml of this repository).",
     )
     parser.add_argument(
+        "--include-code",
+        action="store_true",
+        help="Also scan Python (*.py) files. By default only Markdown is scanned.",
+    )
+    parser.add_argument(
         "--reviews",
         type=Path,
         default=DEFAULT_REVIEWS_PATH,
@@ -735,7 +782,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.match_words:
         words_report = build_words_report(
-            root, load_words(args.words), load_reviews(args.reviews)
+            root,
+            load_words(args.words),
+            load_reviews(args.reviews),
+            include_code=args.include_code,
         )
         args.out.write_text(
             json.dumps(words_report, indent=2, ensure_ascii=False) + "\n",
@@ -743,6 +793,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         counts = words_report["counts_by_status"]
         print(f"Markdown files: {words_report['markdown_files']}")
+        if args.include_code:
+            print(f"Python files: {words_report['python_files']}")
         print(
             f"Hits: {words_report['hit_count']} "
             f"(flagged: {counts['flagged']}, needs_review: {counts['needs_review']}, "
@@ -769,18 +821,21 @@ def main(argv: list[str] | None = None) -> int:
         print(WORD_FORMS_NOTE)
         return 0
 
-    files = find_markdown_files(root)
+    files = find_scan_files(root, args.include_code)
     total_tokens = 0
     for path in files:
         print(path.relative_to(root).as_posix())
         total_tokens += len(tokenize(path.read_text(encoding="utf-8")))
 
-    print(f"Markdown files: {len(files)}")
+    markdown_count = sum(1 for path in files if path.suffix == ".md")
+    print(f"Markdown files: {markdown_count}")
+    if args.include_code:
+        print(f"Python files: {len(files) - markdown_count}")
     print(f"Total tokens: {total_tokens}")
 
     report = {
         "stage": 1,
-        "markdown_files": len(files),
+        "markdown_files": markdown_count,
         "tokens": total_tokens,
         "roberta_model": args.roberta_model,
     }

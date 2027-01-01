@@ -41,7 +41,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py
+        run: python -m py_compile filter/lexicon_filter.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py
 
       - name: Check fixture scanning
         run: |
@@ -65,6 +65,166 @@ jobs:
           diff -u "$RUNNER_TEMP/expected-fixture-files.txt" "$RUNNER_TEMP/fixture-files.txt"
 
           echo "Fixture scanning checks passed: 11 files found."
+
+      - name: Check opt-in Python fixture scanning
+        run: |
+          set -euo pipefail
+          code_log="$RUNNER_TEMP/code-scan.txt"
+          code_report="$RUNNER_TEMP/code-scan.json"
+          python filter/lexicon_filter.py \
+            --repo-root filter/fixtures/code --include-code \
+            --out "$code_report" --dry-run | tee "$code_log"
+          grep -q '^sample_identifiers.py$' "$code_log"
+          grep -q '^Python files: 1$' "$code_log"
+          if grep -q '\.py$' "$RUNNER_TEMP/fixture-scan.txt"; then
+            echo "Default fixture scan included a Python file" >&2
+            exit 1
+          fi
+          echo "Code fixture scanning check passed: 1 Python file found only with --include-code."
+
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          python filter/lexicon_filter.py \
+            --repo-root filter/fixtures/code --include-code --match-words \
+            --out "$RUNNER_TEMP/filter-artifacts/code_report.json"
+
+      - name: Run lexicon filter dry run on this repository
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          scan_log="$RUNNER_TEMP/repository-scan.txt"
+          python filter/lexicon_filter.py --repo-root . --out lexicon_report.json --dry-run | tee "$scan_log"
+          if grep -q '^filter/' "$scan_log"; then
+            echo "Scan included files from filter/" >&2
+            exit 1
+          fi
+          echo "Exclusion check passed: filter/ excluded from the repository scan."
+
+      - name: Match repository against local word list
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          python filter/lexicon_filter.py --repo-root . --words words.yaml \
+            --out "$RUNNER_TEMP/filter-artifacts/word_report.json" --match-words
+
+      - name: Run stage 1 tests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          export FILTER_TEST_REPORT="$RUNNER_TEMP/filter-artifacts/test-repository-report.json"
+          python -m pytest -v -W error -p no:cacheprovider filter/tests \
+            --junitxml="$RUNNER_TEMP/filter-artifacts/junit.xml"
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lexicon-report
+          path: lexicon_report.json
+          if-no-files-found: error
+
+      - name: Upload test results and word reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stage1-tests-and-word-reports
+          path: ${{ runner.temp }}/filter-artifacts/
+          if-no-files-found: error
+ "$code_log"
+          grep -q '^Python files: 1
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          scan_log="$RUNNER_TEMP/repository-scan.txt"
+          python filter/lexicon_filter.py --repo-root . --out lexicon_report.json --dry-run | tee "$scan_log"
+          if grep -q '^filter/' "$scan_log"; then
+            echo "Scan included files from filter/" >&2
+            exit 1
+          fi
+          echo "Exclusion check passed: filter/ excluded from the repository scan."
+
+      - name: Match repository against local word list
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          python filter/lexicon_filter.py --repo-root . --words words.yaml \
+            --out "$RUNNER_TEMP/filter-artifacts/word_report.json" --match-words
+
+      - name: Run stage 1 tests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          export FILTER_TEST_REPORT="$RUNNER_TEMP/filter-artifacts/test-repository-report.json"
+          python -m pytest -v -W error -p no:cacheprovider filter/tests \
+            --junitxml="$RUNNER_TEMP/filter-artifacts/junit.xml"
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lexicon-report
+          path: lexicon_report.json
+          if-no-files-found: error
+
+      - name: Upload test results and word reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stage1-tests-and-word-reports
+          path: ${{ runner.temp }}/filter-artifacts/
+          if-no-files-found: error
+ "$code_log"
+          if grep -q '\.py
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          scan_log="$RUNNER_TEMP/repository-scan.txt"
+          python filter/lexicon_filter.py --repo-root . --out lexicon_report.json --dry-run | tee "$scan_log"
+          if grep -q '^filter/' "$scan_log"; then
+            echo "Scan included files from filter/" >&2
+            exit 1
+          fi
+          echo "Exclusion check passed: filter/ excluded from the repository scan."
+
+      - name: Match repository against local word list
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          python filter/lexicon_filter.py --repo-root . --words words.yaml \
+            --out "$RUNNER_TEMP/filter-artifacts/word_report.json" --match-words
+
+      - name: Run stage 1 tests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          export FILTER_TEST_REPORT="$RUNNER_TEMP/filter-artifacts/test-repository-report.json"
+          python -m pytest -v -W error -p no:cacheprovider filter/tests \
+            --junitxml="$RUNNER_TEMP/filter-artifacts/junit.xml"
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lexicon-report
+          path: lexicon_report.json
+          if-no-files-found: error
+
+      - name: Upload test results and word reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stage1-tests-and-word-reports
+          path: ${{ runner.temp }}/filter-artifacts/
+          if-no-files-found: error
+ "$RUNNER_TEMP/fixture-scan.txt"; then
+            echo "Default fixture scan included a Python file" >&2
+            exit 1
+          fi
+          echo "Code fixture scanning check passed: 1 Python file found only with --include-code."
+
+          mkdir -p "$RUNNER_TEMP/filter-artifacts"
+          python filter/lexicon_filter.py \
+            --repo-root filter/fixtures/code --include-code --match-words \
+            --out "$RUNNER_TEMP/filter-artifacts/code_report.json"
 
       - name: Run lexicon filter dry run on this repository
         run: |
