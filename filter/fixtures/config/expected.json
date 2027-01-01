@@ -1,0 +1,167 @@
+{
+  "Dockerfile": [
+    {
+      "file": "Dockerfile",
+      "line": 2,
+      "term": "resource",
+      "category": "instrumentality",
+      "matched": "resource",
+      "status": "flagged",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "exact",
+      "file_type": "dockerfile",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "Dockerfile",
+      "line": 3,
+      "term": "resource",
+      "category": "instrumentality",
+      "matched": "resources",
+      "status": "needs_review",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "stem",
+      "file_type": "dockerfile",
+      "decision": null,
+      "review_note": null
+    }
+  ],
+  "negative.bash": [],
+  "sample.bash": [
+    {
+      "file": "sample.bash",
+      "line": 1,
+      "term": "execute",
+      "category": "programming jargon",
+      "matched": "executed",
+      "status": "flagged",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "lemma",
+      "file_type": "shell",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "sample.bash",
+      "line": 2,
+      "term": "resource",
+      "category": "instrumentality",
+      "matched": "resourceful",
+      "status": "needs_review",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "stem",
+      "file_type": "shell",
+      "decision": null,
+      "review_note": null
+    }
+  ],
+  "sample.sh": [
+    {
+      "file": "sample.sh",
+      "line": 1,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tool",
+      "status": "flagged",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "exact",
+      "file_type": "shell",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "sample.sh",
+      "line": 2,
+      "term": "resource",
+      "category": "instrumentality",
+      "matched": "resource",
+      "status": "flagged",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "exact",
+      "file_type": "shell",
+      "decision": null,
+      "review_note": null
+    }
+  ],
+  "sample.yaml": [
+    {
+      "file": "sample.yaml",
+      "line": 1,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tool",
+      "status": "flagged",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "exact",
+      "file_type": "yaml",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "sample.yaml",
+      "line": 3,
+      "term": "resource",
+      "category": "instrumentality",
+      "matched": "resources",
+      "status": "flagged",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "lemma",
+      "file_type": "yaml",
+      "decision": null,
+      "review_note": null
+    }
+  ],
+  "sample.yml": [
+    {
+      "file": "sample.yml",
+      "line": 2,
+      "term": "utilize",
+      "category": "instrumentality",
+      "matched": "utility",
+      "status": "needs_review",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "stem",
+      "file_type": "yaml",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "sample.yml",
+      "line": 2,
+      "term": "utility",
+      "category": "instrumentality",
+      "matched": "utility",
+      "status": "flagged",
+      "keep": null,
+      "context": "config_file",
+      "match_type": "exact",
+      "file_type": "yaml",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "sample.yml",
+      "line": 3,
+      "term": "power",
+      "category": "control and force",
+      "matched": "power",
+      "status": "needs_review",
+      "keep": "exponent, power series, power law, physical power",
+      "context": "config_file",
+      "match_type": "exact",
+      "file_type": "yaml",
+      "decision": null,
+      "review_note": null
+    }
+  ]
+}

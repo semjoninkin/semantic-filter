@@ -1,0 +1,5 @@
+# Fixture-only dictionary used to check suppression of Python keywords.
+- word: class
+  category: test
+- word: "None"
+  category: test

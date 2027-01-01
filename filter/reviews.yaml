@@ -1,0 +1,10 @@
+# Review baseline for needs_review hits.
+# Each item records a decision for one hit:
+#   - term: canonical entry from words.yaml
+#     file: path of the scanned file, as reported in the hit
+#     matched: matched text, as reported in the hit
+#     decision: keep or replace
+#     note: optional explanation
+# A needs_review hit whose term, file, and matched text equal an item
+# receives status reviewed, and the decision is included in the report.
+[]

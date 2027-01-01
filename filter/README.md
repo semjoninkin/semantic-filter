@@ -1,0 +1,470 @@
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+
+# Vocabulary Filter Script
+
+This script is intended to analyze Markdown files for linguistic, affective, and
+moral vocabulary. The target corpus is configured later. Corpus texts are
+read-only input and remain unchanged.
+
+## Analysis sources
+
+- **Harvard General Inquirer**: general semantic and evaluative categories.
+- **NRC VAD**: valence, arousal, and dominance scores.
+- **Moral Foundations**: vocabulary associated with moral foundations.
+- **RoBERTa**: contextual analysis with a configurable model, selected through
+  `--roberta-model`. The default is
+  `j-hartmann/emotion-english-distilroberta-base`.
+
+## Stages
+
+1. **Deterministic matching (current):** recursive discovery of Markdown files,
+   excluding `.git` and the script's directory `filter/`, counting of lowercase
+   word tokens, and matching against the local `words.yaml`. Stage 1 requires
+   Python 3.11 or later. Discovery and dry runs need only the standard library;
+   word matching also requires the pinned packages in `filter/requirements.txt`.
+2. **Lexicon loading (planned):** download and loading of the three lexicons at
+   run time into a cache directory.
+3. **Run and report (planned):** scoring of texts with the lexicons and RoBERTa,
+   followed by generation of the full analysis report.
+
+Lexicons are never committed to the repository or redistributed with it. The
+NRC VAD license forbids redistribution. The planned cache directory is
+`filter/.cache`.
+
+## Command line
+
+```bash
+python filter/lexicon_filter.py --repo-root . --out lexicon_report.json --dry-run
+```
+
+A dry run lists the Markdown files, prints the file and token counts, and writes
+a minimal JSON summary.
+
+```bash
+python filter/lexicon_filter.py --repo-root . --words words.yaml --out word_report.json --match-words
+```
+
+By default only Markdown files are scanned. The option `--include-code` also
+scans Python (`*.py`) files and no other file type. The independent option
+`--include-config` also scans YAML files, shell scripts, and Dockerfiles. The two
+options can be combined.
+
+With neither option, the script reports that stages 2 and 3 are not implemented
+and exits with status 2.
+
+## Local word matching
+
+Matching is case-insensitive. In `word` mode, an entry matches
+the whole word or phrase within a line. In `pattern` mode, the
+entry's regular expressions define the matches, including the case-sensitive
+rules for *I*. Pattern matching joins soft-wrapped lines within a paragraph,
+and each hit records the line on which it starts. Patterns do not join text
+across blank lines, headings, list-item boundaries, or fenced code lines.
+The typographic apostrophes ’ (U+2019) and ‘ (U+2018) are treated as straight
+apostrophes during tokenization and matching; the reported match retains the
+original characters.
+
+Overlapping matches of the same entry are merged into one span;
+matches from different entries are reported separately. Each hit records the
+file, line, canonical term, category, matched text, status, `keep` value, and
+Markdown `context`, and `match_type`.
+
+All Markdown contexts are scanned, including fenced code, subject to the stop list described below. The `context` field
+is one of `text`, `code_block`, `inline_code`, `link`, or `heading`, determined
+by the first character of the match. Import suggestions add the context `import`. Fenced code takes precedence, followed by
+inline code, links, and headings.
+
+## Pipeline
+
+Word matching (`--match-words`) runs these stages in order:
+
+1. **Tokenization:** word tokens are extracted from the Markdown text.
+2. **Stemming:** each token is stemmed with the NLTK Snowball stemmer for
+   English.
+3. **spaCy lemmatization:** each token is lemmatized with spaCy and the
+   `en_core_web_sm` model.
+4. **Matching against `words.yaml`:** tokens are matched to entries.
+5. **Report:** hits are written as JSON.
+
+Each hit records `match_type`:
+
+- `exact`: the text matches the listed form or one of the entry's patterns.
+  Pattern mode is unchanged and remains a complement to the other stages.
+- `lemma`: the spaCy lemma of the token equals a single-word entry.
+  For example, `resources` matches `resource`, and `owned` and `owning`
+  match `own`.
+- `stem`: the Snowball stem of the token equals the stem of a single-word
+  entry, and neither the exact form nor the lemma matched.
+
+When more than one type applies to the same entry and span, the precedence is
+exact > lemma > stem. Lemma matches follow the entry's normal status rules:
+`flagged`, or `needs_review` when the entry has a `keep` field. A match found
+only through a stem is always `needs_review`, never `flagged`.
+
+## Python source
+
+Python files are scanned only when `--include-code` is given. In a `*.py`
+file every hit has context `code_file`, except for import suggestions, which have context `import`. Status rules and `match_type`
+(`exact`, `lemma`, `stem`) are the same as for Markdown, so a review can see
+whether a hit came from an exact form, a lemma, or a stem.
+
+Identifiers are not split. `user_name`, `tool_id`, and `userName` produce no
+hits, because an underscore or a camelCase boundary does not end a word for
+matching. Words in comments and string literals are tokenized normally.
+
+## Stop list
+
+The root file `stoplist.yaml`, next to `words.yaml`, contains two lists:
+`keywords` (Python keywords and soft keywords) and `stdlib_modules` (names of
+top-level Python standard library modules, excluding names that start with an
+underscore). It is a static snapshot generated from Python 3.12.16. The filter
+only reads this file; `--stoplist` selects another configuration with the same
+structure.
+
+The stop list removes hits in `code_file`, `code_block`, and `inline_code`.
+Prose, headings, and links (`text`, `heading`, `link`) are scanned as before.
+Suppression compares the whole identifier containing a hit with the listed
+names, preserving case, because Python names are case-sensitive. Every match
+type on a listed name is removed. A different inflection that is not listed,
+such as `resources`, remains a finding. A phrase that contains a listed word
+along with other words is not removed merely because of that word.
+
+## Import suggestions
+
+Python import statements are read from Python files scanned with
+`--include-code`, and from fenced code blocks and inline code in Markdown.
+The forms `import x`, `import x as y`, `from x import y`, and relative imports
+are recognized. Each component of a dotted module path is checked with the
+same exact, lemma, and stem matching as other text.
+
+If a module-name component matches an active entry in `words.yaml`, its hit is
+reported once with `context: import` and `suggestion: suggest_rename`. The
+status and `match_type` remain as determined by the matching rules. Comments
+and string literals are not treated as import statements.
+
+Only the module path is checked by the import rule: the name after `import`
+in `import x`, or the name between `from` and `import` in `from x import y`.
+Aliases, and names listed after `import` in a `from` statement, remain ordinary
+code findings if they match the dictionary.
+
+If an imported component is in the stop list, the stop list takes precedence:
+its hits are removed and no rename is suggested. For example, the standard
+library module in `import resource` produces no finding, while `import utility`
+produces a rename suggestion. This decision is made separately for each
+component, including components of relative imports. The filter never renames
+or otherwise modifies scanned files.
+
+
+
+`filter/reviews.yaml` records decisions for `needs_review` hits. It is a list
+of items with `term`, `file`, `matched`, `decision` (`keep` or `replace`), and
+an optional `note`. A `needs_review` hit whose term, file, and matched text
+equal an item receives status `reviewed`, and the decision is included in the
+report. Reviewed hits are counted separately. The baseline starts empty. The
+`--reviews` option selects another baseline file.
+
+Entries with status `cleared` are omitted. Matches for candidate entries
+without a `keep` field are `flagged`. The root `README.md` describes preserved
+technical senses, quotations, and code identifiers, and leaves the distinction
+between senses to review; its statistical safeguards concern the later
+contextual embedding method. It defines no automatic rule for distinguishing
+those senses. Matches for entries with a `keep` field are therefore
+`needs_review`, and the report includes an explanation. The explicit exclusion
+of mathematical uses of *I* in `words.yaml` still applies.
+
+Git ignores the cache directory and generated reports named `lexicon_report.json`.
+
+## YAML, shell scripts, and Dockerfiles
+
+These files are scanned only when `--include-config` is given, in both
+`--dry-run` and `--match-words`. The default scan remains Markdown only, so the
+default scan of this repository does not match `words.yaml` against itself.
+
+- `yaml`: file names ending in `.yaml` or `.yml`.
+- `shell`: file names ending in `.sh` or `.bash`.
+- `dockerfile`: files named `Dockerfile`, starting with `Dockerfile.`, or ending
+  in `.Dockerfile`.
+- `.txt` files are not scanned with `--include-config`.
+
+Detection is case-sensitive. If a name also ends in `.md`, `.py`, or `.txt`,
+that suffix takes precedence over the Dockerfile patterns.
+
+The whole file is matched line by line against `words.yaml` with the same
+exact, lemma, and stem pipeline as Markdown and Python, including comments and
+strings. Identifiers are not split. Every such hit has `context: config_file`.
+Status rules are unchanged: stem-only matches and entries with a `keep` field
+are `needs_review`. The stop list and the Python import rule do not apply.
+
+## File types
+
+Every hit has a `file_type` field: `markdown`, `python`, `yaml`, `shell`, or
+`dockerfile`. A path hit on a directory has `file_type: directory`. A path hit
+on a file has the type of that file, or `other` when the file's content type is
+not supported, such as a `.txt` file. Path names continue to be scanned for all
+file types.
+
+## Soft mode for unknown file types
+
+Unknown file types are scanned in soft mode, and the results require manual
+review. These file types are not formally supported, and interpreting their
+content as Markdown can produce incorrect or misleading hits.
+
+Soft mode is enabled only by `--include-soft`, in both `--dry-run` and
+`--match-words`. It includes `.txt` files, files without an extension, and files
+with any other unsupported extension. `--include-soft` can be combined with
+`--include-code` and `--include-config`. Files of a formally supported type are
+never scanned in soft mode, even when the flag for that formal type is absent.
+Without `--include-soft`, the scan is unchanged.
+
+- The decoded content is processed as free text with the Markdown pipeline,
+  including the same tokenization, contexts, exact, lemma, and stem matching,
+  and the Markdown rules for the stop list and code.
+- Every content hit from such a file has `file_type: other`, `mode: soft`, and
+  `warning: "File type is not formally supported; results are prone to errors and require manual review."`
+  Formal hits and path hits do not receive these additional fields.
+- The status of every soft hit is `needs_review`. A recorded decision in
+  `reviews.yaml` still changes it to `reviewed`.
+- A soft-mode candidate containing a NUL byte or invalid UTF-8 is skipped
+  without failing the scan. Binary files are omitted from the `files` field.
+  With `--include-soft`, the report contains `skipped_binary_files`, the number
+  of skipped files, even when that number is zero.
+- Soft-mode discovery excludes `.git`, the `filter/` directory when scanning this
+  repository, cache directories (`.cache`, `__pycache__`, `.pytest_cache`),
+  untracked files and directories ignored by Git, and symbolic links to files.
+  The command line also excludes its own output report from soft scanning, so
+  a previous report is not read again.
+
+This warning is documented here because the root `README.md` is part of the
+repository self-scan baseline.
+
+## Directory and file names
+
+Word matching (`--match-words`) also scans the names of all files and
+directories under the scan root, regardless of file extension. The contents of
+Markdown files, and of Python files with `--include-code`, are scanned
+separately as before. A dry run is unchanged.
+
+- Each directory name is scanned once, not once for every file beneath it.
+  The name of the scan root itself is not scanned.
+- The `filter/` directory is excluded when scanning this repository, as are
+  `.git`, cache directories (`.cache`, `__pycache__`, `.pytest_cache`), and
+  untracked files and directories ignored by Git. Inside a Git working tree,
+  Git determines ignored paths. Outside a Git working tree, local `.gitignore`
+  files are read by the filter.
+- Names are split into words on `/`, `-`, `_`, `.`, and digits. camelCase is
+  not split. A file extension is a word like any other.
+- Each word goes through the same exact, lemma, and stem matching as text.
+  The stop list does not apply to path names.
+- A path hit has `context: path`, and `file` is the relative path of the file
+  or directory. `line` is `null`, because a name has no line number.
+  `matched` is the matching word from that file or directory name.
+  `path_type` is `file` or `directory`. Status rules are the same as for text:
+  stem-only matches and entries with a `keep` field are `needs_review`.
+- Path hits follow the content hits in the report and are included in all
+  aggregate counts, including `counts_by_context.path`. The `files` field
+  continues to count content hits only.
+
+## Test fixtures
+
+The `fixtures/` directory contains twelve Markdown files:
+
+- `positive/positive.md` and `positive/coverage.md`: together, these texts
+  exercise every non-cleared entry in `words.yaml`.
+- `negative/negative.md`: technical and mathematical texts with no expected
+  hits, including the cleared entries.
+- `false_positive/false_positive.md`: mathematical and technical senses expected
+  to be marked `needs_review`.
+- `markdown/markdown.md`: hits in each Markdown context.
+- `line_breaks/line_breaks.md`: soft line breaks and paragraph boundaries.
+- `apostrophes/apostrophes.md`: straight and typographic apostrophes.
+- `word_forms/word_forms.md`: listed forms and inflections matched through lemmas.
+- `stem/stem.md`: matches found only through stems.
+- `precedence/precedence.md`: exact, lemma, and stem matches side by side.
+- `reviews/reviews.md` and `reviews/reviews.yaml`: a fixture-only review decision.
+- `code/sample_identifiers.py`: Python identifiers, comments, string literals,
+  and stemming pairs. It is read as text and is not collected by pytest.
+
+`fixtures/expected.json` lists the exact expected hits per category and file.
+The fixtures are excluded when scanning the root of this repository and are
+discovered when the fixtures directory is scanned directly.
+
+```bash
+python -m pytest -v filter/tests
+```
+
+- `code/stoplist_imports.py` and `code/stoplist_prose.md`: suppressed keywords
+  and standard library imports, import suggestions, and prose that remains
+  flagged. Their expected hits, together with those of
+  `code/sample_identifiers.py`, are in `code/expected.json`.
+- `code/keyword_words.yaml`: fixture-only dictionary for checking keyword
+  suppression.
+
+- `paths/`: non-Markdown files and directories whose names exercise exact,
+  lemma, and stem matches, camelCase, digits, extensions, and names without
+  matches. `paths/expected.json` lists the expected path hits.
+
+- `config/`: YAML (`.yaml` and `.yml`), shell (`.sh` and `.bash`), and Dockerfile
+  content with exact, lemma, and stem matches, unsplit identifiers, a file
+  without matches, and a `.txt` file whose content is not scanned.
+  `config/expected.json` lists the expected hits.
+
+- `soft/`: a `.txt` file with exact, lemma, and stem matches, an extensionless
+  file, an unknown extension, a file without matches, and a binary file that is
+  skipped. `soft/expected.json` lists the expected results. Tests and CI copy
+  the input files to a temporary directory before scanning, because
+  `soft/expected.json` is itself an unsupported file type and would otherwise
+  be scanned in soft mode.
+
+## Modules
+
+The implementation is split into the package `filter/lexer/`. Each module
+has one responsibility, and imports point in one direction only:
+tokenization, then stemming and lemmatization, then the stop list and
+matching, then the report, then the command-line entry point.
+
+| Module | Input | Output |
+| --- | --- | --- |
+| `filter/lexer/tokenization.py` | Document text: Markdown, or Python source scanned as text | Lowercase word tokens, Markdown blocks and contexts, joined lines with offset maps, and module-name spans of import statements |
+| `filter/lexer/stemming.py` | A lowercase word | Its NLTK Snowball stem (English) |
+| `filter/lexer/lemmatization.py` | Document text and the spans of its word tokens | One lowercase spaCy lemma (`en_core_web_sm`) per span |
+| `filter/lexer/stoplist.py` | The path of `stoplist.yaml` | The set of names suppressed in code contexts, and a check whether the identifier containing a hit is one of them |
+| `filter/lexer/matching.py` | Document text, compiled `words.yaml` entries, the file name, the code-file flag, and the stop list | Hits with `exact`, `lemma`, or `stem` match types, after stop-list suppression and the import rule (`context: import`, `suggestion: suggest_rename`) |
+| `filter/lexer/file_types.py` | A file name or path | The file type, or no type for a file whose content is not scanned |
+| `filter/lexer/soft.py` | The scan root and excluded directories | Files of unsupported types and their decoded UTF-8 text, with binary files skipped |
+| `filter/lexer/evaluation.py` | Gold items and compiled `words.yaml` entries | Per-item outcomes and precision, recall, and F1 |
+| `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
+| `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
+| `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
+
+Dependencies: `soft` uses `file_types` and `paths`; `file_types` uses only the standard library; `paths` uses only the standard library and Git when available; `tokenization` uses only the standard library; `stemming` uses
+only NLTK; `lemmatization` uses `tokenization`; `stoplist` uses only the
+standard library and PyYAML; `matching` uses `paths`, `tokenization`, `stemming`,
+`lemmatization`, and `stoplist`; `report` uses `file_types`, `soft`, `paths`, `tokenization`, `matching`,
+and `stoplist`; the entry point uses the package. No module imports the
+entry point. `filter/check_import_cycles.py` checks this import graph in CI.
+
+`filter/ci_baselines/` holds the JSON reports produced by CI before this
+split. CI compares the current dry-run report directly with its baseline. For the code fixture report and the repository word report,
+`filter/content_report.py` removes path hits and subtracts their counts, removes `file_type` from the remaining hits,
+removes the `config_file` counter when it is zero, and
+CI compares the result with the unchanged baseline byte for byte. Path hits
+from `filter/fixtures/paths/` are compared separately with
+`filter/fixtures/paths/expected.json`.
+
+## Continuous integration
+
+The **Vocabulary Filter** workflow in
+`.github/workflows/validation-lexicon-filter.yml` runs on pushes to
+`main` and
+`feat/executable-filter`, and on pull requests targeting `main`. It runs for
+every changed file, because the self-scan reads file names as well as the
+contents of several file types, and it also supports manual starts.
+With Python 3.12, it installs the pinned dependencies from `filter/requirements.txt`, compiles the script and tests,
+runs dry scans of the fixtures and this repository, matches this repository
+against `words.yaml`, and runs the tests. It uploads the reports and JUnit test
+results as workflow artifacts. CI is report-only: findings in the scanned texts
+never fail the workflow, and only test failures or errors do. Stage 1 does not
+download external lexicons or run models.
+
+CI also compares the configuration fixtures with
+`filter/fixtures/config/expected.json`. A separate report-only step scans this
+repository with `--include-config` and uploads the report and a count summary
+as the `repository-config-self-scan` artifact. That report is not compared with
+a baseline; `words.yaml` and `stoplist.yaml` are expected to produce many hits.
+
+CI compares the soft-mode fixtures with `filter/fixtures/soft/expected.json`.
+Another report-only step scans this repository with `--include-soft` and uploads
+the report and a count summary as the `repository-soft-self-scan` artifact.
+
+Before installing dependencies, compiling the filter, or running its tests,
+the **Validate interpreter with CPython regression tests** step runs
+`bash filter/validate_interpreter.sh`. The script uses `python -m test` on the
+same interpreter to run the CPython regression test modules listed in
+`filter/interpreter_tests.txt`, without enabling network tests. A missing test
+suite or a failed regression test fails CI because it indicates a broken
+environment, not a finding in scanned text. Passing shows that the standard
+library parts used by the filter behave according to CPython's own tests on this
+runner and Python version. It does not establish the correctness of the filter,
+which is covered by the 60 tests and the baselines, or the correctness of spaCy
+or NLTK.
+
+## Gold corpus evaluation
+
+The labeled corpus is `filter/fixtures/gold/gold.yaml`. Its header states that the labels are a draft written by the assistant and are pending human review. The file is YAML, so it is not counted among the twelve Markdown fixtures and is not part of the default Markdown scan.
+
+Each item has `id`, `text` (one original English sentence), `term` (the `words.yaml` entry it targets), `label`, and `reviewed: false`. An optional `note` records the basis of the label.
+
+- `problematic`: the targeted term carries the unintended instrumental, coercive, or personal meaning described in the root `README.md` and in the entry.
+- `technical`: the targeted term is used in a legitimate technical sense that should not be treated as a problem. The basis is the entry's `keep` field, or the statement in the root `README.md` that scientific terms and quotations stay unchanged.
+- `absent`: the sentence does not contain the targeted term, including near-misses and stemming traps.
+- `unclear`: the root `README.md` and the entry give no basis to decide. These items are excluded from the metrics and counted separately.
+
+`filter/evaluate_gold.py` runs `match_text` on each sentence with `words.yaml`. A hit counts only when its `term` equals the item's target term.
+
+- TP: `problematic` and at least one hit for that term.
+- FN: `problematic` and no hit for that term.
+- FP: `technical` or `absent` and at least one hit for that term.
+- TN: `technical` or `absent` and no hit for that term.
+
+Precision is TP / (TP + FP), recall is TP / (TP + FN), and F1 is their harmonic mean. A ratio with a zero denominator is reported as null.
+
+Two views are reported. `all_hits` counts every hit for the target term. `flagged_only` counts a hit only when its status is `flagged`; `needs_review` and `reviewed` are treated as not asserted.
+
+The breakdown by `match_type` counts an item as a TP or FP for a match type when an asserted hit of that type is present. An item with hits of more than one type is counted under each of those types. FN and TN items have no asserted hit, so they are counted under every match type.
+
+CI runs this evaluation as a report-only step, uploads `gold_eval.json` as the `gold-evaluation` artifact, and writes the Markdown tables to the job summary. Metric values never fail the workflow.
+
+## Stage 2: external dictionary scores
+
+Stage 2 adds numeric scores from external dictionaries to the stage 1 findings.
+It is a separate CI job, **Stage 2 Dictionary Scoring**, so the stage 1 tests
+and baselines do not depend on downloading anything.
+
+Sources, pinned by official URL and SHA-256 in `filter/lexicons.yaml`:
+
+- Harvard General Inquirer (Harvard IV-4 categories such as Positiv, Negativ,
+  Power, and Weak). Many categories may be copyrighted, and commercial use of a
+  category requires contacting the maintainers. The official host could not be
+  reached and no checksum could be pinned, so this dictionary is marked
+  `unavailable` in the manifest and is not scored.
+- NRC Valence, Arousal, and Dominance Lexicon, version 2.1. Free for
+  non-commercial research and educational purposes only. Redistribution is not
+  permitted.
+- Moral Foundations Dictionary 2.0, from its Open Science Framework project.
+  The project states no explicit license.
+
+The dictionaries are downloaded at run time into `filter/.cache/lexicons`,
+which is not committed, and checked against the manifest checksum. A checksum
+mismatch is an error. A download is retried several times; if it still fails,
+the dictionary job fails with an error, because that is an environment problem.
+No dictionary content is stored in this repository. In particular, NRC VAD is
+never redistributed.
+
+Each active single-word entry of `words.yaml` is looked up by the entry word
+and by its spaCy lemma. Pattern-mode and multi-word entries are recorded as
+`not_applicable`. Each hit of the repository self-scan and of the gold corpus
+is looked up by the lemma of its matched text. For each lookup the output
+records the General Inquirer categories, the NRC valence, arousal, and
+dominance values, and the Moral Foundations foundation and virtue or vice.
+
+The summary groups entries and hits by `words.yaml` category and overall:
+counts, coverage per dictionary, mean and median valence, arousal, and
+dominance, shares of General Inquirer categories, and Moral Foundations
+counts. For the gold corpus it reports the same statistics per label, including
+mean valence, arousal, and dominance for items labeled problematic and
+technical. These are descriptive statistics only; nothing is tuned to them.
+
+Outputs are `dictionary_scores.json` and `summary.json` in the
+`dictionary-scores` artifact, and Markdown tables in the job summary. Scores
+are report-only and never fail CI.
+
+The scores describe how external dictionaries rate a word out of context. They
+do not decide whether a use is problematic, do not separate technical senses
+from other senses, and do not measure the correctness of the filter. Tests use
+small synthetic lexicon files in `filter/fixtures/lexicons/` with invented
+words and values.
+
+## License
+
+This script is released under CC0 1.0 Universal. External lexicons and models
+remain subject to their own licenses.

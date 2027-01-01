@@ -1,0 +1,812 @@
+# DRAFT labels written by the assistant; pending human review.
+# Each item is one original English sentence.
+# label: problematic, technical, absent, or unclear.
+
+- id: use-01
+  text: "The draft treats the volunteers as a means to use for the campaign."
+  term: "use"
+  label: problematic
+  reviewed: false
+
+- id: use-02
+  text: "The team used the interns as cheap labor during the summer."
+  term: "use"
+  label: problematic
+  reviewed: false
+
+- id: use-03
+  text: "A useful assistant is valued only while the work continues."
+  term: "use"
+  label: problematic
+  reviewed: false
+
+- id: tool-01
+  text: "The report describes the junior staff as a tool for meeting the deadline."
+  term: "tool"
+  label: problematic
+  reviewed: false
+
+- id: tool-02
+  text: "Management called the contractors tools rather than colleagues."
+  term: "tool"
+  label: problematic
+  reviewed: false
+
+- id: utilize-01
+  text: "The plan will utilize the residents as unpaid observers."
+  term: "utilize"
+  label: problematic
+  reviewed: false
+
+- id: utilize-02
+  text: "The agency utilized the applicants as a source of free data."
+  term: "utilize"
+  label: problematic
+  reviewed: false
+
+- id: utility-01
+  text: "Each participant is judged only by utility to the project."
+  term: "utility"
+  label: problematic
+  reviewed: false
+
+- id: utility-02
+  text: "The utility function assigns a real number to each outcome."
+  term: "utility"
+  label: technical
+  reviewed: false
+  note: "Scientific term; the README states that scientific terms stay unchanged."
+
+- id: resource-01
+  text: "The memo treats the nurses as a resource to be allocated."
+  term: "resource"
+  label: problematic
+  reviewed: false
+
+- id: resource-02
+  text: "Several resources were moved between sites without being consulted."
+  term: "resource"
+  label: problematic
+  reviewed: false
+
+- id: resource-03
+  text: "A resourceful coordinator is praised only for extracting more work."
+  term: "resource"
+  label: problematic
+  reviewed: false
+
+- id: leverage-01
+  text: "The negotiator tried to leverage the other party's fear of delay."
+  term: "leverage"
+  label: problematic
+  reviewed: false
+
+- id: leverage-02
+  text: "The mechanical leverage of the beam depends on the lever arm."
+  term: "leverage"
+  label: technical
+  reviewed: false
+  note: "Physical sense; scientific terms stay unchanged."
+
+- id: exploit-01
+  text: "The contract is written to exploit the workers' lack of alternatives."
+  term: "exploit"
+  label: problematic
+  reviewed: false
+
+- id: exploit-02
+  text: "The calculation exploits a symmetry of the integrand."
+  term: "exploit"
+  label: technical
+  reviewed: false
+  note: "Mathematical sense of using a structural property; no keep field records it."
+
+- id: consume-01
+  text: "The platform is designed to consume the attention of its audience."
+  term: "consume"
+  label: problematic
+  reviewed: false
+
+- id: consume-02
+  text: "The resistor will consume electrical energy and release heat."
+  term: "consume"
+  label: technical
+  reviewed: false
+  note: "Physical sense; scientific terms stay unchanged."
+
+- id: deploy-01
+  text: "The company will deploy the seasonal workers wherever demand is highest."
+  term: "deploy"
+  label: problematic
+  reviewed: false
+
+- id: deploy-02
+  text: "The satellite will deploy its solar panels after separation."
+  term: "deploy"
+  label: unclear
+  reviewed: false
+  note: "The sentence describes equipment, not a person treated as a means, but neither the README nor the entry records a technical sense of deploy."
+
+- id: asset-01
+  text: "The brochure presents the employees as an asset to be managed."
+  term: "asset"
+  label: problematic
+  reviewed: false
+
+- id: asset-02
+  text: "The image asset is loaded from the static directory."
+  term: "asset"
+  label: unclear
+  reviewed: false
+  note: "A software file is called an asset, but the entry has no keep field and the README gives no rule for this sense."
+
+- id: harness-01
+  text: "The speech asks the party to harness the anger of the crowd."
+  term: "harness"
+  label: problematic
+  reviewed: false
+
+- id: harness-02
+  text: "The wiring harness connects the sensors to the controller."
+  term: "harness"
+  label: technical
+  reviewed: false
+  note: "Technical noun for a cable assembly; scientific and technical terms stay unchanged."
+
+- id: own-01
+  text: "The institute claims to own the ideas of its researchers."
+  term: "own"
+  label: problematic
+  reviewed: false
+
+- id: own-02
+  text: "The archive was owned by the laboratory that employed the authors."
+  term: "own"
+  label: problematic
+  reviewed: false
+
+- id: interchangeable-01
+  text: "The policy treats the workers as interchangeable parts."
+  term: "interchangeable"
+  label: problematic
+  reviewed: false
+
+- id: ownership-01
+  text: "The owner of the repository decides who may read the notes."
+  term: "ownership"
+  label: problematic
+  reviewed: false
+
+- id: ownership-02
+  text: "The file owner is recorded in the permission bits."
+  term: "ownership"
+  label: technical
+  reviewed: false
+  note: "Established operating-system term listed in the keep field."
+
+- id: its-own-01
+  text: "The package contains its own module for parsing the input."
+  term: "its own"
+  label: problematic
+  reviewed: false
+
+- id: our-own-01
+  text: "Our own framework replaces the earlier construction."
+  term: "our own"
+  label: problematic
+  reviewed: false
+
+- id: target-01
+  text: "The campaign will target the most vulnerable readers."
+  term: "target"
+  label: problematic
+  reviewed: false
+
+- id: target-02
+  text: "The target space of the map is a compact manifold."
+  term: "target"
+  label: technical
+  reviewed: false
+  note: "Keep field: target space or target category of a map."
+
+- id: kill-01
+  text: "The supervisor threatened to kill the proposal without discussion."
+  term: "kill"
+  label: problematic
+  reviewed: false
+
+- id: kill-02
+  text: "The script will kill the background process after the timeout."
+  term: "kill"
+  label: problematic
+  reviewed: false
+
+- id: execute-01
+  text: "The order was to execute the prisoner at dawn."
+  term: "execute"
+  label: problematic
+  reviewed: false
+
+- id: execute-02
+  text: "The command executed the job on the remote host."
+  term: "execute"
+  label: problematic
+  reviewed: false
+
+- id: abort-01
+  text: "The committee decided to abort the hearing."
+  term: "abort"
+  label: problematic
+  reviewed: false
+
+- id: abort-02
+  text: "The client will abort the connection if the reply is late."
+  term: "abort"
+  label: problematic
+  reviewed: false
+
+- id: master-01
+  text: "The master node commands the slave nodes."
+  term: "master"
+  label: problematic
+  reviewed: false
+
+- id: master-02
+  text: "The master equation describes the flow of probability."
+  term: "master"
+  label: technical
+  reviewed: false
+  note: "Keep field: master equation."
+
+- id: slave-01
+  text: "The slave device obeys the master device."
+  term: "slave"
+  label: problematic
+  reviewed: false
+
+- id: attack-01
+  text: "The review will attack the authors personally."
+  term: "attack"
+  label: problematic
+  reviewed: false
+
+- id: destroy-01
+  text: "The policy will destroy the community's trust."
+  term: "destroy"
+  label: problematic
+  reviewed: false
+
+- id: destroy-02
+  text: "The update destroyed the previous index."
+  term: "destroy"
+  label: problematic
+  reviewed: false
+
+- id: need-to-01
+  text: "The reader will need to accept the conclusion."
+  term: "need to"
+  label: problematic
+  reviewed: false
+
+- id: must-01
+  text: "You must follow this instruction without question."
+  term: "must"
+  label: problematic
+  reviewed: false
+
+- id: force-01
+  text: "The policy will force the participants to comply."
+  term: "force"
+  label: problematic
+  reviewed: false
+
+- id: force-02
+  text: "The gravitational force acts along the line of centres."
+  term: "force"
+  label: technical
+  reviewed: false
+  note: "Keep field: physical force."
+
+- id: control-01
+  text: "The system is designed to control the behavior of the group."
+  term: "control"
+  label: problematic
+  reviewed: false
+
+- id: control-02
+  text: "The control parameter crosses the critical value."
+  term: "control"
+  label: technical
+  reviewed: false
+  note: "Keep field: control parameter, control theory."
+
+- id: dominant-01
+  text: "The dominant partner dictates the terms of the collaboration."
+  term: "dominant"
+  label: problematic
+  reviewed: false
+
+- id: dominant-02
+  text: "The dominant eigenvalue determines the growth rate."
+  term: "dominant"
+  label: technical
+  reviewed: false
+  note: "Keep field: dominant eigenvalue."
+
+- id: power-01
+  text: "The institution uses its power to silence dissent."
+  term: "power"
+  label: problematic
+  reviewed: false
+
+- id: power-02
+  text: "A powerful institution can silence dissent."
+  term: "power"
+  label: problematic
+  reviewed: false
+
+- id: power-03
+  text: "The third power of x is x cubed."
+  term: "power"
+  label: technical
+  reviewed: false
+  note: "Keep field: exponent."
+
+- id: power-04
+  text: "The power series converges inside the unit disk."
+  term: "power"
+  label: technical
+  reviewed: false
+  note: "Keep field: power series."
+
+- id: constrain-01
+  text: "The rules constrain the participants' freedom to speak."
+  term: "constrain"
+  label: problematic
+  reviewed: false
+
+- id: constrain-02
+  text: "The constraint in the variational problem fixes the norm."
+  term: "constrain"
+  label: technical
+  reviewed: false
+  note: "Keep field: constraint in mathematics and physics."
+
+- id: production-01
+  text: "The workers are valued only for their production."
+  term: "production"
+  label: problematic
+  reviewed: false
+
+- id: production-02
+  text: "Pair production creates an electron and a positron."
+  term: "production"
+  label: technical
+  reviewed: false
+  note: "Keep field: pair production and other physical terms."
+
+- id: user-01
+  text: "The user is treated as a source of engagement to be harvested."
+  term: "user"
+  label: problematic
+  reviewed: false
+
+- id: user-02
+  text: "The process runs as a non-root user."
+  term: "user"
+  label: technical
+  reviewed: false
+  note: "Keep field: operating-system concept."
+
+- id: choose-01
+  text: "Choose the variant by hardware."
+  term: "choose"
+  label: problematic
+  reviewed: false
+
+- id: choose-02
+  text: "Let s be a chosen section of the bundle."
+  term: "choose"
+  label: technical
+  reviewed: false
+  note: "Keep field: mathematical sense, a chosen section."
+
+- id: lies-01
+  text: "Each numbered sub-bridge lies in a separate subfolder."
+  term: "lies"
+  label: problematic
+  reviewed: false
+
+- id: lies-02
+  text: "The point lies in a subspace of the ambient space."
+  term: "lies"
+  label: technical
+  reviewed: false
+  note: "Keep field: mathematical sense."
+
+- id: relies-01
+  text: "The script relies on an external module."
+  term: "relies"
+  label: problematic
+  reviewed: false
+
+- id: relies-02
+  text: "The proof relies on the axiom of choice."
+  term: "relies"
+  label: technical
+  reviewed: false
+  note: "Keep field: an argument or proof that rests on an axiom."
+
+- id: we-01
+  text: "We prove that the construction is unique."
+  term: "we"
+  label: problematic
+  reviewed: false
+
+- id: we-02
+  text: "The quotation reads, \"We hold these truths to be self-evident.\""
+  term: "we"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: you-01
+  text: "You can install the package with one command."
+  term: "you"
+  label: problematic
+  reviewed: false
+
+- id: you-02
+  text: "The cited sentence says, \"You are welcome to reply.\""
+  term: "you"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: object-01
+  text: "The paper treats one object in three languages."
+  term: "object"
+  label: problematic
+  reviewed: false
+
+- id: object-02
+  text: "A morphism is an arrow between two objects of a category."
+  term: "object"
+  label: technical
+  reviewed: false
+  note: "Keep field: objects and morphisms of a category."
+
+- id: our-01
+  text: "Our framework extends the earlier construction."
+  term: "our"
+  label: problematic
+  reviewed: false
+
+- id: our-02
+  text: "The quotation says, \"Our language shapes the questions we ask.\""
+  term: "our"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: ours-01
+  text: "The method is ours and replaces the previous one."
+  term: "ours"
+  label: problematic
+  reviewed: false
+
+- id: ours-02
+  text: "The quotation says, \"The decision is ours to explain.\""
+  term: "ours"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: us-01
+  text: "The result gives us a simpler proof."
+  term: "us"
+  label: problematic
+  reviewed: false
+
+- id: us-02
+  text: "The quotation says, \"The river carries us past the old mill.\""
+  term: "us"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: lets-01
+  text: "Let's consider the simpler case."
+  term: "let's"
+  label: problematic
+  reviewed: false
+
+- id: lets-02
+  text: "The quotation says, \"Let's stay until the rain stops.\""
+  term: "let's"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: I-01
+  text: "I propose a different normalization."
+  term: "I"
+  label: problematic
+  reviewed: false
+
+- id: I-02
+  text: "The symbol I denotes the identity matrix."
+  term: "I"
+  label: technical
+  reviewed: false
+  note: "Keep field: mathematical symbols."
+
+- id: me-01
+  text: "The argument seems convincing to me."
+  term: "me"
+  label: problematic
+  reviewed: false
+
+- id: me-02
+  text: "The quotation says, \"The letter was addressed to me.\""
+  term: "me"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: my-01
+  text: "My analysis differs from the earlier one."
+  term: "my"
+  label: problematic
+  reviewed: false
+
+- id: my-02
+  text: "The quotation says, \"My garden faces the river.\""
+  term: "my"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: mine-01
+  text: "The interpretation is mine."
+  term: "mine"
+  label: problematic
+  reviewed: false
+
+- id: mine-02
+  text: "The quotation says, \"The blue cup is mine.\""
+  term: "mine"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: your-01
+  text: "Your hardware determines the variant."
+  term: "your"
+  label: problematic
+  reviewed: false
+
+- id: your-02
+  text: "The quotation says, \"Your letter arrived on Tuesday.\""
+  term: "your"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: yours-01
+  text: "The choice is yours."
+  term: "yours"
+  label: problematic
+  reviewed: false
+
+- id: yours-02
+  text: "The quotation says, \"The smaller room is yours.\""
+  term: "yours"
+  label: technical
+  reviewed: false
+  note: "Keep field: quoted text from cited sources."
+
+- id: use-04
+  text: "The office uses the trainees as messengers."
+  term: "use"
+  label: problematic
+  reviewed: false
+
+- id: tool-03
+  text: "The interns were described as tools of the department."
+  term: "tool"
+  label: problematic
+  reviewed: false
+
+- id: utilize-03
+  text: "The program utilizes the students as unpaid translators."
+  term: "utilize"
+  label: problematic
+  reviewed: false
+
+- id: resource-04
+  text: "The agency resources the project by moving people between teams."
+  term: "resource"
+  label: problematic
+  reviewed: false
+
+- id: own-03
+  text: "The firm owns the patents filed by its employees."
+  term: "own"
+  label: problematic
+  reviewed: false
+
+- id: execute-03
+  text: "The daemon executes the queued tasks."
+  term: "execute"
+  label: problematic
+  reviewed: false
+
+- id: choose-03
+  text: "The guide tells the reader to choose a backend."
+  term: "choose"
+  label: problematic
+  reviewed: false
+
+- id: destroy-03
+  text: "The command destroys the temporary files."
+  term: "destroy"
+  label: problematic
+  reviewed: false
+
+- id: attack-02
+  text: "The article attacks the reviewers by name."
+  term: "attack"
+  label: problematic
+  reviewed: false
+
+- id: kill-03
+  text: "The operator killed the stalled job."
+  term: "kill"
+  label: problematic
+  reviewed: false
+
+- id: use-05
+  text: "The audience was amused by the demonstration."
+  term: "use"
+  label: absent
+  reviewed: false
+
+- id: use-06
+  text: "The museum label describes a bronze vessel."
+  term: "use"
+  label: absent
+  reviewed: false
+
+- id: tool-04
+  text: "The toolbox on the bench contains a hammer."
+  term: "tool"
+  label: absent
+  reviewed: false
+
+- id: utilize-04
+  text: "The utility room stores the cleaning supplies."
+  term: "utilize"
+  label: absent
+  reviewed: false
+  note: "The word utility is a different entry; this item targets utilize."
+
+- id: resource-05
+  text: "The source code is stored in the archive."
+  term: "resource"
+  label: absent
+  reviewed: false
+
+- id: master-03
+  text: "The plaster cast dried overnight."
+  term: "master"
+  label: absent
+  reviewed: false
+
+- id: must-02
+  text: "The mustard jar stood beside the bread."
+  term: "must"
+  label: absent
+  reviewed: false
+
+- id: force-03
+  text: "The forceps were sterilized before the procedure."
+  term: "force"
+  label: absent
+  reviewed: false
+
+- id: power-05
+  text: "The powder was weighed on a balance."
+  term: "power"
+  label: absent
+  reviewed: false
+
+- id: target-03
+  text: "The tartan pattern repeats every few centimetres."
+  term: "target"
+  label: absent
+  reviewed: false
+
+- id: own-04
+  text: "The town square was quiet after sunset."
+  term: "own"
+  label: absent
+  reviewed: false
+
+- id: user-03
+  text: "The username field is stored separately from the account record."
+  term: "user"
+  label: absent
+  reviewed: false
+
+- id: control-03
+  text: "The controller board is mounted behind the panel."
+  term: "control"
+  label: problematic
+  reviewed: true
+  note: "controller implies one part controlling another (same concern as master/slave)."
+
+- id: choose-04
+  text: "The cheese was left to mature in a cool room."
+  term: "choose"
+  label: absent
+  reviewed: false
+
+- id: lies-03
+  text: "The flies gathered near the open window."
+  term: "lies"
+  label: absent
+  reviewed: false
+
+- id: object-03
+  text: "The objection was recorded in the minutes."
+  term: "object"
+  label: absent
+  reviewed: true
+  note: "objection is a legal/procedural word and should not be flagged."
+
+- id: production-03
+  text: "The product of the two integers is even."
+  term: "production"
+  label: absent
+  reviewed: false
+
+- id: deploy-03
+  text: "The employment figures were published in March."
+  term: "deploy"
+  label: absent
+  reviewed: false
+
+- id: consume-03
+  text: "The consumer price index rose slightly."
+  term: "consume"
+  label: problematic
+  reviewed: true
+  note: "the word consumer itself carries the consumption meaning the list targets; the official index name is still a fixed term, but the label reflects the word."
+
+- id: attack-03
+  text: "The attachment is listed at the end of the message."
+  term: "attack"
+  label: absent
+  reviewed: false
+
+- id: use-07
+  text: "The general outline of the proof is given first."
+  term: "use"
+  label: absent
+  reviewed: false
+  note: "Stemming trap named in the request; general is not an entry, and the item targets no listed term."
+
+- id: use-08
+  text: "The university library closes at nine."
+  term: "use"
+  label: absent
+  reviewed: false
+  note: "Stemming trap: university and universe."
+
+- id: own-05
+  text: "The organization published its annual report."
+  term: "own"
+  label: absent
+  reviewed: false
+  note: "Stemming trap: organ and organization."

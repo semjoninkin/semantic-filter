@@ -1,0 +1,2 @@
+The area of a circle depends on its radius.
+A triangle has three sides.

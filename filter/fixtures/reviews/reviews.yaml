@@ -1,0 +1,6 @@
+# Fixture-only review decisions used by the reviews baseline test.
+- term: dominant
+  file: reviews.md
+  matched: dominant
+  decision: keep
+  note: Mathematical sense in the fixture.

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: CC0-1.0
+# CPython regression test modules for the standard library parts used by the filter.
+# One test module per line. Comments and blank lines are ignored.
+
+# tokenize: Python import parsing
+test_tokenize
+# re: patterns
+test_re
+# unicode: apostrophes and case
+test_unicode
+# unicodedata: apostrophes and case
+test_unicodedata
+# json: reports
+test_json
+# pathlib: file and path discovery
+test_pathlib
+# codecs: UTF-8 reading and binary detection
+test_codecs
