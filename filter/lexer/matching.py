@@ -36,6 +36,21 @@ from .tokenization import (
     normalize_apostrophes,
 )
 
+# Text immediately left and right of each returned hit, on the same line,
+# keyed by id(hit). Cleanup rules read it for their before and after checks.
+# The entries are not part of the hit dictionaries, so reports stay unchanged.
+HIT_SURROUNDINGS: dict[int, tuple[str, str]] = {}
+
+
+def same_line_surroundings(text: str, start: int, end: int) -> tuple[str, str]:
+    """Return the text left of start and right of end on the same line."""
+    line_start = text.rfind("\n", 0, start) + 1
+    line_end = text.find("\n", max(end - 1, start))
+    if line_end == -1:
+        line_end = len(text)
+    return text[line_start:start], text[end:max(line_end, end)]
+
+
 @dataclass(frozen=True)
 class WordEntry:
     """A compiled entry from words.yaml."""
@@ -219,6 +234,10 @@ def match_text(
         derived_hits(text, entries, file, line_starts, contexts, collected)
     )
     collected.sort(key=lambda item: (item[0], item[1]))
+    for start, _, hit in collected:
+        HIT_SURROUNDINGS[id(hit)] = same_line_surroundings(
+            text, start, start + len(hit["matched"])
+        )
     if path_names or config_file:
         # The stop list and the import rule apply only to Python and Markdown code.
         return [hit for _, _, hit in collected]
@@ -256,6 +275,8 @@ def match_path_components(
     for hit in hits:
         component = components[hit["line"] - 1]
         path_hit = dict(hit)
+        if id(hit) in HIT_SURROUNDINGS:
+            HIT_SURROUNDINGS[id(path_hit)] = HIT_SURROUNDINGS[id(hit)]
         path_hit["file"] = component.path
         path_hit["line"] = None
         path_hit["context"] = "path"

@@ -6,8 +6,9 @@ Stage 1 discovers Markdown files, counts word tokens, and matches text against
 the repository's words.yaml. Word matching runs the pipeline tokenization,
 stemming (NLTK Snowball, English), spaCy lemmatization (en_core_web_sm),
 matching against words.yaml, and reporting. External lexicon loading and model
-analysis are planned for later stages. Requires Python 3.11 or later; word
-matching requires PyYAML, NLTK, and spaCy with en_core_web_sm.
+analysis are planned for later stages. Requires Python 3.11 or later. Discovery and dry runs need only the standard
+library; word matching requires PyYAML, NLTK, and spaCy with en_core_web_sm.
+The optional model passes also require torch and transformers.
 """
 
 from __future__ import annotations
@@ -21,7 +22,14 @@ from typing import Any
 # The filter directory is on sys.path when this file runs as a script.
 from lexer.file_types import CONFIG_TYPES, detect_file_type
 from lexer.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
+from lexer.inference import create_transformers_scorer
+from lexer.models import load_models
+from lexer.definitions import load_passes
+from lexer.rules import load_rules
+from lexer.strategy import PassContext, run_passes
+from lexer.verdicts import DEFAULT_VERDICTS_PATH, load_verdicts
 from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
+from lexer.rules import DEFAULT_RULES_PATH  # noqa: F401
 from lexer.report import (  # noqa: F401
     DEFAULT_REVIEWS_PATH,
     MATCH_TYPES,
@@ -46,7 +54,6 @@ from lexer.tokenization import (  # noqa: F401
     tokenize,
 )
 
-DEFAULT_ROBERTA_MODEL = "j-hartmann/emotion-english-distilroberta-base"
 CACHE_DIR = Path("filter/.cache")
 DEFAULT_WORDS_PATH = Path(__file__).resolve().parent.parent / "words.yaml"
 
@@ -88,14 +95,6 @@ def score_with_lexicons(
     raise NotImplementedError("stage 3")
 
 
-def score_with_roberta(text: str, model_name: str) -> dict[str, Any]:
-    """Analyze text with a RoBERTa model (stage 3).
-
-    The model is configurable through the --roberta-model option.
-    """
-    raise NotImplementedError("stage 3")
-
-
 def build_report(
     files: list[Path],
     lexicons: dict[str, Any],
@@ -111,10 +110,38 @@ def write_report(report: dict[str, Any], out: Path) -> None:
 
 
 
+
+def finish_verification(report: dict[str, Any], context: PassContext) -> None:
+    """Store rejected hits and refresh counts after the verification pass."""
+    if not context.rejected:
+        return
+    report["rejected"] = context.rejected
+    hits = report["hits"]
+    report["hit_count"] = len(hits)
+    report["counts_by_status"] = {
+        status: sum(1 for hit in hits if hit["status"] == status)
+        for status in STATUSES
+    }
+    report["counts_by_match_type"] = {
+        match_type: sum(1 for hit in hits if hit["match_type"] == match_type)
+        for match_type in MATCH_TYPES
+    }
+    report["counts_by_context"] = {
+        context_name: sum(1 for hit in hits if hit["context"] == context_name)
+        for context_name in CONTEXTS
+    }
+    counts: dict[str, int] = {}
+    for hit in hits:
+        if hit["context"] != "path":
+            counts[hit["file"]] = counts.get(hit["file"], 0) + 1
+    for name in report["files"]:
+        report["files"][name] = counts.get(name, 0)
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
-        description="Scan Markdown files for lexicon and RoBERTa analysis (stage 1)."
+        description="Scan Markdown files for lexicon matching and model passes."
     )
     parser.add_argument(
         "--repo-root",
@@ -128,11 +155,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=Path("lexicon_report.json"),
         help="Output JSON report path (default: lexicon_report.json).",
     )
-    parser.add_argument(
-        "--roberta-model",
-        default=DEFAULT_ROBERTA_MODEL,
-        help=f"RoBERTa model identifier (default: {DEFAULT_ROBERTA_MODEL}).",
-    )
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--dry-run",
@@ -143,6 +165,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--match-words",
         action="store_true",
         help="Match Markdown files against the local word list.",
+    )
+    parser.add_argument(
+        "--model-passes",
+        action="store_true",
+        help=(
+            "With --match-words, run the model passes of passes.yaml, one sub-pass per "
+            "selected model of models.yaml, in report mode."
+        ),
     )
     parser.add_argument(
         "--words",
@@ -172,12 +202,27 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Stop list for --match-words (default: stoplist.yaml next to words.yaml).",
     )
     parser.add_argument(
+        "--rules",
+        type=Path,
+        default=DEFAULT_RULES_PATH,
+        help="Cleanup rules for --match-words (default: rules.yaml of this repository).",
+    )
+    parser.add_argument(
+        "--verdicts",
+        type=Path,
+        default=DEFAULT_VERDICTS_PATH,
+        help="Verdicts for --match-words (default: verdicts.yaml of this repository).",
+    )
+    parser.add_argument(
         "--reviews",
         type=Path,
         default=DEFAULT_REVIEWS_PATH,
         help="Review baseline for --match-words (default: filter/reviews.yaml).",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.model_passes and not args.match_words:
+        parser.error("--model-passes requires --match-words")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -198,16 +243,39 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.match_words:
-        words_report = build_words_report(
-            root,
-            load_words(args.words),
-            load_reviews(args.reviews),
-            include_code=args.include_code,
-            include_config=args.include_config,
-            include_soft=args.include_soft,
-            soft_output=args.out if args.include_soft else None,
-            stoplist=load_stoplist(args.stoplist),
-        )
+        try:
+            definitions = load_passes()
+            words = load_words(args.words)
+            terms = {entry.word for entry in words}
+            rules = load_rules(args.rules, terms)
+            verdicts = load_verdicts(args.verdicts, terms)
+            models = load_models() if args.model_passes else []
+            words_report = build_words_report(
+                root,
+                words,
+                load_reviews(args.reviews),
+                include_code=args.include_code,
+                include_config=args.include_config,
+                include_soft=args.include_soft,
+                soft_output=args.out if args.include_soft else None,
+                stoplist=load_stoplist(args.stoplist),
+                rules_path=args.rules,
+            )
+            try:
+                context = PassContext(
+                    rules=rules,
+                    models=models,
+                    scorer_factory=create_transformers_scorer,
+                    run_model_passes=args.model_passes,
+                    verdicts=verdicts,
+                )
+                run_passes(definitions, words_report["hits"], context)
+                finish_verification(words_report, context)
+            except OSError as error:
+                raise ValueError(str(error)) from error
+        except ValueError as error:
+            print(f"Invalid input: {error}", file=sys.stderr)
+            return 1
         args.out.write_text(
             json.dumps(words_report, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
@@ -248,14 +316,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"{hit['match_type']}: {hit['file']}:{hit['line']} "
                     f"{hit['matched']!r} -> {hit['term']} ({hit['status']})"
-                )
+            )
         for hit in words_report["hits"]:
             if hit.get("suggestion") == "suggest_rename":
                 print(
                     f"suggest_rename: {hit['file']}:{hit['line']} "
                     f"{hit['matched']!r} -> {hit['term']} "
                     f"({hit['match_type']}, {hit['status']})"
-                )
+            )
         for hit in words_report["hits"]:
             if hit["status"] == "reviewed":
                 print(
@@ -316,7 +384,6 @@ def main(argv: list[str] | None = None) -> int:
         "stage": 1,
         "markdown_files": markdown_count,
         "tokens": total_tokens,
-        "roberta_model": args.roberta_model,
     }
     if args.include_soft:
         report["skipped_binary_files"] = skipped_binary_files
