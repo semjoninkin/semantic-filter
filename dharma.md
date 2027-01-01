@@ -2,14 +2,14 @@
 
 ## Principle
 
-Semantic filtering via distilled open-weight models is an **approximation**, not a judgment.
+Semantic filtering via open-weight models is an **approximation**, not a judgment.
 The dharma in canonical texts is carried by distinctions that often hinge on a single word in context — exactly the nuance a statistical model smooths away.
 
 Asking a model that itself does not know the canon to decide what aligns with the canon is a category error.
 
 ## The Gap
 
-- Distilled models compress meaning into probability distributions.
+- Statistical models compress meaning into probability distributions.
 - Dharma distinctions are **binary and contextual**: allowed / not allowed, in this sentence, under this rule.
 - A probability threshold cannot express "this word is fine in a scientific paper but not here."
 
