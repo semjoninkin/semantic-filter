@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: CC0-1.0
+models:
+  - id: synthetic-emotion
+    model: example/synthetic-emotion-model
+    pass: emotion
+    runs_in: model
+    runtime: local-cpu
+    license: MIT
+    training_data:
+      name: Synthetic emotion data
+      license: CC0-1.0
+    params: 1M
+    size: "~4 MB"
+    threshold: 0.5
+    ignored_labels: [neutral]
+    status: selected
+
+  - id: synthetic-toxicity
+    model: example/synthetic-toxicity-model
+    pass: toxicity
+    runs_in: model
+    runtime: local-cpu
+    license: Apache-2.0
+    training_data:
+      name: Synthetic toxicity data
+      license: null
+    params: 2M
+    size: "~8 MB"
+    threshold: 0.5
+    ignored_labels: []
+    status: selected
+
+  - id: synthetic-cuda
+    model: null
+    pass: null
+    runs_in: null
+    runtime: cuda
+    license: null
+    training_data: null
+    params: null
+    size: null
+    threshold: null
+    ignored_labels: null
+    status: deferred

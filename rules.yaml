@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: CC0-1.0
+# Cleanup rules of the dharma filter (see dharma.md and filter/README.md).
+# The list is empty until rules are agreed. Each rule is a mapping:
+#   - id: unique name of the rule
+#     term: canonical entry from words.yaml
+#     scope: code | prose | config | any
+#     before: optional regular expression for the text left of the match, same line
+#     after: optional regular expression for the text right of the match, same line
+#     decision: allow | deny
+#     reason: why the rule decides this way
+#     source: key from SOURCES.md, or a reference to the canon
+#     retired: optional date (YYYY-MM-DD); a retired rule is kept for history and ignored
+# The outcome is recorded in the report only; hit statuses do not change.
+rules: []

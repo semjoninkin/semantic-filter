@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: CC0-1.0
+# Synthetic verdicts for the tests. These are not real verdicts.
+verdicts:
+  - term: use
+    verdict: false_positive
+    reason: Synthetic false positive for prose.
+    source: llm-review
+    date: 2027-01-01
+    context: text
+
+  - term: tool
+    verdict: confirmed
+    reason: Synthetic confirmation.
+    source: llm-review
+    date: 2027-01-01

@@ -1,6 +1,5 @@
 {
   "stage": 1,
   "markdown_files": 3,
-  "tokens": 2937,
-  "roberta_model": "j-hartmann/emotion-english-distilroberta-base"
+  "tokens": 3291
 }

@@ -407,9 +407,13 @@ jobs:
       - name: Probe General Inquirer download
         run: |
           set -uo pipefail
-          for url in https://inquirer.sites.fas.harvard.edu/inqtabs.txt https://inquirer.sites.fas.harvard.edu/inquirerbasic.xls; do
+          for url in \
+            https://inquirer.sites.fas.harvard.edu/inqtabs.txt \
+            https://inquirer.sites.fas.harvard.edu/inquirerbasic.xls \
+            https://web.archive.org/web/2024id_/https://inquirer.sites.fas.harvard.edu/inqtabs.txt \
+            https://web.archive.org/web/20240721033420id_/https://inquirer.sites.fas.harvard.edu/inquirerbasic.xls; do
             out="$RUNNER_TEMP/gi-probe"
-            if curl -sSL --max-time 60 -A 'Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0 Safari/537.36' -o "$out" -w '%{http_code} %{content_type} %{size_download}' "$url" > "$RUNNER_TEMP/gi-probe-status" 2> "$RUNNER_TEMP/gi-probe-error"; then
+            if curl -sSL --max-time 60 -A 'Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0 Safari/537.36' -o "$out" -w '%{http_code} %{content_type} %{size_download} %{url_effective}' "$url" > "$RUNNER_TEMP/gi-probe-status" 2> "$RUNNER_TEMP/gi-probe-error"; then
               echo "$url: $(cat "$RUNNER_TEMP/gi-probe-status") sha256=$(sha256sum "$out" | cut -d' ' -f1)"
               file "$out"
             else
