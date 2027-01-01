@@ -17,6 +17,7 @@ from typing import Any
 from .file_types import CONFIG_TYPES, detect_file_type
 from .matching import WordEntry, match_path_components, match_text
 from .paths import find_path_components
+from .soft import SOFT_WARNING, find_soft_files, read_soft_text
 from .stoplist import DEFAULT_STOPLIST_PATH, load_stoplist
 from .tokenization import CODE_SUFFIX, CONTEXTS
 
@@ -69,17 +70,22 @@ def find_markdown_files(root: Path) -> list[Path]:
 
 
 def find_scan_files(
-    root: Path, include_code: bool = False, include_config: bool = False
+    root: Path,
+    include_code: bool = False,
+    include_config: bool = False,
+    include_soft: bool = False,
 ) -> list[Path]:
-    """Return sorted files to scan: Markdown, plus Python and configuration files when opted in.
+    """Return sorted files to scan: Markdown, plus optional file types.
 
     The exclusions are the same as for find_markdown_files.
     """
     root = Path(root)
     found = find_markdown_files(root)
-    if not include_code and not include_config:
-        return found
     excluded = Path(__file__).resolve().parent.parent
+    if not include_code and not include_config:
+        if include_soft:
+            return sorted(found + find_soft_files(root, (excluded,)))
+        return found
     for current, directories, files in os.walk(root):
         directory = Path(current)
         directories[:] = [
@@ -95,6 +101,8 @@ def find_scan_files(
                 or (include_config and file_type in CONFIG_TYPES)
             ):
                 found.append(path)
+    if include_soft:
+        found.extend(find_soft_files(root, (excluded,)))
     return sorted(found)
 
 
@@ -150,6 +158,16 @@ def apply_reviews(hits: list[dict[str, Any]], reviews: list[Review]) -> None:
             hit["review_note"] = review.note
 
 
+def without_soft_output(files: list[Path], output: Path) -> list[Path]:
+    """Exclude the command's own output report from soft scanning."""
+    target = Path(output).resolve()
+    return [
+        path
+        for path in files
+        if not (detect_file_type(path) is None and path.resolve() == target)
+    ]
+
+
 def build_words_report(
     root: Path,
     entries: list[WordEntry],
@@ -157,20 +175,35 @@ def build_words_report(
     include_code: bool = False,
     stoplist: frozenset[str] | None = None,
     include_config: bool = False,
+    include_soft: bool = False,
+    soft_output: Path | None = None,
 ) -> dict[str, Any]:
     """Match all discovered files and return a stage 1 report."""
     root = Path(root)
     if stoplist is None:
         stoplist = load_stoplist(DEFAULT_STOPLIST_PATH)
     reviews = reviews or []
-    files = find_scan_files(root, include_code, include_config=include_config)
+    files = find_scan_files(
+        root, include_code, include_config=include_config, include_soft=include_soft
+    )
+    if include_soft and soft_output is not None:
+        files = without_soft_output(files, soft_output)
     hits: list[dict[str, Any]] = []
     file_counts: dict[str, int] = {}
+    skipped_binary_files = 0
     for path in files:
         relative = path.relative_to(root).as_posix()
         file_type = detect_file_type(path)
+        soft = include_soft and file_type is None
+        if soft:
+            text = read_soft_text(path)
+            if text is None:
+                skipped_binary_files += 1
+                continue
+        else:
+            text = path.read_text(encoding="utf-8")
         file_hits = match_text(
-            path.read_text(encoding="utf-8"),
+            text,
             entries,
             relative,
             code_file=path.suffix == CODE_SUFFIX,
@@ -178,7 +211,13 @@ def build_words_report(
             config_file=file_type in CONFIG_TYPES,
         )
         for hit in file_hits:
-            hit["file_type"] = file_type
+            if soft:
+                hit["file_type"] = "other"
+                hit["status"] = "needs_review"
+                hit["mode"] = "soft"
+                hit["warning"] = SOFT_WARNING
+            else:
+                hit["file_type"] = file_type
         file_counts[relative] = len(file_hits)
         hits.extend(file_hits)
     excluded = Path(__file__).resolve().parent.parent
@@ -192,7 +231,7 @@ def build_words_report(
         )
     hits.extend(path_hits)
     apply_reviews(hits, reviews)
-    return {
+    report: dict[str, Any] = {
         "pipeline": list(PIPELINE),
         "stage": 1,
         "mode": "words",
@@ -216,3 +255,6 @@ def build_words_report(
         },
         "hits": hits,
     }
+    if include_soft:
+        report["skipped_binary_files"] = skipped_binary_files
+    return report

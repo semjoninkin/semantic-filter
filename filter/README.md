@@ -184,7 +184,7 @@ default scan of this repository does not match `words.yaml` against itself.
 - `shell`: file names ending in `.sh` or `.bash`.
 - `dockerfile`: files named `Dockerfile`, starting with `Dockerfile.`, or ending
   in `.Dockerfile`.
-- `.txt` files are not scanned.
+- `.txt` files are not scanned with `--include-config`.
 
 Detection is case-sensitive. If a name also ends in `.md`, `.py`, or `.txt`,
 that suffix takes precedence over the Dockerfile patterns.
@@ -202,6 +202,40 @@ Every hit has a `file_type` field: `markdown`, `python`, `yaml`, `shell`, or
 on a file has the type of that file, or `other` when the file's content type is
 not supported, such as a `.txt` file. Path names continue to be scanned for all
 file types.
+
+## Soft mode for unknown file types
+
+Unknown file types are scanned in soft mode, and the results require manual
+review. These file types are not formally supported, and interpreting their
+content as Markdown can produce incorrect or misleading hits.
+
+Soft mode is enabled only by `--include-soft`, in both `--dry-run` and
+`--match-words`. It includes `.txt` files, files without an extension, and files
+with any other unsupported extension. `--include-soft` can be combined with
+`--include-code` and `--include-config`. Files of a formally supported type are
+never scanned in soft mode, even when the flag for that formal type is absent.
+Without `--include-soft`, the scan is unchanged.
+
+- The decoded content is processed as free text with the Markdown pipeline,
+  including the same tokenization, contexts, exact, lemma, and stem matching,
+  and the Markdown rules for the stop list and code.
+- Every content hit from such a file has `file_type: other`, `mode: soft`, and
+  `warning: "File type is not formally supported; results are prone to errors and require manual review."`
+  Formal hits and path hits do not receive these additional fields.
+- The status of every soft hit is `needs_review`. A recorded decision in
+  `reviews.yaml` still changes it to `reviewed`.
+- A soft-mode candidate containing a NUL byte or invalid UTF-8 is skipped
+  without failing the scan. Binary files are omitted from the `files` field.
+  With `--include-soft`, the report contains `skipped_binary_files`, the number
+  of skipped files, even when that number is zero.
+- Soft-mode discovery excludes `.git`, the `filter/` directory when scanning this
+  repository, cache directories (`.cache`, `__pycache__`, `.pytest_cache`),
+  untracked files and directories ignored by Git, and symbolic links to files.
+  The command line also excludes its own output report from soft scanning, so
+  a previous report is not read again.
+
+This warning is documented here because the root `README.md` is part of the
+repository self-scan baseline.
 
 ## Directory and file names
 
@@ -274,6 +308,13 @@ python -m pytest -v filter/tests
   without matches, and a `.txt` file whose content is not scanned.
   `config/expected.json` lists the expected hits.
 
+- `soft/`: a `.txt` file with exact, lemma, and stem matches, an extensionless
+  file, an unknown extension, a file without matches, and a binary file that is
+  skipped. `soft/expected.json` lists the expected results. Tests and CI copy
+  the input files to a temporary directory before scanning, because
+  `soft/expected.json` is itself an unsupported file type and would otherwise
+  be scanned in soft mode.
+
 ## Modules
 
 The implementation is split into the package `filter/lexer/`. Each module
@@ -289,14 +330,15 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/stoplist.py` | The path of `stoplist.yaml` | The set of names suppressed in code contexts, and a check whether the identifier containing a hit is one of them |
 | `filter/lexer/matching.py` | Document text, compiled `words.yaml` entries, the file name, the code-file flag, and the stop list | Hits with `exact`, `lemma`, or `stem` match types, after stop-list suppression and the import rule (`context: import`, `suggestion: suggest_rename`) |
 | `filter/lexer/file_types.py` | A file name or path | The file type, or no type for a file whose content is not scanned |
+| `filter/lexer/soft.py` | The scan root and excluded directories | Files of unsupported types and their decoded UTF-8 text, with binary files skipped |
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
 | `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
 
-Dependencies: `file_types` uses only the standard library; `paths` uses only the standard library and Git when available; `tokenization` uses only the standard library; `stemming` uses
+Dependencies: `soft` uses `file_types` and `paths`; `file_types` uses only the standard library; `paths` uses only the standard library and Git when available; `tokenization` uses only the standard library; `stemming` uses
 only NLTK; `lemmatization` uses `tokenization`; `stoplist` uses only the
 standard library and PyYAML; `matching` uses `paths`, `tokenization`, `stemming`,
-`lemmatization`, and `stoplist`; `report` uses `file_types`, `paths`, `tokenization`, `matching`,
+`lemmatization`, and `stoplist`; `report` uses `file_types`, `soft`, `paths`, `tokenization`, `matching`,
 and `stoplist`; the entry point uses the package. No module imports the
 entry point. `filter/check_import_cycles.py` checks this import graph in CI.
 
@@ -326,6 +368,10 @@ CI also compares the configuration fixtures with
 repository with `--include-config` and uploads the report and a count summary
 as the `repository-config-self-scan` artifact. That report is not compared with
 a baseline; `words.yaml` and `stoplist.yaml` are expected to produce many hits.
+
+CI compares the soft-mode fixtures with `filter/fixtures/soft/expected.json`.
+Another report-only step scans this repository with `--include-soft` and uploads
+the report and a count summary as the `repository-soft-self-scan` artifact.
 
 ## License
 

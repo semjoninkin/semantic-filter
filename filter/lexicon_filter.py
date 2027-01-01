@@ -32,10 +32,12 @@ from lexer.report import (  # noqa: F401
     Review,
     apply_reviews,
     build_words_report,
+    without_soft_output,
     find_markdown_files,
     find_scan_files,
     load_reviews,
 )
+from lexer.soft import read_soft_text  # noqa: F401
 from lexer.stemming import stem_word  # noqa: F401
 from lexer.stoplist import DEFAULT_STOPLIST_PATH, load_stoplist  # noqa: F401
 from lexer.tokenization import (  # noqa: F401
@@ -159,6 +161,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Also scan YAML files, shell scripts, and Dockerfiles.",
     )
     parser.add_argument(
+        "--include-soft",
+        action="store_true",
+        help="Also scan text and unknown file types in soft mode; results require manual review.",
+    )
+    parser.add_argument(
         "--stoplist",
         type=Path,
         default=DEFAULT_STOPLIST_PATH,
@@ -197,6 +204,8 @@ def main(argv: list[str] | None = None) -> int:
             load_reviews(args.reviews),
             include_code=args.include_code,
             include_config=args.include_config,
+            include_soft=args.include_soft,
+            soft_output=args.out if args.include_soft else None,
             stoplist=load_stoplist(args.stoplist),
         )
         args.out.write_text(
@@ -214,6 +223,16 @@ def main(argv: list[str] | None = None) -> int:
                 if detect_file_type(name) in CONFIG_TYPES
             )
             print(f"Configuration files: {config_count}")
+        if args.include_soft:
+            soft_count = sum(
+                1 for name in words_report["files"] if detect_file_type(name) is None
+            )
+            print(f"Soft-mode files: {soft_count}")
+            print(f"Skipped binary files: {words_report['skipped_binary_files']}")
+            print(
+                "Soft-mode results concern file types that are not formally supported "
+                "and require manual review."
+            )
         print(
             f"Hits: {words_report['hit_count']} "
             f"(flagged: {counts['flagged']}, needs_review: {counts['needs_review']}, "
@@ -247,18 +266,38 @@ def main(argv: list[str] | None = None) -> int:
         print(WORD_FORMS_NOTE)
         return 0
 
-    files = find_scan_files(root, args.include_code, include_config=args.include_config)
+    files = find_scan_files(
+        root,
+        args.include_code,
+        include_config=args.include_config,
+        include_soft=args.include_soft,
+    )
+    if args.include_soft:
+        files = without_soft_output(files, args.out)
     total_tokens = 0
+    skipped_binary_files = 0
+    scanned: list[Path] = []
     for path in files:
+        if args.include_soft and detect_file_type(path) is None:
+            text = read_soft_text(path)
+            if text is None:
+                skipped_binary_files += 1
+                continue
+        else:
+            text = None
         print(path.relative_to(root).as_posix())
-        total_tokens += len(tokenize(path.read_text(encoding="utf-8")))
+        if text is None:
+            text = path.read_text(encoding="utf-8")
+        total_tokens += len(tokenize(text))
+        scanned.append(path)
+    files = scanned
 
     markdown_count = sum(1 for path in files if path.suffix == ".md")
     print(f"Markdown files: {markdown_count}")
     if args.include_code:
         python_count = (
             sum(1 for path in files if detect_file_type(path) == "python")
-            if args.include_config
+            if args.include_config or args.include_soft
             else len(files) - markdown_count
         )
         print(f"Python files: {python_count}")
@@ -267,6 +306,10 @@ def main(argv: list[str] | None = None) -> int:
             1 for path in files if detect_file_type(path) in CONFIG_TYPES
         )
         print(f"Configuration files: {config_count}")
+    if args.include_soft:
+        soft_count = sum(1 for path in files if detect_file_type(path) is None)
+        print(f"Soft-mode files: {soft_count}")
+        print(f"Skipped binary files: {skipped_binary_files}")
     print(f"Total tokens: {total_tokens}")
 
     report = {
@@ -275,6 +318,8 @@ def main(argv: list[str] | None = None) -> int:
         "tokens": total_tokens,
         "roberta_model": args.roberta_model,
     }
+    if args.include_soft:
+        report["skipped_binary_files"] = skipped_binary_files
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return 0
 

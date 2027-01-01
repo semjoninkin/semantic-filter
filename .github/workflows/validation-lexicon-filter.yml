@@ -42,7 +42,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/lexer/*.py filter/check_import_cycles.py filter/content_report.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py filter/tests/test_stage1_paths.py filter/tests/test_stage1_config.py
+        run: python -m py_compile filter/lexicon_filter.py filter/lexer/*.py filter/check_import_cycles.py filter/content_report.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py filter/tests/test_stage1_paths.py filter/tests/test_stage1_config.py filter/tests/test_stage1_soft.py
 
       - name: Check package import graph has no cycles
         run: python filter/check_import_cycles.py
@@ -181,6 +181,42 @@ jobs:
           print(f"Configuration fixture check passed: {len(wanted)} hits.")
           PY
 
+      - name: Check soft-mode fixture report
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/soft-fixture-input"
+          mkdir -p "$input" "$RUNNER_TEMP/filter-artifacts"
+          # The expected-results file is itself an unsupported type, so scan a copy of the inputs.
+          cp filter/fixtures/soft/NOTES filter/fixtures/soft/negative.txt \
+            filter/fixtures/soft/sample.txt filter/fixtures/soft/settings.cfg \
+            filter/fixtures/soft/image.png "$input/"
+          report="$RUNNER_TEMP/filter-artifacts/soft-fixture-report.json"
+          python filter/lexicon_filter.py --repo-root "$input" --include-soft \
+            --out "$report" --match-words
+          python - "$report" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          expected = json.loads(
+              Path("filter/fixtures/soft/expected.json").read_text(encoding="utf-8")
+          )
+          actual = {key: report[key] for key in expected}
+          if json.dumps(actual, indent=2, ensure_ascii=False) != json.dumps(
+              expected, indent=2, ensure_ascii=False
+          ):
+              raise SystemExit(
+                  "Soft-mode fixture report differs from expected:"
+                  + chr(10)
+                  + json.dumps(actual, indent=2, ensure_ascii=False)
+              )
+          print(
+              f"Soft-mode fixture check passed: {len(report['hits'])} hits, "
+              f"{report['skipped_binary_files']} binary file skipped."
+          )
+          PY
+
       - name: Report repository scan with configuration files
         run: |
           set -euo pipefail
@@ -237,6 +273,73 @@ jobs:
         with:
           name: repository-config-self-scan
           path: ${{ runner.temp }}/config-self-scan/
+          if-no-files-found: error
+
+      - name: Report repository scan in soft mode
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/soft-self-scan"
+          report="$RUNNER_TEMP/soft-self-scan/repository-soft-report.json"
+          python filter/lexicon_filter.py --repo-root . --words words.yaml \
+            --include-soft --match-words --out "$report" \
+            > "$RUNNER_TEMP/soft-self-scan/scan-log.txt"
+          python - "$report" "$RUNNER_TEMP/soft-self-scan/summary.json" <<'PY'
+          import json
+          import sys
+          from collections import Counter
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          hits = report["hits"]
+
+
+          def count(values):
+              return dict(sorted(Counter(values).items()))
+
+
+          by_file = {}
+          for name in sorted(set(report["files"]) | {hit["file"] for hit in hits}):
+              selected = [hit for hit in hits if hit["file"] == name]
+              by_file[name] = {
+                  "hits": len(selected),
+                  "content_hits": sum(1 for hit in selected if hit["context"] != "path"),
+                  "path_hits": sum(1 for hit in selected if hit["context"] == "path"),
+                  "by_match_type_and_status": count(
+                      f"{hit['match_type']}/{hit['status']}" for hit in selected
+                  ),
+              }
+          sys.path.insert(0, "filter")
+          from lexer.file_types import detect_file_type
+
+          soft_files = sorted(
+              name for name in report["files"] if detect_file_type(name) is None
+          )
+          summary = {
+              "skipped_binary_files": report["skipped_binary_files"],
+              "soft_files": soft_files,
+              "soft_hit_count": sum(1 for hit in hits if hit.get("mode") == "soft"),
+              "scanned_files": len(report["files"]),
+              "hit_count": report["hit_count"],
+              "files": by_file,
+              "counts_by_match_type": report["counts_by_match_type"],
+              "counts_by_status": report["counts_by_status"],
+              "counts_by_match_type_and_status": count(
+                  f"{hit['match_type']}/{hit['status']}" for hit in hits
+              ),
+              "counts_by_file_type": count(hit["file_type"] for hit in hits),
+              "counts_by_context": report["counts_by_context"],
+          }
+          text = json.dumps(summary, indent=2, ensure_ascii=False)
+          Path(sys.argv[2]).write_text(text + chr(10), encoding="utf-8")
+          print(text)
+          PY
+
+      - name: Upload soft-mode self-scan report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repository-soft-self-scan
+          path: ${{ runner.temp }}/soft-self-scan/
           if-no-files-found: error
 
       - name: Upload report artifact
