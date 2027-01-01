@@ -156,6 +156,23 @@ every hit stays `needs_review`, or `reviewed` when a recorded review applies.
 With the empty `rules.yaml` of this repository, all reports are the same as
 before Layer 1.
 
+## Model registry
+
+`models.yaml` in the repository root is the only place where the models of
+the dharma filter and their passes are declared. It is a mapping with one
+key, `models`, whose value is a list of entries. Each entry has `id` (a unique
+short key), `model` (the Hugging Face name), `pass` (`emotion` or `toxicity`),
+`layer` (2 or 3), `runtime` (`local-cpu` or `cuda`), `license`,
+`training_data` (`name` and `license`), `params`, `size`, and `status`
+(`selected` or `deferred`).
+
+`filter/lexer/models.py` loads and validates the file. Every entry has all
+fields. A selected entry has a model and a license; a deferred entry may have
+`null` for values that are not known yet. The license of the training data is
+also `null` when no license is recorded for it. The loader reads metadata
+only and downloads no model. The models of the registry are not connected to
+the filter yet; the default model name of the script is unchanged.
+
 ## Python source
 
 Python files are scanned only when `--include-code` is given. In a `*.py`
@@ -389,6 +406,7 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/evaluation.py` | Gold items and compiled `words.yaml` entries | Per-item outcomes and precision, recall, and F1 |
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
 | `filter/lexer/rules.py` | The path of `rules.yaml` and the canonical terms of `words.yaml` | Validated Layer 1 rules, and a recorded Layer 1 outcome on each hit that a rule matches, without changing the hit status |
+| `filter/lexer/models.py` | The path of `models.yaml` | Validated model registry entries |
 | `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
 

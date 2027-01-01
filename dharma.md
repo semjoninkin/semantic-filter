@@ -28,6 +28,8 @@ If dharma is formalizable as a set of constraints, verification becomes **determ
      - Only verified items change their status. Until then, the outcome of each pass is recorded in the report (report mode).
 3. **Separate scientific usage from repository content** — words legitimate in academic prose are not automatically legitimate inside the repo. The filter's scope is the repository, not the literature.
 
+`models.yaml` in the repository root is the only place where the models and their passes are declared.
+
 ## Non-goals
 
 - Not rewriting or censoring scientific works.

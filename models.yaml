@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: CC0-1.0
+# The single registry of the models of the dharma filter and the pass of each one.
+# Only openly licensed models are admitted: models trained from scratch, or
+# fine-tuned without a teacher model. No teacher-student compressed models.
+# Selected entries record the agreed choice; the models are not connected yet.
+# The Layer 3 entry is deferred until a CUDA environment is available.
+# Unknown values are written as null.
+models:
+  - id: emotion
+    model: SamLowe/roberta-base-go_emotions
+    pass: emotion
+    layer: 2
+    runtime: local-cpu
+    license: MIT
+    training_data:
+      name: GoEmotions
+      license: Apache-2.0
+    params: 125M
+    size: "~499 MB"
+    status: selected
+
+  - id: toxicity
+    model: unitary/toxic-bert
+    pass: toxicity
+    layer: 2
+    runtime: local-cpu
+    license: Apache-2.0
+    training_data:
+      name: Jigsaw Toxic Comment Classification 2018
+      license: null
+    params: 110M
+    size: "~438 MB"
+    status: selected
+
+  - id: layer3-cuda
+    model: null
+    pass: null
+    layer: 3
+    runtime: cuda
+    license: null
+    training_data: null
+    params: null
+    size: null
+    status: deferred
