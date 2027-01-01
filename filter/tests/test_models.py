@@ -193,6 +193,7 @@ def test_default_model_comes_from_the_emotion_entry(
     import lexicon_filter
 
     entries = synthetic()
+    entries[0]["id"] = "emotion"
     monkeypatch.setattr(lexicon_filter, "load_models", lambda: entries)
     report_path = tmp_path / "report.json"
     common = ["--repo-root", str(tmp_path), "--out", str(report_path), "--dry-run"]

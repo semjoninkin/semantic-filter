@@ -2,5 +2,5 @@
   "stage": 1,
   "markdown_files": 3,
   "tokens": 3056,
-  "roberta_model": "j-hartmann/emotion-english-distilroberta-base"
+  "roberta_model": "SamLowe/roberta-base-go_emotions"
 }
