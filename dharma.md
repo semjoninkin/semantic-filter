@@ -35,7 +35,7 @@ If dharma is formalizable as a set of constraints, verification becomes **determ
 **Canonical rules**
 
 - Cleanup-before and cleanup-after apply the same rules, from `rules.yaml`.
-- Verification uses `verdicts.yaml`, which holds verdicts produced by an LLM review (`false_positive` | `confirmed`), never manual word-by-word labelling.
+- Verification reads `verdicts.yaml`, which holds verdicts produced by an LLM review (`false_positive` | `confirmed`), never manual word-by-word labelling.
 - A `deny` decision never removes a word: denied words are true positives and stay in the report.
 - A `confirmed` verdict is stronger than an `allow` rule: the word stays and is marked verified.
 - Removed words are never deleted silently; they move to `rejected` together with their reason.
