@@ -8,16 +8,16 @@ lexicons:
     name: Harvard General Inquirer
     version: >-
       Harvard IV-4 and Lasswell dictionaries, tab-delimited file inqtabs.txt,
-      Internet Archive copy from 2024
-    url: https://web.archive.org/web/2024id_/https://inquirer.sites.fas.harvard.edu/inqtabs.txt
+      Internet Archive copy of 2024-07-08
+    url: https://web.archive.org/web/20240708142633id_/https://inquirer.sites.fas.harvard.edu/inqtabs.txt
     filename: inqtabs.txt
     format: general-inquirer-tabs
     sha256: 73fa21f8923c0c69bb3c694b4de453e9ede4e53e5e4b758b494468f99c3e9640
     status: ok
     reason: >-
       Interim source. The official host inquirer.sites.fas.harvard.edu did not
-      resolve on the CI runner on 2027-01-01, so the Internet Archive copy from
-      2024 is used, pinned by its SHA-256 (2,906,024 bytes). Switch back to the
+      resolve on the CI runner on 2027-01-01, so the Internet Archive copy of
+      2024-07-08 is used, pinned by its SHA-256 (2,906,024 bytes). Switch back to the
       official file once the host is reachable again.
     license: >-
       Distributed by Harvard University for research. The spreadsheet guide

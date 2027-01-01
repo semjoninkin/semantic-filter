@@ -1,6 +1,6 @@
 TODO
 
 - Harvard General Inquirer: the primary source is the official Harvard server (inquirer.sites.fas.harvard.edu, formerly www.wjh.harvard.edu/~inquirer). It was unreachable on 2027-01-01 (connection reset, HTTP 500). Switch to it once it is back, and pin a SHA-256 in filter/lexicons.yaml.
-- Interim source: the Internet Archive snapshot of inquirerbasic.xls from 2024-07-21 (https://web.archive.org/web/20240721033420/https://inquirer.sites.fas.harvard.edu/inquirerbasic.xls). It is a recent copy and is sufficient for the current stage.
+- Interim source: the Internet Archive snapshot of inqtabs.txt from 2024-07-08 (https://web.archive.org/web/20240708142633/https://inquirer.sites.fas.harvard.edu/inqtabs.txt), pinned by SHA-256 in filter/lexicons.yaml. It is a recent copy and is sufficient for the current stage.
 - General Inquirer terms: the categories may be used for academic research; commercial use needs permission from inquirer@wjh.harvard.edu. The file is downloaded at CI runtime and is not committed to this repository.
 - Distilled models (Layer 2 in dharma.md, candidate proposer only): to be added later.
