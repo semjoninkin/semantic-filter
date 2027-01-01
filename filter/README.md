@@ -12,16 +12,38 @@ read-only input and remain unchanged.
 - **NRC VAD**: valence, arousal, and dominance scores.
 - **Moral Foundations**: vocabulary associated with moral foundations.
 - **RoBERTa**: contextual analysis with a configurable model, selected through
-  `--roberta-model`. The default is
-  `j-hartmann/emotion-english-distilroberta-base`.
+  `--roberta-model`. The default is the model of the selected `emotion` entry
+  in `models.yaml`, `SamLowe/roberta-base-go_emotions`, read by
+  `filter/lexer/models.py`. A dry run records only the model name; it downloads
+  and runs no model.
+
+## Installation
+
+All dependencies are installed with pip from the pinned files
+`filter/requirements.txt`:
+
+```bash
+python -m pip install -r filter/requirements.txt
+```
+
+| Package | Version | Role |
+| --- | --- | --- |
+| `torch` | `2.16.0+cpu` | CPU-only build of PyTorch, from the official PyTorch CPU wheel index `https://download.pytorch.org/whl/cpu` |
+| `transformers` | `5.27.1` | Hugging Face library for the planned model passes |
+
+Both packages support Python 3.11 and later, including Python 3.12 in CI.
+Installing them downloads no model. The filter does not import torch or
+transformers yet, and CI neither downloads nor runs any model.
 
 ## Stages
 
 1. **Deterministic matching (current):** recursive discovery of Markdown files,
    excluding `.git` and the script's directory `filter/`, counting of lowercase
    word tokens, and matching against the local `words.yaml`. Stage 1 requires
-   Python 3.11 or later. Discovery and dry runs need only the standard library;
-   word matching also requires the pinned packages in `filter/requirements.txt`.
+   Python 3.11 or later. File discovery needs only the standard library. A dry
+   run with the default model name also needs PyYAML to read `models.yaml`;
+   a dry run with an explicit `--roberta-model` needs only the standard library.
+   Word matching also requires the pinned packages in `filter/requirements.txt`.
 2. **Lexicon loading (planned):** download and loading of the three lexicons at
    run time into a cache directory.
 3. **Run and report (planned):** scoring of texts with the lexicons and RoBERTa,
@@ -170,8 +192,8 @@ short key), `model` (the Hugging Face name), `pass` (`emotion` or `toxicity`),
 fields. A selected entry has a model and a license; a deferred entry may have
 `null` for values that are not known yet. The license of the training data is
 also `null` when no license is recorded for it. The loader reads metadata
-only and downloads no model. The models of the registry are not connected to
-the filter yet; the default model name of the script is unchanged.
+only and downloads no model. The default model name of the script is read from the `emotion` entry of the
+registry. The models themselves are not run by the filter yet.
 
 ## Python source
 

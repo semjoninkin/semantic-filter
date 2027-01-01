@@ -6,8 +6,9 @@ Stage 1 discovers Markdown files, counts word tokens, and matches text against
 the repository's words.yaml. Word matching runs the pipeline tokenization,
 stemming (NLTK Snowball, English), spaCy lemmatization (en_core_web_sm),
 matching against words.yaml, and reporting. External lexicon loading and model
-analysis are planned for later stages. Requires Python 3.11 or later; word
-matching requires PyYAML, NLTK, and spaCy with en_core_web_sm.
+analysis are planned for later stages. Requires Python 3.11 or later; the
+default model name is read from models.yaml with PyYAML. Word matching
+requires PyYAML, NLTK, and spaCy with en_core_web_sm.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from typing import Any
 # The filter directory is on sys.path when this file runs as a script.
 from lexer.file_types import CONFIG_TYPES, detect_file_type
 from lexer.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
+from lexer.models import load_models
 from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
 from lexer.rules import DEFAULT_RULES_PATH  # noqa: F401
 from lexer.report import (  # noqa: F401
@@ -47,9 +49,22 @@ from lexer.tokenization import (  # noqa: F401
     tokenize,
 )
 
-DEFAULT_ROBERTA_MODEL = "j-hartmann/emotion-english-distilroberta-base"
 CACHE_DIR = Path("filter/.cache")
 DEFAULT_WORDS_PATH = Path(__file__).resolve().parent.parent / "words.yaml"
+
+
+def default_emotion_model() -> str:
+    """Return the selected emotion model declared in models.yaml."""
+    matches = [
+        entry
+        for entry in load_models()
+        if entry["id"] == "emotion"
+        and entry["pass"] == "emotion"
+        and entry["status"] == "selected"
+    ]
+    if len(matches) != 1:
+        raise ValueError("models.yaml requires a selected entry named emotion")
+    return str(matches[0]["model"])
 
 
 def load_general_inquirer(cache_dir: Path) -> dict[str, Any]:
@@ -131,8 +146,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--roberta-model",
-        default=DEFAULT_ROBERTA_MODEL,
-        help=f"RoBERTa model identifier (default: {DEFAULT_ROBERTA_MODEL}).",
+        default=None,
+        help="RoBERTa model identifier (default: the emotion entry of models.yaml).",
     )
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
@@ -278,6 +293,16 @@ def main(argv: list[str] | None = None) -> int:
         print(WORD_FORMS_NOTE)
         return 0
 
+    model_name: str
+    if args.roberta_model is None:
+        try:
+            model_name = default_emotion_model()
+        except (OSError, ValueError) as error:
+            print(f"Invalid input: {error}", file=sys.stderr)
+            return 1
+    else:
+        model_name = args.roberta_model
+
     files = find_scan_files(
         root,
         args.include_code,
@@ -328,7 +353,7 @@ def main(argv: list[str] | None = None) -> int:
         "stage": 1,
         "markdown_files": markdown_count,
         "tokens": total_tokens,
-        "roberta_model": args.roberta_model,
+        "roberta_model": model_name,
     }
     if args.include_soft:
         report["skipped_binary_files"] = skipped_binary_files
