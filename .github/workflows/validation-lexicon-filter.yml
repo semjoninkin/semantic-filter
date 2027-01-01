@@ -8,6 +8,7 @@ on:
       - filter/**
       - .github/workflows/validation-lexicon-filter.yml
       - words.yaml
+      - stoplist.yaml
       - README.md
       - SOURCES.md
   workflow_dispatch:
@@ -41,7 +42,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py
+        run: python -m py_compile filter/lexicon_filter.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py
 
       - name: Check fixture scanning
         run: |
@@ -54,17 +55,17 @@ jobs:
 
           reported_count="$(sed -n 's/^  "markdown_files": \([0-9]*\),$/\1/p' "$fixture_report")"
           listed_count="$(grep -c '\.md$' "$fixture_log")"
-          if [[ "$reported_count" != "11" || "$listed_count" != "11" ]]; then
-            echo "Expected 11 fixture Markdown files; report: $reported_count, listed: $listed_count" >&2
+          if [[ "$reported_count" != "12" || "$listed_count" != "12" ]]; then
+            echo "Expected 12 fixture Markdown files; report: $reported_count, listed: $listed_count" >&2
             exit 1
           fi
 
           grep '\.md$' "$fixture_log" | LC_ALL=C sort > "$RUNNER_TEMP/fixture-files.txt"
-          printf '%s\n' apostrophes/apostrophes.md false_positive/false_positive.md line_breaks/line_breaks.md markdown/markdown.md negative/negative.md positive/coverage.md positive/positive.md precedence/precedence.md reviews/reviews.md stem/stem.md word_forms/word_forms.md \
+          printf '%s\n' apostrophes/apostrophes.md code/stoplist_prose.md false_positive/false_positive.md line_breaks/line_breaks.md markdown/markdown.md negative/negative.md positive/coverage.md positive/positive.md precedence/precedence.md reviews/reviews.md stem/stem.md word_forms/word_forms.md \
             > "$RUNNER_TEMP/expected-fixture-files.txt"
           diff -u "$RUNNER_TEMP/expected-fixture-files.txt" "$RUNNER_TEMP/fixture-files.txt"
 
-          echo "Fixture scanning checks passed: 11 files found."
+          echo "Fixture scanning checks passed: 12 files found."
 
       - name: Check opt-in Python fixture scanning
         run: |
@@ -75,12 +76,13 @@ jobs:
             --repo-root filter/fixtures/code --include-code \
             --out "$code_report" --dry-run | tee "$code_log"
           grep -q '^sample_identifiers.py$' "$code_log"
-          grep -q '^Python files: 1$' "$code_log"
+          grep -q '^stoplist_imports.py$' "$code_log"
+          grep -q '^Python files: 2$' "$code_log"
           if grep -q '\.py$' "$RUNNER_TEMP/fixture-scan.txt"; then
             echo "Default fixture scan included a Python file" >&2
             exit 1
           fi
-          echo "Code fixture scanning check passed: 1 Python file found only with --include-code."
+          echo "Code fixture scanning check passed: 2 Python files found only with --include-code."
 
           mkdir -p "$RUNNER_TEMP/filter-artifacts"
           python filter/lexicon_filter.py \

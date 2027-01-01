@@ -29,16 +29,18 @@ def code_report() -> dict[str, object]:
 
 
 def test_code_fixtures_match_expected(capsys: pytest.CaptureFixture[str]) -> None:
-    """Python fixtures produce exactly the recorded hits, all in code_file."""
+    """Python fixtures produce exactly the recorded hits."""
     expected = json.loads((CODE / "expected.json").read_text(encoding="utf-8"))
     report = code_report()
     assert report["include_code"] is True
-    assert report["python_files"] == 1
-    assert report["markdown_files"] == 0
-    assert list(report["files"]) == ["sample_identifiers.py"]
-    assert report["hits"] == expected["sample_identifiers.py"]
+    assert report["python_files"] == 2
+    assert report["markdown_files"] == 1
+    assert list(report["files"]) == sorted(expected)
+    assert report["hits"] == [hit for name in sorted(expected) for hit in expected[name]]
     assert report["hits"]
-    assert all(hit["context"] == "code_file" for hit in report["hits"])
+    sample = [hit for hit in report["hits"] if hit["file"] == "sample_identifiers.py"]
+    assert sample == expected["sample_identifiers.py"]
+    assert all(hit["context"] == "code_file" for hit in sample)
     assert all(hit["match_type"] in {"exact", "lemma", "stem"} for hit in report["hits"])
     with capsys.disabled():
         for hit in report["hits"]:
@@ -51,12 +53,13 @@ def test_code_fixtures_match_expected(capsys: pytest.CaptureFixture[str]) -> Non
 def test_identifiers_are_not_split() -> None:
     """camelCase and snake_case identifiers produce no hits."""
     report = code_report()
+    hits = [hit for hit in report["hits"] if hit["file"] == "sample_identifiers.py"]
     identifier_lines = {4, 5, 6, 7, 8, 9}
     source = (CODE / "sample_identifiers.py").read_text(encoding="utf-8").splitlines()
     assert source[3] == 'userName = "account"'
     assert source[6] == 'user_name = "account"'
-    assert not any(hit["line"] in identifier_lines for hit in report["hits"])
-    matched = {hit["matched"] for hit in report["hits"]}
+    assert not any(hit["line"] in identifier_lines for hit in hits)
+    matched = {hit["matched"] for hit in hits}
     assert matched.isdisjoint(
         {"userName", "toolId", "ownerRecord", "user_name", "tool_id", "owner_record"}
     )
@@ -97,17 +100,22 @@ def test_default_scan_ignores_python() -> None:
     """Without --include-code, Python files are not scanned."""
     default_fixtures = lexicon_filter.find_markdown_files(FIXTURES)
     assert all(path.suffix == ".md" for path in default_fixtures)
-    assert len(default_fixtures) == 11
+    assert len(default_fixtures) == 12
     assert lexicon_filter.find_scan_files(FIXTURES, include_code=False) == default_fixtures
 
     included = lexicon_filter.find_scan_files(CODE, include_code=True)
-    assert [path.name for path in included] == ["sample_identifiers.py"]
+    assert [path.name for path in included] == [
+        "sample_identifiers.py",
+        "stoplist_imports.py",
+        "stoplist_prose.md",
+    ]
 
     default_code = lexicon_filter.build_words_report(CODE, entries())
+    expected = json.loads((CODE / "expected.json").read_text(encoding="utf-8"))
     assert default_code["include_code"] is False
     assert default_code["python_files"] == 0
-    assert default_code["files"] == {}
-    assert default_code["hits"] == []
+    assert list(default_code["files"]) == ["stoplist_prose.md"]
+    assert default_code["hits"] == expected["stoplist_prose.md"]
 
     repository = lexicon_filter.build_words_report(REPO_ROOT, entries())
     assert repository["python_files"] == 0

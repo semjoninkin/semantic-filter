@@ -127,7 +127,7 @@ def test_repository_itself(
         report["hits"], key=lambda hit: (hit["file"], hit["line"])
     )
     for hit in report["hits"]:
-        assert set(hit) == {
+        fields = {
             "file",
             "line",
             "term",
@@ -140,6 +140,10 @@ def test_repository_itself(
             "decision",
             "review_note",
         }
+        if hit["context"] == "import":
+            fields.add("suggestion")
+            assert hit["suggestion"] == "suggest_rename"
+        assert set(hit) == fields
         assert hit["match_type"] in {"exact", "lemma", "stem"}
         if hit["match_type"] == "stem":
             assert hit["status"] in {"needs_review", "reviewed"}
@@ -154,6 +158,7 @@ def test_repository_itself(
             "link",
             "heading",
             "code_file",
+            "import",
         }
         assert hit["file"] in report["files"]
         assert isinstance(hit["line"], int) and hit["line"] >= 1
@@ -192,7 +197,7 @@ def test_repository_itself(
     assert report["notes"] == [lexicon_filter.REVIEW_NOTE, lexicon_filter.WORD_FORMS_NOTE]
     assert report["counts_by_context"] == {
         context: sum(1 for hit in report["hits"] if hit["context"] == context)
-        for context in ("text", "code_block", "inline_code", "link", "heading", "code_file")
+        for context in ("text", "code_block", "inline_code", "link", "heading", "code_file", "import")
     }
     assert sum(report["counts_by_context"].values()) == report["hit_count"]
 

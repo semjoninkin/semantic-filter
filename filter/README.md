@@ -67,9 +67,9 @@ matches from different entries are reported separately. Each hit records the
 file, line, canonical term, category, matched text, status, `keep` value, and
 Markdown `context`, and `match_type`.
 
-All Markdown contexts are scanned, including fenced code. The `context` field
+All Markdown contexts are scanned, including fenced code, subject to the stop list described below. The `context` field
 is one of `text`, `code_block`, `inline_code`, `link`, or `heading`, determined
-by the first character of the match. Fenced code takes precedence, followed by
+by the first character of the match. Import suggestions add the context `import`. Fenced code takes precedence, followed by
 inline code, links, and headings.
 
 ## Pipeline
@@ -102,7 +102,7 @@ only through a stem is always `needs_review`, never `flagged`.
 ## Python source
 
 Python files are scanned only when `--include-code` is given. In a `*.py`
-file every hit has context `code_file`. Status rules and `match_type`
+file every hit has context `code_file`, except for import suggestions, which have context `import`. Status rules and `match_type`
 (`exact`, `lemma`, `stem`) are the same as for Markdown, so a review can see
 whether a hit came from an exact form, a lemma, or a stem.
 
@@ -110,7 +110,49 @@ Identifiers are not split. `user_name`, `tool_id`, and `userName` produce no
 hits, because an underscore or a camelCase boundary does not end a word for
 matching. Words in comments and string literals are tokenized normally.
 
-## Review baseline
+## Stop list
+
+The root file `stoplist.yaml`, next to `words.yaml`, contains two lists:
+`keywords` (Python keywords and soft keywords) and `stdlib_modules` (names of
+top-level Python standard library modules, excluding names that start with an
+underscore). It is a static snapshot generated from Python 3.12.16. The filter
+only reads this file; `--stoplist` selects another configuration with the same
+structure.
+
+The stop list removes hits in `code_file`, `code_block`, and `inline_code`.
+Prose, headings, and links (`text`, `heading`, `link`) are scanned as before.
+Suppression compares the whole identifier containing a hit with the listed
+names, preserving case, because Python names are case-sensitive. Every match
+type on a listed name is removed. A different inflection that is not listed,
+such as `resources`, remains a finding. A phrase that contains a listed word
+along with other words is not removed merely because of that word.
+
+## Import suggestions
+
+Python import statements are read from Python files scanned with
+`--include-code`, and from fenced code blocks and inline code in Markdown.
+The forms `import x`, `import x as y`, `from x import y`, and relative imports
+are recognized. Each component of a dotted module path is checked with the
+same exact, lemma, and stem matching as other text.
+
+If a module-name component matches an active entry in `words.yaml`, its hit is
+reported once with `context: import` and `suggestion: suggest_rename`. The
+status and `match_type` remain as determined by the matching rules. Comments
+and string literals are not treated as import statements.
+
+Only the module path is checked by the import rule: the name after `import`
+in `import x`, or the name between `from` and `import` in `from x import y`.
+Aliases, and names listed after `import` in a `from` statement, remain ordinary
+code findings if they match the dictionary.
+
+If an imported component is in the stop list, the stop list takes precedence:
+its hits are removed and no rename is suggested. For example, the standard
+library module in `import resource` produces no finding, while `import utility`
+produces a rename suggestion. This decision is made separately for each
+component, including components of relative imports. The filter never renames
+or otherwise modifies scanned files.
+
+
 
 `filter/reviews.yaml` records decisions for `needs_review` hits. It is a list
 of items with `term`, `file`, `matched`, `decision` (`keep` or `replace`), and
@@ -132,7 +174,7 @@ Git ignores the cache directory and generated reports named `lexicon_report.json
 
 ## Test fixtures
 
-The `fixtures/` directory contains eleven Markdown files:
+The `fixtures/` directory contains twelve Markdown files:
 
 - `positive/positive.md` and `positive/coverage.md`: together, these texts
   exercise every non-cleared entry in `words.yaml`.
@@ -158,12 +200,19 @@ discovered when the fixtures directory is scanned directly.
 python -m pytest -v filter/tests
 ```
 
+- `code/stoplist_imports.py` and `code/stoplist_prose.md`: suppressed keywords
+  and standard library imports, import suggestions, and prose that remains
+  flagged. Their expected hits, together with those of
+  `code/sample_identifiers.py`, are in `code/expected.json`.
+- `code/keyword_words.yaml`: fixture-only dictionary for checking keyword
+  suppression.
+
 ## Continuous integration
 
 The **Vocabulary Filter** workflow in
 `.github/workflows/validation-lexicon-filter.yml` runs on pushes to
 `feat/executable-filter` that change `filter/**`, the workflow itself,
-`words.yaml`, `README.md`, or `SOURCES.md`, and also supports manual starts.
+`words.yaml`, `stoplist.yaml`, `README.md`, or `SOURCES.md`, and also supports manual starts.
 With Python 3.12, it installs the pinned dependencies from `filter/requirements.txt`, compiles the script and tests,
 runs dry scans of the fixtures and this repository, matches this repository
 against `words.yaml`, and runs the tests. It uploads the reports and JUnit test
