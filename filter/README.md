@@ -42,10 +42,10 @@ a minimal JSON summary.
 
 ```bash
 python filter/lexicon_filter.py --repo-root . --words words.yaml --out word_report.json --match-words
+```
 
 By default only Markdown files are scanned. The option `--include-code` also
 scans Python (`*.py`) files.
-```
 
 With neither option, the script reports that stages 2 and 3 are not implemented
 and exits with status 2.
