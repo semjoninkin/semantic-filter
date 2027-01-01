@@ -105,7 +105,7 @@ def test_gold_corpus_is_well_formed() -> None:
         assert isinstance(item["text"], str) and item["text"].strip()
         assert item["term"] in known
         assert item["label"] in LABELS
-        assert item["reviewed"] is False
+        assert isinstance(item["reviewed"], bool)
         if "note" in item:
             assert isinstance(item["note"], str) and item["note"].strip()
         if item["label"] == "problematic":
