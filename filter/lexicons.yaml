@@ -6,19 +6,19 @@
 lexicons:
   - id: general-inquirer
     name: Harvard General Inquirer
-    version: Harvard IV-4 dictionary, tab-delimited file inqtabs.txt
-    url: https://inquirer.sites.fas.harvard.edu/inqtabs.txt
+    version: >-
+      Harvard IV-4 and Lasswell dictionaries, tab-delimited file inqtabs.txt,
+      Internet Archive copy of 2024-07-08
+    url: https://web.archive.org/web/20240708142633id_/https://inquirer.sites.fas.harvard.edu/inqtabs.txt
     filename: inqtabs.txt
     format: general-inquirer-tabs
-    sha256: null
-    status: unavailable
+    sha256: 73fa21f8923c0c69bb3c694b4de453e9ede4e53e5e4b758b494468f99c3e9640
+    status: ok
     reason: >-
-      The official host inquirer.sites.fas.harvard.edu closed the connection
-      during the TLS handshake from the development environment, and on the CI
-      runner the host name did not resolve (curl: Could not resolve host). The
-      Internet Archive copies were rate-limited (HTTP 429). The file could not
-      be retrieved and no SHA-256 could be pinned. Not scored until the
-      official file can be downloaded and pinned.
+      Interim source. The official host inquirer.sites.fas.harvard.edu did not
+      resolve on the CI runner on 2027-01-01, so the Internet Archive copy of
+      2024-07-08 is used, pinned by its SHA-256 (2,906,024 bytes). Switch back to the
+      official file once the host is reachable again.
     license: >-
       Distributed by Harvard University for research. The spreadsheet guide
       states that many categories may be copyrighted and asks anyone who wants

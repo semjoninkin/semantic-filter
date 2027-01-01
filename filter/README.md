@@ -436,13 +436,14 @@ Stage 2 adds numeric scores from external dictionaries to the stage 1 findings.
 It is a separate CI job, **Stage 2 Dictionary Scoring**, so the stage 1 tests
 and baselines do not depend on downloading anything.
 
-Sources, pinned by official URL and SHA-256 in `filter/lexicons.yaml`:
+Sources, pinned by URL and SHA-256 in `filter/lexicons.yaml`:
 
 - Harvard General Inquirer (Harvard IV-4 categories such as Positiv, Negativ,
   Power, and Weak). Many categories may be copyrighted, and commercial use of a
   category requires contacting the maintainers. The official host could not be
-  reached and no checksum could be pinned, so this dictionary is marked
-  `unavailable` in the manifest and is not scored.
+  reached, so an interim copy is scored: the Internet Archive snapshot of
+  `inqtabs.txt` from 2024-07-08, pinned by its SHA-256. `TODO.txt` tracks the
+  switch back to the official Harvard file once the host is reachable again.
 - NRC Valence, Arousal, and Dominance Lexicon, version 2.1. Free for
   non-commercial research and educational purposes only. Redistribution is not
   permitted.
