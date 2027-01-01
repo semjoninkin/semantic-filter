@@ -42,7 +42,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/lexicon/*.py filter/check_import_cycles.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py
+        run: python -m py_compile filter/lexicon_filter.py filter/lexer/*.py filter/check_import_cycles.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py
 
       - name: Check package import graph has no cycles
         run: python filter/check_import_cycles.py

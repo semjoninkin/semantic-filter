@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC0-1.0
-"""Check that the lexicon package has no circular imports.
+"""Check that the lexer package has no circular imports.
 
-The imports of every module in filter/lexicon/ are read from the syntax tree,
+The imports of every module in filter/lexer/ are read from the syntax tree,
 without importing the modules. The script exits with status 1 if a module of
 the package imports another module of the package in a cycle, or imports the
 command-line entry point lexicon_filter.
@@ -14,8 +14,8 @@ import ast
 import sys
 from pathlib import Path
 
-PACKAGE_DIR = Path(__file__).resolve().parent / "lexicon"
-PACKAGE = "lexicon"
+PACKAGE_DIR = Path(__file__).resolve().parent / "lexer"
+PACKAGE = "lexer"
 
 
 def module_name(path: Path) -> str:

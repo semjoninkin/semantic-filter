@@ -19,9 +19,9 @@ from pathlib import Path
 from typing import Any
 
 # The filter directory is on sys.path when this file runs as a script.
-from lexicon.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
-from lexicon.matching import WordEntry, load_words, match_text  # noqa: F401
-from lexicon.report import (  # noqa: F401
+from lexer.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
+from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
+from lexer.report import (  # noqa: F401
     DEFAULT_REVIEWS_PATH,
     MATCH_TYPES,
     PIPELINE,
@@ -35,9 +35,9 @@ from lexicon.report import (  # noqa: F401
     find_scan_files,
     load_reviews,
 )
-from lexicon.stemming import stem_word  # noqa: F401
-from lexicon.stoplist import DEFAULT_STOPLIST_PATH, load_stoplist  # noqa: F401
-from lexicon.tokenization import (  # noqa: F401
+from lexer.stemming import stem_word  # noqa: F401
+from lexer.stoplist import DEFAULT_STOPLIST_PATH, load_stoplist  # noqa: F401
+from lexer.tokenization import (  # noqa: F401
     CONTEXTS,
     normalize_apostrophes,
     tokenize,
