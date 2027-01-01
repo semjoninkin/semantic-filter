@@ -262,17 +262,14 @@ def main(argv: list[str] | None = None) -> int:
                 rules_path=args.rules,
             )
             try:
-                run_passes(
-                    definitions,
-                    words_report["hits"],
-                    context = PassContext(
-                        rules=rules,
-                        models=models,
-                        scorer_factory=create_transformers_scorer,
-                        run_model_passes=args.model_passes,
-                        verdicts=verdicts,
-                    )
+                context = PassContext(
+                    rules=rules,
+                    models=models,
+                    scorer_factory=create_transformers_scorer,
+                    run_model_passes=args.model_passes,
+                    verdicts=verdicts,
                 )
+                run_passes(definitions, words_report["hits"], context)
                 finish_verification(words_report, context)
             except OSError as error:
                 raise ValueError(str(error)) from error
