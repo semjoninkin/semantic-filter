@@ -331,6 +331,7 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/matching.py` | Document text, compiled `words.yaml` entries, the file name, the code-file flag, and the stop list | Hits with `exact`, `lemma`, or `stem` match types, after stop-list suppression and the import rule (`context: import`, `suggestion: suggest_rename`) |
 | `filter/lexer/file_types.py` | A file name or path | The file type, or no type for a file whose content is not scanned |
 | `filter/lexer/soft.py` | The scan root and excluded directories | Files of unsupported types and their decoded UTF-8 text, with binary files skipped |
+| `filter/lexer/evaluation.py` | Gold items and compiled `words.yaml` entries | Per-item outcomes and precision, recall, and F1 |
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
 | `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
@@ -372,6 +373,32 @@ a baseline; `words.yaml` and `stoplist.yaml` are expected to produce many hits.
 CI compares the soft-mode fixtures with `filter/fixtures/soft/expected.json`.
 Another report-only step scans this repository with `--include-soft` and uploads
 the report and a count summary as the `repository-soft-self-scan` artifact.
+
+## Gold corpus evaluation
+
+The labeled corpus is `filter/fixtures/gold/gold.yaml`. Its header states that the labels are a draft written by the assistant and are pending human review. The file is YAML, so it is not counted among the twelve Markdown fixtures and is not part of the default Markdown scan.
+
+Each item has `id`, `text` (one original English sentence), `term` (the `words.yaml` entry it targets), `label`, and `reviewed: false`. An optional `note` records the basis of the label.
+
+- `problematic`: the targeted term carries the unintended instrumental, coercive, or personal meaning described in the root `README.md` and in the entry.
+- `technical`: the targeted term is used in a legitimate technical sense that should not be treated as a problem. The basis is the entry's `keep` field, or the statement in the root `README.md` that scientific terms and quotations stay unchanged.
+- `absent`: the sentence does not contain the targeted term, including near-misses and stemming traps.
+- `unclear`: the root `README.md` and the entry give no basis to decide. These items are excluded from the metrics and counted separately.
+
+`filter/evaluate_gold.py` runs `match_text` on each sentence with `words.yaml`. A hit counts only when its `term` equals the item's target term.
+
+- TP: `problematic` and at least one hit for that term.
+- FN: `problematic` and no hit for that term.
+- FP: `technical` or `absent` and at least one hit for that term.
+- TN: `technical` or `absent` and no hit for that term.
+
+Precision is TP / (TP + FP), recall is TP / (TP + FN), and F1 is their harmonic mean. A ratio with a zero denominator is reported as null.
+
+Two views are reported. `all_hits` counts every hit for the target term. `flagged_only` counts a hit only when its status is `flagged`; `needs_review` and `reviewed` are treated as not asserted.
+
+The breakdown by `match_type` counts an item as a TP or FP for a match type when an asserted hit of that type is present. An item with hits of more than one type is counted under each of those types. FN and TN items have no asserted hit, so they are counted under every match type.
+
+CI runs this evaluation as a report-only step, uploads `gold_eval.json` as the `gold-evaluation` artifact, and writes the Markdown tables to the job summary. Metric values never fail the workflow.
 
 ## License
 

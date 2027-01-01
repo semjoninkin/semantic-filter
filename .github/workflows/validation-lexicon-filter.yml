@@ -42,7 +42,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/lexer/*.py filter/check_import_cycles.py filter/content_report.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py filter/tests/test_stage1_paths.py filter/tests/test_stage1_config.py filter/tests/test_stage1_soft.py
+        run: python -m py_compile filter/lexicon_filter.py filter/evaluate_gold.py filter/lexer/*.py filter/check_import_cycles.py filter/content_report.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py filter/tests/test_stage1_paths.py filter/tests/test_stage1_config.py filter/tests/test_stage1_soft.py filter/tests/test_gold_evaluation.py
 
       - name: Check package import graph has no cycles
         run: python filter/check_import_cycles.py
@@ -340,6 +340,20 @@ jobs:
         with:
           name: repository-soft-self-scan
           path: ${{ runner.temp }}/soft-self-scan/
+          if-no-files-found: error
+
+      - name: Evaluate gold corpus
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gold-eval"
+          python filter/evaluate_gold.py filter/fixtures/gold/gold.yaml "$RUNNER_TEMP/gold-eval/gold_eval.json"
+
+      - name: Upload gold evaluation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gold-evaluation
+          path: ${{ runner.temp }}/gold-eval/
           if-no-files-found: error
 
       - name: Upload report artifact
