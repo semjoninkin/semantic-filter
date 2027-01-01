@@ -11,6 +11,7 @@ on:
       - stoplist.yaml
       - README.md
       - SOURCES.md
+      - TODO.txt
   workflow_dispatch:
 
 permissions:
