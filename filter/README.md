@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 
-# Vocabulary Filter Script
+# Semantic Filter Script
 
 This script is intended to analyze Markdown files for linguistic, affective, and
 moral vocabulary. The target corpus is configured later. Corpus texts are
@@ -353,7 +353,7 @@ from `filter/fixtures/paths/` are compared separately with
 
 ## Continuous integration
 
-The **Vocabulary Filter** workflow in
+The **Semantic Filter** workflow in
 `.github/workflows/validation-lexicon-filter.yml` runs on pushes to
 `main`, `staging`, and feature branches matching `feat/**`, and on pull requests
 targeting `main` and `staging`. It runs for

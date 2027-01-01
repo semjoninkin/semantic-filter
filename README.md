@@ -1,4 +1,4 @@
-# vocabulary-filter
+# semantic-filter
 
 A list of English words that can be technically correct yet carry an unintended meaning in technical and scientific prose, together with the external sources each word comes from, and the methodology for reviewing texts against the list.
 
