@@ -23,6 +23,8 @@ FIELDS = (
     "training_data",
     "params",
     "size",
+    "threshold",
+    "ignored_labels",
     "status",
 )
 PASSES = ("emotion", "toxicity")
@@ -88,6 +90,17 @@ def _check_entry(path: Path, index: int, item: object) -> dict[str, Any]:
             raise ValueError(
                 f"{where}: training_data license requires non-empty text or null"
             )
+    threshold = item["threshold"]
+    if not (deferred and threshold is None):
+        if (
+            type(threshold) not in (int, float)
+            or not 0 <= threshold <= 1
+        ):
+            raise ValueError(f"{where}: field threshold requires a number from 0 to 1")
+    ignored = item["ignored_labels"]
+    if not (deferred and ignored is None):
+        if not isinstance(ignored, list) or not all(_is_text(label) for label in ignored):
+            raise ValueError(f"{where}: field ignored_labels requires a list of labels")
     return dict(item)
 
 

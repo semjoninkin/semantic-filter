@@ -2,7 +2,11 @@
 # The single registry of the models of the dharma filter and the pass of each one.
 # Only openly licensed models are admitted: models trained from scratch, or
 # fine-tuned without a teacher model. No teacher-student compressed models.
-# Selected entries record the agreed choice; the models are not connected yet.
+# Every selected Layer 2 entry runs as a separate pass, in the order below.
+# threshold: a pass flags a line when a counted label has a score at or above
+# this value. 0.5 is the typical threshold stated on the card of the emotion
+# model; for the toxicity model it is the point where the logit is zero.
+# ignored_labels: labels that do not flag a line.
 # The Layer 3 entry is deferred until a CUDA environment is available.
 # Unknown values are written as null.
 models:
@@ -17,6 +21,8 @@ models:
       license: Apache-2.0
     params: 125M
     size: "~499 MB"
+    threshold: 0.5
+    ignored_labels: [neutral]
     status: selected
 
   - id: toxicity
@@ -30,6 +36,8 @@ models:
       license: null
     params: 110M
     size: "~438 MB"
+    threshold: 0.5
+    ignored_labels: []
     status: selected
 
   - id: layer3-cuda
@@ -41,4 +49,6 @@ models:
     training_data: null
     params: null
     size: null
+    threshold: null
+    ignored_labels: null
     status: deferred

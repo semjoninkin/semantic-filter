@@ -11,11 +11,9 @@ read-only input and remain unchanged.
 - **Harvard General Inquirer**: general semantic and evaluative categories.
 - **NRC VAD**: valence, arousal, and dominance scores.
 - **Moral Foundations**: vocabulary associated with moral foundations.
-- **RoBERTa**: contextual analysis with a configurable model, selected through
-  `--roberta-model`. The default is the model of the selected `emotion` entry
-  in `models.yaml`, `SamLowe/roberta-base-go_emotions`, read by
-  `filter/lexer/models.py`. A dry run records only the model name; it downloads
-  and runs no model.
+- **Layer 2 models**: every selected Layer 2 entry of `models.yaml` runs as a
+  separate pass. Layer 2 always runs the whole list.
+  The passes are described in [Layer 2 model passes](#layer-2-model-passes-report-mode).
 
 ## Installation
 
@@ -29,21 +27,20 @@ python -m pip install -r filter/requirements.txt
 | Package | Version | Role |
 | --- | --- | --- |
 | `torch` | `2.16.0+cpu` | CPU-only build of PyTorch, from the official PyTorch CPU wheel index `https://download.pytorch.org/whl/cpu` |
-| `transformers` | `5.27.1` | Hugging Face library for the planned model passes |
+| `transformers` | `5.27.1` | Hugging Face library for the Layer 2 model passes |
 
 Both packages support Python 3.11 and later, including Python 3.12 in CI.
-Installing them downloads no model. The filter does not import torch or
-transformers yet, and CI neither downloads nor runs any model.
+Installing them downloads no model. Only `filter/lexer/inference.py` imports
+transformers, and only when Layer 2 runs with real models. CI runs Layer 2
+only with a synthetic scorer and neither downloads nor runs any model.
 
 ## Stages
 
 1. **Deterministic matching (current):** recursive discovery of Markdown files,
    excluding `.git` and the script's directory `filter/`, counting of lowercase
    word tokens, and matching against the local `words.yaml`. Stage 1 requires
-   Python 3.11 or later. File discovery needs only the standard library. A dry
-   run with the default model name also needs PyYAML to read `models.yaml`;
-   a dry run with an explicit `--roberta-model` needs only the standard library.
-   Word matching also requires the pinned packages in `filter/requirements.txt`.
+   Python 3.11 or later. Discovery and dry runs need only the standard library;
+   word matching also requires the pinned packages in `filter/requirements.txt`.
 2. **Lexicon loading (planned):** download and loading of the three lexicons at
    run time into a cache directory.
 3. **Run and report (planned):** scoring of texts with the lexicons and RoBERTa,
@@ -185,15 +182,50 @@ the dharma filter and their passes are declared. It is a mapping with one
 key, `models`, whose value is a list of entries. Each entry has `id` (a unique
 short key), `model` (the Hugging Face name), `pass` (`emotion` or `toxicity`),
 `layer` (2 or 3), `runtime` (`local-cpu` or `cuda`), `license`,
-`training_data` (`name` and `license`), `params`, `size`, and `status`
-(`selected` or `deferred`).
+`training_data` (`name` and `license`), `params`, `size`, `threshold`,
+`ignored_labels`, and `status` (`selected` or `deferred`).
 
 `filter/lexer/models.py` loads and validates the file. Every entry has all
 fields. A selected entry has a model and a license; a deferred entry may have
 `null` for values that are not known yet. The license of the training data is
 also `null` when no license is recorded for it. The loader reads metadata
-only and downloads no model. The default model name of the script is read from the `emotion` entry of the
-registry. The models themselves are not run by the filter yet.
+only and downloads no model. The Layer 2 passes take their models from this registry.
+
+## Layer 2 model passes (report mode)
+
+```bash
+python filter/lexicon_filter.py --repo-root . --words words.yaml --out word_report.json --match-words --layer2
+```
+
+With `--layer2`, the filter reads every entry of `models.yaml` with
+`status: selected` and `layer: 2` and runs each one as a separate pass, in the
+order of the file. Deferred entries and Layer 3 entries do not run. Without
+`--layer2`, the filter loads no model.
+
+Each selected model is a text classifier, not a classifier of single words.
+The context of a hit is the line containing it (for a path hit, the file or
+directory name component). Each pass classifies every distinct context that
+contains a hit. A pass flags all hits of a context when at least one label
+outside `ignored_labels` has a score greater than or equal to the `threshold`
+of the entry. Both current entries have the threshold 0.5. The card of
+`SamLowe/roberta-base-go_emotions` states 0.5 as the typical threshold, and
+its `neutral` label is ignored. The card of `unitary/toxic-bert` states no
+threshold; 0.5 is the point where a sigmoid label changes from a negative to
+a positive logit. Neither value was fitted to data. Inputs longer than 512
+tokens are truncated by the tokenizer.
+
+The results are combined as a union. A hit flagged by at least one pass gets
+`layer2: {passes: [...], priority: <n>}`, where `passes` lists the keys of the
+entries in the order they ran, and `priority` is the number of those passes.
+The field is omitted when no pass flags the hit. The priority only orders the
+review: `review_order` in `filter/lexer/passes.py` returns the hits with
+higher priority first, while the report keeps its original order. The status
+of a hit does not change, and its Layer 1 outcome remains on the same hit.
+
+`filter/lexer/passes.py` runs the passes with a scorer factory. The command
+line gives it `create_transformers_scorer` from `filter/lexer/inference.py`,
+which creates a transformers text-classification pipeline on CPU for each
+pass. Tests give it a synthetic scorer.
 
 ## Python source
 
@@ -429,6 +461,8 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
 | `filter/lexer/rules.py` | The path of `rules.yaml` and the canonical terms of `words.yaml` | Validated Layer 1 rules, and a recorded Layer 1 outcome on each hit that a rule matches, without changing the hit status |
 | `filter/lexer/models.py` | The path of `models.yaml` | Validated model registry entries |
+| `filter/lexer/passes.py` | Report hits, registry entries, and a scorer factory | Recorded Layer 2 outcomes on the hits that at least one pass flags, without changing the hit status |
+| `filter/lexer/inference.py` | A selected Layer 2 registry entry | A CPU scorer that returns label scores for texts |
 | `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
 

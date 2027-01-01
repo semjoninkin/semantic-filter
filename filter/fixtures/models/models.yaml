@@ -11,6 +11,8 @@ models:
       license: CC0-1.0
     params: 1M
     size: "~4 MB"
+    threshold: 0.5
+    ignored_labels: [neutral]
     status: selected
 
   - id: synthetic-toxicity
@@ -24,6 +26,8 @@ models:
       license: null
     params: 2M
     size: "~8 MB"
+    threshold: 0.5
+    ignored_labels: []
     status: selected
 
   - id: synthetic-cuda
@@ -35,4 +39,6 @@ models:
     training_data: null
     params: null
     size: null
+    threshold: null
+    ignored_labels: null
     status: deferred

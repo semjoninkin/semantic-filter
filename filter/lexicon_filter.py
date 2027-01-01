@@ -6,9 +6,9 @@ Stage 1 discovers Markdown files, counts word tokens, and matches text against
 the repository's words.yaml. Word matching runs the pipeline tokenization,
 stemming (NLTK Snowball, English), spaCy lemmatization (en_core_web_sm),
 matching against words.yaml, and reporting. External lexicon loading and model
-analysis are planned for later stages. Requires Python 3.11 or later; the
-default model name is read from models.yaml with PyYAML. Word matching
-requires PyYAML, NLTK, and spaCy with en_core_web_sm.
+analysis are planned for later stages. Requires Python 3.11 or later. Discovery and dry runs need only the standard
+library; word matching requires PyYAML, NLTK, and spaCy with en_core_web_sm.
+The optional Layer 2 passes also require torch and transformers.
 """
 
 from __future__ import annotations
@@ -22,7 +22,9 @@ from typing import Any
 # The filter directory is on sys.path when this file runs as a script.
 from lexer.file_types import CONFIG_TYPES, detect_file_type
 from lexer.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
+from lexer.inference import create_transformers_scorer
 from lexer.models import load_models
+from lexer.passes import layer2_entries, record_layer2
 from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
 from lexer.rules import DEFAULT_RULES_PATH  # noqa: F401
 from lexer.report import (  # noqa: F401
@@ -51,20 +53,6 @@ from lexer.tokenization import (  # noqa: F401
 
 CACHE_DIR = Path("filter/.cache")
 DEFAULT_WORDS_PATH = Path(__file__).resolve().parent.parent / "words.yaml"
-
-
-def default_emotion_model() -> str:
-    """Return the selected emotion model declared in models.yaml."""
-    matches = [
-        entry
-        for entry in load_models()
-        if entry["id"] == "emotion"
-        and entry["pass"] == "emotion"
-        and entry["status"] == "selected"
-    ]
-    if len(matches) != 1:
-        raise ValueError("models.yaml requires a selected entry named emotion")
-    return str(matches[0]["model"])
 
 
 def load_general_inquirer(cache_dir: Path) -> dict[str, Any]:
@@ -104,14 +92,6 @@ def score_with_lexicons(
     raise NotImplementedError("stage 3")
 
 
-def score_with_roberta(text: str, model_name: str) -> dict[str, Any]:
-    """Analyze text with a RoBERTa model (stage 3).
-
-    The model is configurable through the --roberta-model option.
-    """
-    raise NotImplementedError("stage 3")
-
-
 def build_report(
     files: list[Path],
     lexicons: dict[str, Any],
@@ -130,7 +110,7 @@ def write_report(report: dict[str, Any], out: Path) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
-        description="Scan Markdown files for lexicon and RoBERTa analysis (stage 1)."
+        description="Scan Markdown files for lexicon matching and Layer 2 model passes."
     )
     parser.add_argument(
         "--repo-root",
@@ -144,11 +124,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=Path("lexicon_report.json"),
         help="Output JSON report path (default: lexicon_report.json).",
     )
-    parser.add_argument(
-        "--roberta-model",
-        default=None,
-        help="RoBERTa model identifier (default: the emotion entry of models.yaml).",
-    )
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--dry-run",
@@ -159,6 +134,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--match-words",
         action="store_true",
         help="Match Markdown files against the local word list.",
+    )
+    parser.add_argument(
+        "--layer2",
+        action="store_true",
+        help=(
+            "With --match-words, run every selected Layer 2 entry of models.yaml "
+            "as a separate pass in report mode."
+        ),
     )
     parser.add_argument(
         "--words",
@@ -199,7 +182,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_REVIEWS_PATH,
         help="Review baseline for --match-words (default: filter/reviews.yaml).",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.layer2 and not args.match_words:
+        parser.error("--layer2 requires --match-words")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -221,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.match_words:
         try:
+            passes = layer2_entries(load_models()) if args.layer2 else []
             words_report = build_words_report(
                 root,
                 load_words(args.words),
@@ -232,6 +219,13 @@ def main(argv: list[str] | None = None) -> int:
                 stoplist=load_stoplist(args.stoplist),
                 rules_path=args.rules,
             )
+            if args.layer2:
+                try:
+                    record_layer2(
+                        words_report["hits"], passes, create_transformers_scorer
+                    )
+                except OSError as error:
+                    raise ValueError(str(error)) from error
         except ValueError as error:
             print(f"Invalid input: {error}", file=sys.stderr)
             return 1
@@ -293,16 +287,6 @@ def main(argv: list[str] | None = None) -> int:
         print(WORD_FORMS_NOTE)
         return 0
 
-    model_name: str
-    if args.roberta_model is None:
-        try:
-            model_name = default_emotion_model()
-        except (OSError, ValueError) as error:
-            print(f"Invalid input: {error}", file=sys.stderr)
-            return 1
-    else:
-        model_name = args.roberta_model
-
     files = find_scan_files(
         root,
         args.include_code,
@@ -353,7 +337,6 @@ def main(argv: list[str] | None = None) -> int:
         "stage": 1,
         "markdown_files": markdown_count,
         "tokens": total_tokens,
-        "roberta_model": model_name,
     }
     if args.include_soft:
         report["skipped_binary_files"] = skipped_binary_files
