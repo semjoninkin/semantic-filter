@@ -14,16 +14,16 @@
   "files": {
     "README.md": 146,
     "SOURCES.md": 16,
-    "dharma.md": 2
+    "dharma.md": 0
   },
-  "hit_count": 164,
+  "hit_count": 162,
   "counts_by_status": {
-    "flagged": 46,
-    "needs_review": 118,
+    "flagged": 45,
+    "needs_review": 117,
     "reviewed": 0
   },
   "counts_by_match_type": {
-    "exact": 138,
+    "exact": 136,
     "lemma": 11,
     "stem": 15
   },
@@ -32,7 +32,7 @@
     "Word forms are matched exactly as listed in words.yaml or through its patterns (match_type exact), through spaCy lemmas (match_type lemma), or through NLTK Snowball stems (match_type stem). Precedence is exact > lemma > stem. A match found only through a stem is always needs_review."
   ],
   "counts_by_context": {
-    "text": 161,
+    "text": 159,
     "code_block": 0,
     "inline_code": 1,
     "link": 2,
@@ -2142,32 +2142,6 @@
       "matched": "relies",
       "status": "needs_review",
       "keep": "an argument or proof that rests on a source, a theorem or an axiom (relies on the axiom of choice)",
-      "context": "text",
-      "match_type": "exact",
-      "decision": null,
-      "review_note": null
-    },
-    {
-      "file": "dharma.md",
-      "line": 8,
-      "term": "we",
-      "category": "personal voice",
-      "matched": "We",
-      "status": "needs_review",
-      "keep": "quoted text from cited sources",
-      "context": "text",
-      "match_type": "exact",
-      "decision": null,
-      "review_note": null
-    },
-    {
-      "file": "dharma.md",
-      "line": 23,
-      "term": "must",
-      "category": "coercion",
-      "matched": "must",
-      "status": "flagged",
-      "keep": null,
       "context": "text",
       "match_type": "exact",
       "decision": null,
