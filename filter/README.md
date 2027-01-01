@@ -355,8 +355,8 @@ from `filter/fixtures/paths/` are compared separately with
 
 The **Vocabulary Filter** workflow in
 `.github/workflows/validation-lexicon-filter.yml` runs on pushes to
-`main` and
-`feat/executable-filter`, and on pull requests targeting `main`. It runs for
+`main`, `staging`, and feature branches matching `feat/**`, and on pull requests
+targeting `main` and `staging`. It runs for
 every changed file, because the self-scan reads file names as well as the
 contents of several file types, and it also supports manual starts.
 With Python 3.12, it installs the pinned dependencies from `filter/requirements.txt`, compiles the script and tests,
