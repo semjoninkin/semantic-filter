@@ -21,6 +21,9 @@ If dharma is formalizable as a set of constraints, verification becomes **determ
 2. **Layer the filter**:
    - Layer 1: deterministic predicate checks (fast, exact, no model needed).
    - Layer 2: semantic model as a *candidate proposer*, never as the final judge — its output is accepted only after passing Layer 1.
+     - Layer 2 runs two passes over the same text: a toxicity pass and an emotion pass.
+     - The candidates of both passes are combined as a union: a word proposed by either pass is checked by Layer 1, so no candidate is lost.
+     - A word proposed by both passes is marked as higher priority. The priority only orders the review; it never decides.
 3. **Separate scientific usage from repository content** — words legitimate in academic prose are not automatically legitimate inside the repo. The filter's scope is the repository, not the literature.
 
 ## Non-goals
