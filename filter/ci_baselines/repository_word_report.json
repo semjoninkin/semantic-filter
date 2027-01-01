@@ -13,17 +13,17 @@
   "include_code": false,
   "files": {
     "README.md": 146,
-    "SOURCES.md": 16,
+    "SOURCES.md": 15,
     "dharma.md": 0
   },
-  "hit_count": 162,
+  "hit_count": 161,
   "counts_by_status": {
-    "flagged": 45,
+    "flagged": 44,
     "needs_review": 117,
     "reviewed": 0
   },
   "counts_by_match_type": {
-    "exact": 136,
+    "exact": 135,
     "lemma": 11,
     "stem": 15
   },
@@ -32,7 +32,7 @@
     "Word forms are matched exactly as listed in words.yaml or through its patterns (match_type exact), through spaCy lemmas (match_type lemma), or through NLTK Snowball stems (match_type stem). Precedence is exact > lemma > stem. A match found only through a stem is always needs_review."
   ],
   "counts_by_context": {
-    "text": 159,
+    "text": 158,
     "code_block": 0,
     "inline_code": 1,
     "link": 2,
@@ -2027,19 +2027,6 @@
       "keep": "dominant eigenvalue, dominant term, dominant weight",
       "context": "text",
       "match_type": "stem",
-      "decision": null,
-      "review_note": null
-    },
-    {
-      "file": "SOURCES.md",
-      "line": 12,
-      "term": "own",
-      "category": "ownership",
-      "matched": "Own",
-      "status": "flagged",
-      "keep": null,
-      "context": "text",
-      "match_type": "exact",
       "decision": null,
       "review_note": null
     },
