@@ -197,12 +197,14 @@ def evaluate_hit(hit: dict[str, Any], rules: list[Rule]) -> dict[str, Any] | Non
     }
 
 
-def record_cleanup(hits: list[dict[str, Any]], rules: list[Rule]) -> None:
-    """Record cleanup outcomes on hits without changing their status."""
+def record_cleanup(
+    hits: list[dict[str, Any]], rules: list[Rule], key: str = "cleanup"
+) -> None:
+    """Record cleanup outcomes on hits under key, without changing their status."""
     active = [rule for rule in rules if rule.retired is None]
     if not active:
         return
     for hit in hits:
         outcome = evaluate_hit(hit, active)
         if outcome is not None:
-            hit["cleanup"] = outcome
+            hit[key] = outcome

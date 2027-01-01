@@ -147,8 +147,10 @@ order number, not the position in the file and not anything written in Python.
 | --- | --- | --- | --- | --- |
 | 1 | `lexical` | `lexical` | `implemented` | Word matching against `words.yaml`, which produces the hits |
 | 2 | `dictionary` | `dictionary` | `separate` | Stage 2 dictionary scoring, `filter/score_dictionaries.py`, which writes its own files and does not change the word report |
-| 3 | `model` | `model` | `implemented` | Model passes; one sub-pass per selected entry of `models.yaml` whose `runs_in` is `model`, in file order |
-| 4 | `cleanup` | `cleanup` | `implemented` | Deterministic rules of `rules.yaml`, in report mode |
+| 3 | `cleanup_before` | `cleanup` | `implemented` | Deterministic rules of `rules.yaml`, recorded before the model pass |
+| 4 | `model` | `model` | `implemented` | Model passes; one sub-pass per selected entry of `models.yaml` whose `runs_in` is `model`, in file order |
+| 5 | `cleanup_after` | `cleanup` | `implemented` | The same cleanup rules, recorded after the model pass |
+| 6 | `verification` | `verification` | `implemented` | LLM verdicts of `verdicts.yaml` and explicit `allow` decisions of `cleanup_after`; false positives move to `rejected` |
 
 `status: placeholder` marks a pass that has no implementation. Such a pass does
 nothing. A new pass is added by a new entry in `passes.yaml` and, when its kind
@@ -156,7 +158,7 @@ is new, one implementation class registered in `KINDS` in
 `filter/lexer/strategy.py`.
 
 `filter/lexer/definitions.py` loads and validates `passes.yaml`: order numbers
-and names are unique, and `kind` and `status` are known values.
+and names are unique, the same kind may appear more than once, and `kind` and `status` are known values.
 `filter/lexer/strategy.py` defines the common interface `Pass` with `apply`,
 and one implementation per kind. `--match-words` applies the passes to the
 hits after the word report is built. The model sub-passes run only with
@@ -194,13 +196,42 @@ matching rule says `deny`, the outcome is `deny`; otherwise, if any matching
 rule says `allow`, the outcome is `allow`. The checks are literal: no model
 and no part-of-speech analysis take part.
 
-The cleanup pass runs in report mode. The outcome is recorded on the hit as
-`cleanup: {decision: allow|deny, rules: [ids]}`, where `rules` lists the ids
-of the rules that gave the decision, in file order. A hit that no rule
-matches has no `cleanup` field. The status of the hit does not change:
+The cleanup kind runs twice, as `cleanup_before` and `cleanup_after`. Each
+records its outcome on the hit under its own name:
+`cleanup_before: {decision: allow|deny, rules: [ids]}` and
+`cleanup_after: {decision: allow|deny, rules: [ids]}`, where `rules` lists the
+ids of the rules that gave the decision, in file order. A hit that no rule
+matches has neither field. The status of the hit does not change:
 every hit stays `needs_review`, or `reviewed` when a recorded review applies.
 With the empty `rules.yaml` of this repository, all reports are the same as
 before the cleanup pass.
+
+## Verification (report mode)
+
+`verdicts.yaml` in the repository root holds the verdicts of the verification
+pass. The verdicts are produced by an LLM review. The list starts empty. It is
+a mapping with one key, `verdicts`. Each verdict has `term`, `verdict`
+(`false_positive` or `confirmed`), `reason`, `source` (for example
+`llm-review`), and `date` (`YYYY-MM-DD`). Optional `file`, `line`, and
+`context` limit the verdict to matching hits. A verdict without them applies
+to every hit of the term. The option `--verdicts` selects another file.
+
+The verification pass moves a hit from `hits` to the `rejected` list of the
+report when its verdict is `false_positive`, or when `cleanup_after` decided
+`allow` and no verdict confirms the hit. A `deny` decision is not a false
+positive and stays. A moved hit keeps its fields and gains
+`rejection: {by: verdict, reason, source}` or
+`rejection: {by: cleanup_after, reason, rules}`. A hit with a `confirmed`
+verdict stays and is marked `verified: true`. When both a verdict and the
+scope could apply, the verdict with more scope fields wins, and among equally
+specific verdicts the later one in the file wins. A `confirmed` verdict keeps
+the hit even when `cleanup_after` decided `allow`.
+
+The statuses of the remaining hits do not change. When hits move, `hit_count`,
+the status, match-type, and context counts, and the per-file counts are
+recomputed from the remaining hits. `rejected` is always present and is empty
+when nothing was rejected. With the empty `rules.yaml` and `verdicts.yaml` of
+this repository, the hits stay the same and `rejected` is empty.
 
 ## Model registry
 
@@ -488,6 +519,7 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
 | `filter/lexer/rules.py` | The path of `rules.yaml` and the canonical terms of `words.yaml` | Validated cleanup rules, and a recorded cleanup outcome on each hit that a rule matches, without changing the hit status |
 | `filter/lexer/models.py` | The path of `models.yaml` | Validated model registry entries |
+| `filter/lexer/verdicts.py` | The path of `verdicts.yaml` and the canonical terms of `words.yaml` | Validated verdicts of the verification pass |
 | `filter/lexer/definitions.py` | The path of `passes.yaml` | Validated pass definitions, sorted by order number |
 | `filter/lexer/strategy.py` | Pass definitions, report hits, and a pass context | The hits after every pass has been applied, in order |
 | `filter/lexer/passes.py` | Report hits, registry entries, and a scorer factory | Recorded model-pass outcomes on the hits that at least one pass flags, without changing the hit status |

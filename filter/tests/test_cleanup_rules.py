@@ -74,7 +74,8 @@ def apply_passes(report: dict, rules: Path | None) -> None:
     loaded = load_rules(
         RULES if rules is None else rules, terms()
     )
-    run_passes(load_passes(), report["hits"], PassContext(rules=loaded))
+    definitions = [item for item in load_passes() if item.kind != "verification"]
+    run_passes(definitions, report["hits"], PassContext(rules=loaded))
 
 
 def test_repository_rules_file_loads_and_is_empty() -> None:
@@ -148,7 +149,7 @@ def test_deny_beats_allow_and_retired_rules_are_ignored(tmp_path: Path) -> None:
     assert [hit["line"] for hit in hits] == [1, 2]
     # The retired deny rule for any scope does not apply, and the prose
     # allow rule does not cover code, so the plain code hit has no outcome.
-    assert "cleanup" not in hits[1]
+    assert "cleanup_before" not in hits[1]
     both = write_rules(
         tmp_path,
         rule("allow-any", decision="allow")
@@ -157,7 +158,7 @@ def test_deny_beats_allow_and_retired_rules_are_ignored(tmp_path: Path) -> None:
     report = scan(tmp_path, rules=both, include_code=True)
     hits = content_hits(report, "script.py")
     assert all(
-        hit["cleanup"] == {"decision": "deny", "rules": ["deny-code"]} for hit in hits
+        hit["cleanup_before"] == {"decision": "deny", "rules": ["deny-code"]} for hit in hits
     )
 
 
@@ -170,12 +171,12 @@ def test_before_and_after_expressions(tmp_path: Path) -> None:
     )
     report = scan(tmp_path, include_code=True)
     code = content_hits(report, "script.py")
-    assert code[0]["cleanup"] == {"decision": "deny", "rules": ["use-deny-import"]}
+    assert code[0]["cleanup_before"] == {"decision": "deny", "rules": ["use-deny-import"]}
     prose = content_hits(report, "notes.md")
     tools = [hit for hit in prose if hit["term"] == "tool"]
     assert len(tools) == 2
-    assert tools[0]["cleanup"] == {"decision": "allow", "rules": ["tool-allow-call"]}
-    assert "cleanup" not in tools[1]
+    assert tools[0]["cleanup_before"] == {"decision": "allow", "rules": ["tool-allow-call"]}
+    assert "cleanup_before" not in tools[1]
 
 
 def test_scope_separates_prose_code_and_config(tmp_path: Path) -> None:
@@ -186,14 +187,14 @@ def test_scope_separates_prose_code_and_config(tmp_path: Path) -> None:
     (tmp_path / "settings.yaml").write_text("resource: 1" + NL, encoding="utf-8")
     report = scan(tmp_path, include_config=True)
     prose = content_hits(report, "notes.md")
-    assert [(hit["context"], hit.get("cleanup")) for hit in prose] == [
+    assert [(hit["context"], hit.get("cleanup_before")) for hit in prose] == [
         ("text", {"decision": "allow", "rules": ["use-allow-prose"]}),
         ("code_block", None),
     ]
     config = content_hits(report, "settings.yaml")
     assert config
     assert all(
-        hit["cleanup"] == {"decision": "deny", "rules": ["resource-deny-config"]}
+        hit["cleanup_before"] == {"decision": "deny", "rules": ["resource-deny-config"]}
         for hit in config
     )
 
@@ -205,9 +206,9 @@ def test_report_mode_keeps_statuses_and_empty_rules_keep_the_report(
     (tmp_path / "script.py").write_text("import use" + NL, encoding="utf-8")
     plain = scan(tmp_path, rules=tmp_path / "absent.yaml", include_code=True)
     ruled = scan(tmp_path, include_code=True)
-    assert any("cleanup" in hit for hit in ruled["hits"])
+    assert any("cleanup_before" in hit for hit in ruled["hits"])
     stripped = [
-        {key: value for key, value in hit.items() if key != "cleanup"}
+        {key: value for key, value in hit.items() if key not in ("cleanup_before", "cleanup_after")}
         for hit in ruled["hits"]
     ]
     assert stripped == plain["hits"]
@@ -229,4 +230,4 @@ def test_recorded_review_still_marks_reviewed(tmp_path: Path) -> None:
     apply_passes(report, RULES)
     hits = content_hits(report, "notes.md")
     assert hits[0]["status"] == "reviewed"
-    assert hits[0]["cleanup"] == {"decision": "allow", "rules": ["use-allow-prose"]}
+    assert hits[0]["cleanup_before"] == {"decision": "allow", "rules": ["use-allow-prose"]}

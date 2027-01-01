@@ -15,6 +15,7 @@ sys.path.insert(0, str(FILTER_DIR))
 
 from lexer.definitions import PassDefinition, load_passes  # noqa: E402
 from lexer.strategy import (  # noqa: E402
+    VerificationPass,
     KINDS,
     CleanupPass,
     DictionaryPass,
@@ -45,8 +46,10 @@ def test_repository_passes_are_ordered() -> None:
     assert [(d.order, d.name, d.kind, d.status) for d in definitions] == [
         (1, "lexical", "lexical", "implemented"),
         (2, "dictionary", "dictionary", "separate"),
-        (3, "model", "model", "implemented"),
-        (4, "cleanup", "cleanup", "implemented"),
+        (3, "cleanup_before", "cleanup", "implemented"),
+        (4, "model", "model", "implemented"),
+        (5, "cleanup_after", "cleanup", "implemented"),
+        (6, "verification", "verification", "implemented"),
     ]
 
 
@@ -87,14 +90,16 @@ def test_invalid_passes_are_rejected(
 
 
 def test_registry_maps_each_kind_to_an_implementation() -> None:
-    assert set(KINDS) == {"lexical", "dictionary", "model", "cleanup"}
+    assert set(KINDS) == {"lexical", "dictionary", "model", "cleanup", "verification"}
     assert issubclass(KINDS["lexical"], Pass)
     built = build_passes(load_passes(REPO_ROOT / "passes.yaml"))
     assert [type(p) for p in built] == [
         LexicalPass,
         DictionaryPass,
+        CleanupPass,
         ModelPass,
         CleanupPass,
+        VerificationPass,
     ]
     assert all(isinstance(p, Pass) for p in built)
 

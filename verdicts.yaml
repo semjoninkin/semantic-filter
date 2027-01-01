@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: CC0-1.0
+# Verdicts of the verification pass (see dharma.md and filter/README.md).
+# The verdicts are produced by an LLM review, not by labeling words one by one.
+# The list is empty until verdicts are produced. Each verdict is a mapping:
+#   - term: canonical entry from words.yaml
+#     verdict: false_positive | confirmed
+#     reason: why the verdict decides this way
+#     source: origin of the verdict, for example llm-review
+#     date: date of the verdict (YYYY-MM-DD)
+#     file: optional path of the hit, relative to the scan root
+#     line: optional line number of the hit
+#     context: optional hit context, for example text, code_block, or path
+# A verdict without file, line, and context applies to every hit of the term.
+verdicts: []

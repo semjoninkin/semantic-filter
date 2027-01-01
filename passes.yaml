@@ -2,11 +2,14 @@
 # The passes of the dharma filter, in the order in which they run.
 # Each pass has an order number, a name, a kind, and a status.
 # kind selects the implementation from the registry in filter/lexer/strategy.py.
+# The same kind may appear more than once, with distinct names.
 # status: implemented = the pass runs as part of --match-words;
 #         separate = the pass has its own command and does not change the word report;
 #         placeholder = no implementation exists yet, and the pass does nothing.
 # The model pass expands into one sub-pass per selected entry of models.yaml
 # whose runs_in names this pass, in the order of models.yaml.
+# The cleanup kind runs twice: cleanup_before checks the candidates before the
+# model pass, and cleanup_after checks them after the model pass.
 passes:
   - order: 1
     name: lexical
@@ -19,11 +22,21 @@ passes:
     status: separate
 
   - order: 3
+    name: cleanup_before
+    kind: cleanup
+    status: implemented
+
+  - order: 4
     name: model
     kind: model
     status: implemented
 
-  - order: 4
-    name: cleanup
+  - order: 5
+    name: cleanup_after
     kind: cleanup
+    status: implemented
+
+  - order: 6
+    name: verification
+    kind: verification
     status: implemented

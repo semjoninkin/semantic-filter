@@ -27,6 +27,7 @@ from lexer.models import load_models
 from lexer.definitions import load_passes
 from lexer.rules import load_rules
 from lexer.strategy import PassContext, run_passes
+from lexer.verdicts import DEFAULT_VERDICTS_PATH, load_verdicts
 from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
 from lexer.rules import DEFAULT_RULES_PATH  # noqa: F401
 from lexer.report import (  # noqa: F401
@@ -109,6 +110,34 @@ def write_report(report: dict[str, Any], out: Path) -> None:
 
 
 
+
+def finish_verification(report: dict[str, Any], context: PassContext) -> None:
+    """Store rejected hits and refresh counts after the verification pass."""
+    report["rejected"] = context.rejected
+    if not context.rejected:
+        return
+    hits = report["hits"]
+    report["hit_count"] = len(hits)
+    report["counts_by_status"] = {
+        status: sum(1 for hit in hits if hit["status"] == status)
+        for status in STATUSES
+    }
+    report["counts_by_match_type"] = {
+        match_type: sum(1 for hit in hits if hit["match_type"] == match_type)
+        for match_type in MATCH_TYPES
+    }
+    report["counts_by_context"] = {
+        context_name: sum(1 for hit in hits if hit["context"] == context_name)
+        for context_name in CONTEXTS
+    }
+    counts: dict[str, int] = {}
+    for hit in hits:
+        if hit["context"] != "path":
+            counts[hit["file"]] = counts.get(hit["file"], 0) + 1
+    for name in report["files"]:
+        report["files"][name] = counts.get(name, 0)
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
@@ -179,6 +208,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Cleanup rules for --match-words (default: rules.yaml of this repository).",
     )
     parser.add_argument(
+        "--verdicts",
+        type=Path,
+        default=DEFAULT_VERDICTS_PATH,
+        help="Verdicts for --match-words (default: verdicts.yaml of this repository).",
+    )
+    parser.add_argument(
         "--reviews",
         type=Path,
         default=DEFAULT_REVIEWS_PATH,
@@ -211,7 +246,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             definitions = load_passes()
             words = load_words(args.words)
-            rules = load_rules(args.rules, {entry.word for entry in words})
+            terms = {entry.word for entry in words}
+            rules = load_rules(args.rules, terms)
+            verdicts = load_verdicts(args.verdicts, terms)
             models = load_models() if args.model_passes else []
             words_report = build_words_report(
                 root,
@@ -228,13 +265,15 @@ def main(argv: list[str] | None = None) -> int:
                 run_passes(
                     definitions,
                     words_report["hits"],
-                    PassContext(
+                    context = PassContext(
                         rules=rules,
                         models=models,
                         scorer_factory=create_transformers_scorer,
                         run_model_passes=args.model_passes,
-                    ),
+                        verdicts=verdicts,
+                    )
                 )
+                finish_verification(words_report, context)
             except OSError as error:
                 raise ValueError(str(error)) from error
         except ValueError as error:

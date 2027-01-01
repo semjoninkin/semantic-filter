@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_PASSES_PATH = Path(__file__).resolve().parent.parent.parent / "passes.yaml"
-KINDS = ("lexical", "dictionary", "model", "cleanup")
+KINDS = ("lexical", "dictionary", "model", "cleanup", "verification")
 STATUSES = ("implemented", "separate", "placeholder")
 FIELDS = ("order", "name", "kind", "status")
 
@@ -32,7 +32,7 @@ def load_passes(path: Path = DEFAULT_PASSES_PATH) -> list[PassDefinition]:
     """Load and validate passes.yaml.
 
     The file is a mapping with one key, passes, whose value is a list.
-    Order numbers and names are unique, and kind and status are known values.
+    Order numbers and names are unique, and the same kind may appear more than once, and kind and status are known values.
     The result is sorted by order number, so the file order does not matter.
     """
     import yaml
