@@ -42,7 +42,10 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py
+        run: python -m py_compile filter/lexicon_filter.py filter/lexicon/*.py filter/check_import_cycles.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py
+
+      - name: Check package import graph has no cycles
+        run: python filter/check_import_cycles.py
 
       - name: Check fixture scanning
         run: |
@@ -115,6 +118,15 @@ jobs:
           export FILTER_TEST_REPORT="$RUNNER_TEMP/filter-artifacts/test-repository-report.json"
           python -m pytest -v -W error -p no:cacheprovider filter/tests --ignore=filter/fixtures/code \
             --junitxml="$RUNNER_TEMP/filter-artifacts/junit.xml"
+
+      - name: Compare JSON reports with the pre-refactor baseline
+        run: |
+          set -euo pipefail
+          diff -u filter/ci_baselines/lexicon_report.json lexicon_report.json
+          diff -u filter/ci_baselines/code_report.json "$RUNNER_TEMP/filter-artifacts/code_report.json"
+          diff -u filter/ci_baselines/word_report.json "$RUNNER_TEMP/filter-artifacts/word_report.json"
+          diff -u filter/ci_baselines/word_report.json "$RUNNER_TEMP/filter-artifacts/test-repository-report.json"
+          echo "Report equality check passed: dry-run, code fixture, and repository reports are byte-identical to the baseline."
 
       - name: Upload report artifact
         if: always()

@@ -207,6 +207,34 @@ python -m pytest -v filter/tests
 - `code/keyword_words.yaml`: fixture-only dictionary for checking keyword
   suppression.
 
+## Modules
+
+The implementation is split into the package `filter/lexicon/`. Each module
+has one responsibility, and imports point in one direction only:
+tokenization, then stemming and lemmatization, then the stop list and
+matching, then the report, then the command-line entry point.
+
+| Module | Input | Output |
+| --- | --- | --- |
+| `filter/lexicon/tokenization.py` | Document text: Markdown, or Python source scanned as text | Lowercase word tokens, Markdown blocks and contexts, joined lines with offset maps, and module-name spans of import statements |
+| `filter/lexicon/stemming.py` | A lowercase word | Its NLTK Snowball stem (English) |
+| `filter/lexicon/lemmatization.py` | Document text and the spans of its word tokens | One lowercase spaCy lemma (`en_core_web_sm`) per span |
+| `filter/lexicon/stoplist.py` | The path of `stoplist.yaml` | The set of names suppressed in code contexts, and a check whether the identifier containing a hit is one of them |
+| `filter/lexicon/matching.py` | Document text, compiled `words.yaml` entries, the file name, the code-file flag, and the stop list | Hits with `exact`, `lemma`, or `stem` match types, after stop-list suppression and the import rule (`context: import`, `suggestion: suggest_rename`) |
+| `filter/lexicon/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
+| `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
+
+Dependencies: `tokenization` uses only the standard library; `stemming` uses
+only NLTK; `lemmatization` uses `tokenization`; `stoplist` uses only the
+standard library and PyYAML; `matching` uses `tokenization`, `stemming`,
+`lemmatization`, and `stoplist`; `report` uses `tokenization`, `matching`,
+and `stoplist`; the entry point uses the package. No module imports the
+entry point. `filter/check_import_cycles.py` checks this import graph in CI.
+
+`filter/ci_baselines/` holds the JSON reports produced by CI before this
+split. CI compares the current dry-run report, the code fixture report, and
+the repository word report with these files byte for byte.
+
 ## Continuous integration
 
 The **Vocabulary Filter** workflow in

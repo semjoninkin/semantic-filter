@@ -1,0 +1,195 @@
+# SPDX-License-Identifier: CC0-1.0
+"""Report: file discovery, the review baseline, and the JSON report.
+
+Input: the scan root, compiled dictionary entries, review decisions, the
+stop list, and whether Python files are included.
+Output: the stage 1 report dictionary, which the command-line entry point
+writes as JSON. Depends on tokenization and matching.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from .matching import WordEntry, match_text
+from .stoplist import DEFAULT_STOPLIST_PATH, load_stoplist
+from .tokenization import CODE_SUFFIX, CONTEXTS
+
+REVIEW_NOTE = (
+    "README.md describes technical senses in the keep field and assigns the "
+    "distinction between technical and other senses to review, but it defines "
+    "no automatic rule for that distinction. Matches for entries with a keep "
+    "field are therefore marked needs_review."
+)
+WORD_FORMS_NOTE = (
+    "Word forms are matched exactly as listed in words.yaml or through its "
+    "patterns (match_type exact), through spaCy lemmas (match_type lemma), or "
+    "through NLTK Snowball stems (match_type stem). Precedence is exact > lemma "
+    "> stem. A match found only through a stem is always needs_review."
+)
+PIPELINE = (
+    "tokenization",
+    "stemming",
+    "spacy_lemmatization",
+    "matching",
+    "report",
+)
+MATCH_TYPES = ("exact", "lemma", "stem")
+STATUSES = ("flagged", "needs_review", "reviewed")
+DEFAULT_REVIEWS_PATH = Path(__file__).resolve().parent.parent / "reviews.yaml"
+
+
+def find_markdown_files(root: Path) -> list[Path]:
+    """Return sorted Markdown files under root, excluding .git and this tool.
+
+    The directory containing this script is excluded, including its fixtures.
+    When the fixtures directory itself is the root, its Markdown files are
+    discovered.
+    """
+    root = Path(root)
+    excluded = Path(__file__).resolve().parent.parent
+    found: list[Path] = []
+    for current, directories, files in os.walk(root):
+        directory = Path(current)
+        directories[:] = [
+            name
+            for name in directories
+            if name != ".git" and (directory / name).resolve() != excluded
+        ]
+        for name in files:
+            path = directory / name
+            if name.endswith(".md") and path.is_file():
+                found.append(path)
+    return sorted(found)
+
+
+def find_scan_files(root: Path, include_code: bool = False) -> list[Path]:
+    """Return sorted files to scan: Markdown, plus Python files when opted in.
+
+    The exclusions are the same as for find_markdown_files.
+    """
+    root = Path(root)
+    found = find_markdown_files(root)
+    if not include_code:
+        return found
+    excluded = Path(__file__).resolve().parent.parent
+    for current, directories, files in os.walk(root):
+        directory = Path(current)
+        directories[:] = [
+            name
+            for name in directories
+            if name != ".git" and (directory / name).resolve() != excluded
+        ]
+        for name in files:
+            path = directory / name
+            if name.endswith(CODE_SUFFIX) and path.is_file():
+                found.append(path)
+    return sorted(found)
+
+
+@dataclass(frozen=True)
+class Review:
+    """A recorded review decision for a needs_review hit."""
+
+    term: str
+    file: str
+    matched: str
+    decision: str
+    note: str | None
+
+
+def load_reviews(path: Path) -> list[Review]:
+    """Load review decisions from a reviews.yaml file; a missing file is empty."""
+    import yaml
+
+    path = Path(path)
+    if not path.exists():
+        return []
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if data is None:
+        return []
+    if not isinstance(data, list):
+        raise ValueError(f"{path}: expected a list of review decisions")
+    reviews: list[Review] = []
+    for index, item in enumerate(data, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"{path}: review {index} is not a mapping")
+        term, file, matched = item.get("term"), item.get("file"), item.get("matched")
+        decision, note = item.get("decision"), item.get("note")
+        if not all(isinstance(v, str) and v for v in (term, file, matched)):
+            raise ValueError(f"{path}: review {index} needs term, file, and matched")
+        if decision not in ("keep", "replace"):
+            raise ValueError(f"{path}: review {index} has invalid decision {decision!r}")
+        if note is not None and not isinstance(note, str):
+            raise ValueError(f"{path}: review {index} has a non-text note")
+        reviews.append(Review(term, file, matched, decision, note))
+    return reviews
+
+
+def apply_reviews(hits: list[dict[str, Any]], reviews: list[Review]) -> None:
+    """Mark needs_review hits with a recorded decision as reviewed."""
+    index = {(r.term, r.file, r.matched): r for r in reviews}
+    for hit in hits:
+        hit["decision"] = None
+        hit["review_note"] = None
+        review = index.get((hit["term"], hit["file"], hit["matched"]))
+        if review is not None and hit["status"] == "needs_review":
+            hit["status"] = "reviewed"
+            hit["decision"] = review.decision
+            hit["review_note"] = review.note
+
+
+def build_words_report(
+    root: Path,
+    entries: list[WordEntry],
+    reviews: list[Review] | None = None,
+    include_code: bool = False,
+    stoplist: frozenset[str] | None = None,
+) -> dict[str, Any]:
+    """Match all discovered files and return a stage 1 report."""
+    root = Path(root)
+    if stoplist is None:
+        stoplist = load_stoplist(DEFAULT_STOPLIST_PATH)
+    reviews = reviews or []
+    files = find_scan_files(root, include_code)
+    hits: list[dict[str, Any]] = []
+    file_counts: dict[str, int] = {}
+    for path in files:
+        relative = path.relative_to(root).as_posix()
+        file_hits = match_text(
+            path.read_text(encoding="utf-8"),
+            entries,
+            relative,
+            code_file=path.suffix == CODE_SUFFIX,
+            stoplist=stoplist,
+        )
+        file_counts[relative] = len(file_hits)
+        hits.extend(file_hits)
+    apply_reviews(hits, reviews)
+    return {
+        "pipeline": list(PIPELINE),
+        "stage": 1,
+        "mode": "words",
+        "markdown_files": sum(1 for path in files if path.suffix == ".md"),
+        "python_files": sum(1 for path in files if path.suffix == CODE_SUFFIX),
+        "include_code": include_code,
+        "files": file_counts,
+        "hit_count": len(hits),
+        "counts_by_status": {
+            status: sum(1 for hit in hits if hit["status"] == status)
+            for status in STATUSES
+        },
+        "counts_by_match_type": {
+            match_type: sum(1 for hit in hits if hit["match_type"] == match_type)
+            for match_type in MATCH_TYPES
+        },
+        "notes": [REVIEW_NOTE, WORD_FORMS_NOTE],
+        "counts_by_context": {
+            context: sum(1 for hit in hits if hit["context"] == context)
+            for context in CONTEXTS
+        },
+        "hits": hits,
+    }
