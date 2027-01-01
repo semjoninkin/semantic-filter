@@ -20,10 +20,10 @@
       "term": "resource",
       "category": "instrumentality",
       "matched": "resources",
-      "status": "flagged",
+      "status": "needs_review",
       "keep": null,
       "context": "config_file",
-      "match_type": "lemma",
+      "match_type": "stem",
       "file_type": "dockerfile",
       "decision": null,
       "review_note": null
