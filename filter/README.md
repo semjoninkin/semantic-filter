@@ -231,7 +231,7 @@ The statuses of the remaining hits do not change. When hits move, `hit_count`,
 the status, match-type, and context counts, and the per-file counts are
 recomputed from the remaining hits. `rejected` is present only when at least one hit was
 rejected. With the empty `rules.yaml` and `verdicts.yaml` of
-this repository, the hits stay the same and `rejected` is empty.
+this repository, the hits stay the same and `rejected` is absent.
 
 ## Model registry
 
