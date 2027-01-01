@@ -32,6 +32,14 @@ If dharma is formalizable as a set of constraints, verification becomes **determ
    - Pass 6, verification: LLM verdicts plus explicit `allow` decisions of cleanup-after remove false positives from the report into `rejected`.
 3. **Separate scientific usage from repository content** — words legitimate in academic prose are not automatically legitimate inside the repo. The filter's scope is the repository, not the literature.
 
+**Canonical rules**
+
+- Cleanup-before and cleanup-after apply the same rules, from `rules.yaml`.
+- Verification uses `verdicts.yaml`, which holds verdicts produced by an LLM review (`false_positive` | `confirmed`), never manual word-by-word labelling.
+- A `deny` decision never removes a word: denied words are true positives and stay in the report.
+- A `confirmed` verdict is stronger than an `allow` rule: the word stays and is marked verified.
+- Removed words are never deleted silently; they move to `rejected` together with their reason.
+
 `passes.yaml` in the repository root defines the passes and their order: lexical, dictionary, cleanup-before, model, cleanup-after, and verification. The rules validate candidates before and after the models, and the final verification pass (LLM verdicts plus explicit allow rules) removes false positives from the report into `rejected`. The order numbers in that file decide the sequence.
 
 `models.yaml` in the repository root is the only place where the models and their passes are declared. Every selected entry that refers to the model pass runs as a separate sub-pass, in the order of that file.
