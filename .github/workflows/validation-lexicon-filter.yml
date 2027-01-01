@@ -3,15 +3,11 @@ name: Vocabulary Filter
 on:
   push:
     branches:
+      - main
       - feat/executable-filter
-    paths:
-      - filter/**
-      - .github/workflows/validation-lexicon-filter.yml
-      - words.yaml
-      - stoplist.yaml
-      - README.md
-      - SOURCES.md
-      - TODO.txt
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:

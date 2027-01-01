@@ -355,8 +355,10 @@ from `filter/fixtures/paths/` are compared separately with
 
 The **Vocabulary Filter** workflow in
 `.github/workflows/validation-lexicon-filter.yml` runs on pushes to
-`feat/executable-filter` that change `filter/**`, the workflow itself,
-`words.yaml`, `stoplist.yaml`, `README.md`, or `SOURCES.md`, and also supports manual starts.
+`main` and
+`feat/executable-filter`, and on pull requests targeting `main`. It runs for
+every changed file, because the self-scan reads file names as well as the
+contents of several file types, and it also supports manual starts.
 With Python 3.12, it installs the pinned dependencies from `filter/requirements.txt`, compiles the script and tests,
 runs dry scans of the fixtures and this repository, matches this repository
 against `words.yaml`, and runs the tests. It uploads the reports and JUnit test
