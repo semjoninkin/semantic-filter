@@ -2,4 +2,3 @@ TODO
 
 - Harvard General Inquirer is not connected yet: the official host inquirer.sites.fas.harvard.edu was unreachable in CI (DNS failure), and it closed the TLS connection from the development environment.
 - Retry later and pin a SHA-256 in filter/lexicons.yaml.
-- Squash merge test line.
