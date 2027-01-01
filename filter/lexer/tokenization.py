@@ -16,7 +16,7 @@ import tokenize as python_tokenize
 from dataclasses import dataclass
 
 APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'"})
-CONTEXTS = ("text", "code_block", "inline_code", "link", "heading", "code_file", "import", "path")
+CONTEXTS = ("text", "code_block", "inline_code", "link", "heading", "code_file", "import", "path", "config_file")
 CODE_CONTEXTS = ("code_file", "code_block", "inline_code")
 CODE_SUFFIX = ".py"
 FENCE_PATTERN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")

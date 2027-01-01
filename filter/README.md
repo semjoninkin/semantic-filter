@@ -45,7 +45,9 @@ python filter/lexicon_filter.py --repo-root . --words words.yaml --out word_repo
 ```
 
 By default only Markdown files are scanned. The option `--include-code` also
-scans Python (`*.py`) files.
+scans Python (`*.py`) files and no other file type. The independent option
+`--include-config` also scans YAML files, shell scripts, and Dockerfiles. The two
+options can be combined.
 
 With neither option, the script reports that stages 2 and 3 are not implemented
 and exits with status 2.
@@ -172,6 +174,35 @@ of mathematical uses of *I* in `words.yaml` still applies.
 
 Git ignores the cache directory and generated reports named `lexicon_report.json`.
 
+## YAML, shell scripts, and Dockerfiles
+
+These files are scanned only when `--include-config` is given, in both
+`--dry-run` and `--match-words`. The default scan remains Markdown only, so the
+default scan of this repository does not match `words.yaml` against itself.
+
+- `yaml`: file names ending in `.yaml` or `.yml`.
+- `shell`: file names ending in `.sh` or `.bash`.
+- `dockerfile`: files named `Dockerfile`, starting with `Dockerfile.`, or ending
+  in `.Dockerfile`.
+- `.txt` files are not scanned.
+
+Detection is case-sensitive. If a name also ends in `.md`, `.py`, or `.txt`,
+that suffix takes precedence over the Dockerfile patterns.
+
+The whole file is matched line by line against `words.yaml` with the same
+exact, lemma, and stem pipeline as Markdown and Python, including comments and
+strings. Identifiers are not split. Every such hit has `context: config_file`.
+Status rules are unchanged: stem-only matches and entries with a `keep` field
+are `needs_review`. The stop list and the Python import rule do not apply.
+
+## File types
+
+Every hit has a `file_type` field: `markdown`, `python`, `yaml`, `shell`, or
+`dockerfile`. A path hit on a directory has `file_type: directory`. A path hit
+on a file has the type of that file, or `other` when the file's content type is
+not supported, such as a `.txt` file. Path names continue to be scanned for all
+file types.
+
 ## Directory and file names
 
 Word matching (`--match-words`) also scans the names of all files and
@@ -238,6 +269,11 @@ python -m pytest -v filter/tests
   lemma, and stem matches, camelCase, digits, extensions, and names without
   matches. `paths/expected.json` lists the expected path hits.
 
+- `config/`: YAML (`.yaml` and `.yml`), shell (`.sh` and `.bash`), and Dockerfile
+  content with exact, lemma, and stem matches, unsplit identifiers, a file
+  without matches, and a `.txt` file whose content is not scanned.
+  `config/expected.json` lists the expected hits.
+
 ## Modules
 
 The implementation is split into the package `filter/lexer/`. Each module
@@ -252,20 +288,22 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/lemmatization.py` | Document text and the spans of its word tokens | One lowercase spaCy lemma (`en_core_web_sm`) per span |
 | `filter/lexer/stoplist.py` | The path of `stoplist.yaml` | The set of names suppressed in code contexts, and a check whether the identifier containing a hit is one of them |
 | `filter/lexer/matching.py` | Document text, compiled `words.yaml` entries, the file name, the code-file flag, and the stop list | Hits with `exact`, `lemma`, or `stem` match types, after stop-list suppression and the import rule (`context: import`, `suggestion: suggest_rename`) |
+| `filter/lexer/file_types.py` | A file name or path | The file type, or no type for a file whose content is not scanned |
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
 | `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
 
-Dependencies: `paths` uses only the standard library and Git when available; `tokenization` uses only the standard library; `stemming` uses
+Dependencies: `file_types` uses only the standard library; `paths` uses only the standard library and Git when available; `tokenization` uses only the standard library; `stemming` uses
 only NLTK; `lemmatization` uses `tokenization`; `stoplist` uses only the
 standard library and PyYAML; `matching` uses `paths`, `tokenization`, `stemming`,
-`lemmatization`, and `stoplist`; `report` uses `paths`, `tokenization`, `matching`,
+`lemmatization`, and `stoplist`; `report` uses `file_types`, `paths`, `tokenization`, `matching`,
 and `stoplist`; the entry point uses the package. No module imports the
 entry point. `filter/check_import_cycles.py` checks this import graph in CI.
 
 `filter/ci_baselines/` holds the JSON reports produced by CI before this
 split. CI compares the current dry-run report directly with its baseline. For the code fixture report and the repository word report,
-`filter/content_report.py` removes path hits and subtracts their counts, and
+`filter/content_report.py` removes path hits and subtracts their counts, removes `file_type` from the remaining hits,
+removes the `config_file` counter when it is zero, and
 CI compares the result with the unchanged baseline byte for byte. Path hits
 from `filter/fixtures/paths/` are compared separately with
 `filter/fixtures/paths/expected.json`.
@@ -282,6 +320,12 @@ against `words.yaml`, and runs the tests. It uploads the reports and JUnit test
 results as workflow artifacts. CI is report-only: findings in the scanned texts
 never fail the workflow, and only test failures or errors do. Stage 1 does not
 download external lexicons or run models.
+
+CI also compares the configuration fixtures with
+`filter/fixtures/config/expected.json`. A separate report-only step scans this
+repository with `--include-config` and uploads the report and a count summary
+as the `repository-config-self-scan` artifact. That report is not compared with
+a baseline; `words.yaml` and `stoplist.yaml` are expected to produce many hits.
 
 ## License
 

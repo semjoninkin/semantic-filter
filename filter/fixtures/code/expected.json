@@ -10,6 +10,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "lemma",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -23,6 +24,7 @@
       "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -36,6 +38,7 @@
       "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -49,6 +52,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "lemma",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -62,6 +66,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -75,6 +80,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -88,6 +94,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "stem",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -101,6 +108,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "stem",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -114,6 +122,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -127,6 +136,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "lemma",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     }
@@ -143,6 +153,7 @@
       "context": "import",
       "match_type": "stem",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -157,6 +168,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -171,6 +183,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -185,6 +198,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -198,6 +212,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -212,6 +227,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -226,6 +242,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -240,6 +257,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -254,6 +272,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -268,6 +287,7 @@
       "context": "import",
       "match_type": "lemma",
       "suggestion": "suggest_rename",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -281,6 +301,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     },
@@ -294,6 +315,7 @@
       "keep": null,
       "context": "code_file",
       "match_type": "exact",
+      "file_type": "python",
       "decision": null,
       "review_note": null
     }
@@ -309,6 +331,7 @@
       "keep": null,
       "context": "text",
       "match_type": "exact",
+      "file_type": "markdown",
       "decision": null,
       "review_note": null
     },
@@ -322,6 +345,7 @@
       "keep": null,
       "context": "heading",
       "match_type": "exact",
+      "file_type": "markdown",
       "decision": null,
       "review_note": null
     },
@@ -335,6 +359,7 @@
       "keep": null,
       "context": "link",
       "match_type": "exact",
+      "file_type": "markdown",
       "decision": null,
       "review_note": null
     },
@@ -349,6 +374,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "markdown",
       "decision": null,
       "review_note": null
     },
@@ -363,6 +389,7 @@
       "context": "import",
       "match_type": "exact",
       "suggestion": "suggest_rename",
+      "file_type": "markdown",
       "decision": null,
       "review_note": null
     }

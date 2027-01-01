@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 # The filter directory is on sys.path when this file runs as a script.
+from lexer.file_types import CONFIG_TYPES, detect_file_type
 from lexer.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
 from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
 from lexer.report import (  # noqa: F401
@@ -153,6 +154,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Also scan Python (*.py) files. By default only Markdown is scanned.",
     )
     parser.add_argument(
+        "--include-config",
+        action="store_true",
+        help="Also scan YAML files, shell scripts, and Dockerfiles.",
+    )
+    parser.add_argument(
         "--stoplist",
         type=Path,
         default=DEFAULT_STOPLIST_PATH,
@@ -190,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
             load_words(args.words),
             load_reviews(args.reviews),
             include_code=args.include_code,
+            include_config=args.include_config,
             stoplist=load_stoplist(args.stoplist),
         )
         args.out.write_text(
@@ -200,6 +207,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Markdown files: {words_report['markdown_files']}")
         if args.include_code:
             print(f"Python files: {words_report['python_files']}")
+        if args.include_config:
+            config_count = sum(
+                1
+                for name in words_report["files"]
+                if detect_file_type(name) in CONFIG_TYPES
+            )
+            print(f"Configuration files: {config_count}")
         print(
             f"Hits: {words_report['hit_count']} "
             f"(flagged: {counts['flagged']}, needs_review: {counts['needs_review']}, "
@@ -233,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         print(WORD_FORMS_NOTE)
         return 0
 
-    files = find_scan_files(root, args.include_code)
+    files = find_scan_files(root, args.include_code, include_config=args.include_config)
     total_tokens = 0
     for path in files:
         print(path.relative_to(root).as_posix())
@@ -242,7 +256,17 @@ def main(argv: list[str] | None = None) -> int:
     markdown_count = sum(1 for path in files if path.suffix == ".md")
     print(f"Markdown files: {markdown_count}")
     if args.include_code:
-        print(f"Python files: {len(files) - markdown_count}")
+        python_count = (
+            sum(1 for path in files if detect_file_type(path) == "python")
+            if args.include_config
+            else len(files) - markdown_count
+        )
+        print(f"Python files: {python_count}")
+    if args.include_config:
+        config_count = sum(
+            1 for path in files if detect_file_type(path) in CONFIG_TYPES
+        )
+        print(f"Configuration files: {config_count}")
     print(f"Total tokens: {total_tokens}")
 
     report = {

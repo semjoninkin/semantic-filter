@@ -119,6 +119,7 @@ def match_text(
     code_file: bool = False,
     stoplist: frozenset[str] | None = None,
     path_names: bool = False,
+    config_file: bool = False,
 ) -> list[dict[str, Any]]:
     """Match Markdown or Python source against candidate word entries.
 
@@ -148,6 +149,14 @@ def match_text(
             if lines[index].strip()
         ]
         contexts = ["path"] * len(text)
+    elif config_file:
+        # Configuration and script files are matched line by line as written.
+        blocks = [
+            Block("config_file", [index])
+            for index in range(len(lines))
+            if lines[index].strip()
+        ]
+        contexts = ["config_file"] * len(text)
     elif code_file:
         # Python source is matched line by line; every hit is code_file.
         blocks = [
@@ -210,8 +219,8 @@ def match_text(
         derived_hits(text, entries, file, line_starts, contexts, collected)
     )
     collected.sort(key=lambda item: (item[0], item[1]))
-    if path_names:
-        # The stop list and the import rule do not apply to path names.
+    if path_names or config_file:
+        # The stop list and the import rule apply only to Python and Markdown code.
         return [hit for _, _, hit in collected]
     if stoplist is None:
         stoplist = load_stoplist(DEFAULT_STOPLIST_PATH)

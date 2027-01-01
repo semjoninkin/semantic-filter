@@ -11,6 +11,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -24,6 +25,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -37,6 +39,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -50,6 +53,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -63,6 +67,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -76,6 +81,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -89,6 +95,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -102,6 +109,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -115,6 +123,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -128,6 +137,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -141,6 +151,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -154,6 +165,7 @@
         "keep": "quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -167,6 +179,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -180,6 +193,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -193,6 +207,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -206,6 +221,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -219,6 +235,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -232,6 +249,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -245,6 +263,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -258,6 +277,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -271,6 +291,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -286,6 +307,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -299,6 +321,7 @@
         "keep": null,
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -312,6 +335,7 @@
         "keep": null,
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -325,6 +349,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -338,6 +363,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -351,6 +377,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -364,6 +391,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -377,6 +405,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -390,6 +419,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -403,6 +433,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -416,6 +447,7 @@
         "keep": "target space or target category of a map",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -429,6 +461,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -442,6 +475,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -455,6 +489,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -468,6 +503,7 @@
         "keep": "master equation",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -481,6 +517,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -494,6 +531,7 @@
         "keep": "physical force (Newtonian mechanics, field theory)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -507,6 +545,7 @@
         "keep": "control parameter, control theory",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -520,6 +559,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -533,6 +573,7 @@
         "keep": "exponent, power series, power law, physical power",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -546,6 +587,7 @@
         "keep": "constraint in mathematics and physics",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -559,6 +601,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -572,6 +615,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -585,6 +629,7 @@
         "keep": "pair production and other physical terms",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -598,6 +643,7 @@
         "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -611,6 +657,7 @@
         "keep": "mathematical sense (a chosen section, vector, gauge, embedding); code identifiers",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -624,6 +671,7 @@
         "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -637,6 +685,7 @@
         "keep": "an argument or proof that rests on a source, a theorem or an axiom (relies on the axiom of choice)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -650,6 +699,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -663,6 +713,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -676,6 +727,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -689,6 +741,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -702,6 +755,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -715,6 +769,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -728,6 +783,7 @@
         "keep": "quoted text from cited sources; mathematical symbols (for example I as an identity matrix or an interval)",
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -741,6 +797,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -754,6 +811,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -767,6 +825,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -780,6 +839,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -793,6 +853,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -806,6 +867,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -819,6 +881,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -839,6 +902,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -852,6 +916,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -865,6 +930,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -878,6 +944,7 @@
         "keep": "exponent, power series, power law, physical power",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -891,6 +958,7 @@
         "keep": "physical force (Newtonian mechanics, field theory)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -904,6 +972,7 @@
         "keep": "master equation",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -917,6 +986,7 @@
         "keep": "target space or target category of a map",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -930,6 +1000,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -943,6 +1014,7 @@
         "keep": "mathematical sense (a point lies in a subspace, the spectrum lies on a line)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -956,6 +1028,7 @@
         "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -969,6 +1042,7 @@
         "keep": "operating-system concept and keywords (USER directive, useradd, non-root user, the MAMBA_USER variable)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -986,6 +1060,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -999,6 +1074,7 @@
         "keep": null,
         "context": "heading",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1012,6 +1088,7 @@
         "keep": null,
         "context": "inline_code",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1025,6 +1102,7 @@
         "keep": null,
         "context": "link",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1038,6 +1116,7 @@
         "keep": null,
         "context": "link",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1051,6 +1130,7 @@
         "keep": null,
         "context": "code_block",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1064,6 +1144,7 @@
         "keep": "quoted text from cited sources",
         "context": "code_block",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1077,6 +1158,7 @@
         "keep": null,
         "context": "code_block",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1090,6 +1172,7 @@
         "keep": null,
         "context": "inline_code",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1103,6 +1186,7 @@
         "keep": null,
         "context": "link",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1116,6 +1200,7 @@
         "keep": null,
         "context": "link",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1129,6 +1214,7 @@
         "keep": null,
         "context": "heading",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1142,6 +1228,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -1159,6 +1246,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1172,6 +1260,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1185,6 +1274,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1198,6 +1288,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1211,6 +1302,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1224,6 +1316,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1237,6 +1330,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -1254,6 +1348,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1267,6 +1362,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1280,6 +1376,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1293,6 +1390,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1306,6 +1404,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1319,6 +1418,7 @@
         "keep": "quoted text from cited sources",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1332,6 +1432,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1345,6 +1446,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1358,6 +1460,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1371,6 +1474,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -1388,6 +1492,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1401,6 +1506,7 @@
         "keep": null,
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1414,6 +1520,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1427,6 +1534,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1440,6 +1548,7 @@
         "keep": null,
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1453,6 +1562,7 @@
         "keep": null,
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1466,6 +1576,7 @@
         "keep": "quoted text from cited sources; established technical terms (for example file owner in operating-system permissions)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1479,6 +1590,7 @@
         "keep": null,
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -1496,6 +1608,7 @@
         "keep": null,
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1509,6 +1622,7 @@
         "keep": "exponent, power series, power law, physical power",
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1522,6 +1636,7 @@
         "keep": null,
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -1539,6 +1654,7 @@
         "keep": null,
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1552,6 +1668,7 @@
         "keep": null,
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1565,6 +1682,7 @@
         "keep": null,
         "context": "text",
         "match_type": "stem",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1578,6 +1696,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       },
@@ -1591,6 +1710,7 @@
         "keep": "established mathematical terms (objects and morphisms of a category, terminal object, Thom object, universal object)",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }
@@ -1608,6 +1728,7 @@
         "keep": "dominant eigenvalue, dominant term, dominant weight",
         "context": "text",
         "match_type": "exact",
+        "file_type": "markdown",
         "decision": "keep",
         "review_note": "Mathematical sense in the fixture."
       },
@@ -1621,6 +1742,7 @@
         "keep": null,
         "context": "text",
         "match_type": "lemma",
+        "file_type": "markdown",
         "decision": null,
         "review_note": null
       }

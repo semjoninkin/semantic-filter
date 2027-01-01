@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .file_types import CONFIG_TYPES, detect_file_type
 from .matching import WordEntry, match_path_components, match_text
 from .paths import find_path_components
 from .stoplist import DEFAULT_STOPLIST_PATH, load_stoplist
@@ -67,14 +68,16 @@ def find_markdown_files(root: Path) -> list[Path]:
     return sorted(found)
 
 
-def find_scan_files(root: Path, include_code: bool = False) -> list[Path]:
-    """Return sorted files to scan: Markdown, plus Python files when opted in.
+def find_scan_files(
+    root: Path, include_code: bool = False, include_config: bool = False
+) -> list[Path]:
+    """Return sorted files to scan: Markdown, plus Python and configuration files when opted in.
 
     The exclusions are the same as for find_markdown_files.
     """
     root = Path(root)
     found = find_markdown_files(root)
-    if not include_code:
+    if not include_code and not include_config:
         return found
     excluded = Path(__file__).resolve().parent.parent
     for current, directories, files in os.walk(root):
@@ -86,7 +89,11 @@ def find_scan_files(root: Path, include_code: bool = False) -> list[Path]:
         ]
         for name in files:
             path = directory / name
-            if name.endswith(CODE_SUFFIX) and path.is_file():
+            file_type = detect_file_type(name)
+            if path.is_file() and (
+                (include_code and file_type == "python")
+                or (include_config and file_type in CONFIG_TYPES)
+            ):
                 found.append(path)
     return sorted(found)
 
@@ -149,29 +156,41 @@ def build_words_report(
     reviews: list[Review] | None = None,
     include_code: bool = False,
     stoplist: frozenset[str] | None = None,
+    include_config: bool = False,
 ) -> dict[str, Any]:
     """Match all discovered files and return a stage 1 report."""
     root = Path(root)
     if stoplist is None:
         stoplist = load_stoplist(DEFAULT_STOPLIST_PATH)
     reviews = reviews or []
-    files = find_scan_files(root, include_code)
+    files = find_scan_files(root, include_code, include_config=include_config)
     hits: list[dict[str, Any]] = []
     file_counts: dict[str, int] = {}
     for path in files:
         relative = path.relative_to(root).as_posix()
+        file_type = detect_file_type(path)
         file_hits = match_text(
             path.read_text(encoding="utf-8"),
             entries,
             relative,
             code_file=path.suffix == CODE_SUFFIX,
             stoplist=stoplist,
+            config_file=file_type in CONFIG_TYPES,
         )
+        for hit in file_hits:
+            hit["file_type"] = file_type
         file_counts[relative] = len(file_hits)
         hits.extend(file_hits)
     excluded = Path(__file__).resolve().parent.parent
     components = find_path_components(root, (excluded,))
-    hits.extend(match_path_components(components, entries))
+    path_hits = match_path_components(components, entries)
+    for hit in path_hits:
+        hit["file_type"] = (
+            "directory"
+            if hit["path_type"] == "directory"
+            else detect_file_type(hit["file"]) or "other"
+        )
+    hits.extend(path_hits)
     apply_reviews(hits, reviews)
     return {
         "pipeline": list(PIPELINE),

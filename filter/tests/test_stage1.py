@@ -146,6 +146,7 @@ def test_repository_itself(
             "match_type",
             "decision",
             "review_note",
+            "file_type",
         }
         if hit["context"] == "path":
             fields.add("path_type")
@@ -169,6 +170,7 @@ def test_repository_itself(
             "code_file",
             "import",
             "path",
+            "config_file",
         }
         if hit["context"] == "path":
             path = REPO_ROOT / hit["file"]
@@ -221,7 +223,7 @@ def test_repository_itself(
     assert report["notes"] == [lexicon_filter.REVIEW_NOTE, lexicon_filter.WORD_FORMS_NOTE]
     assert report["counts_by_context"] == {
         context: sum(1 for hit in report["hits"] if hit["context"] == context)
-        for context in ("text", "code_block", "inline_code", "link", "heading", "code_file", "import", "path")
+        for context in ("text", "code_block", "inline_code", "link", "heading", "code_file", "import", "path", "config_file")
     }
     assert sum(report["counts_by_context"].values()) == report["hit_count"]
 

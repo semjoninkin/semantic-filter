@@ -99,7 +99,12 @@ def test_path_exclusions_and_separate_content(tmp_path: Path, use_git: bool) -> 
         ("asset.md", 1, "resource")
     ]
     projected = content_only(report)
-    assert projected["hits"] == content
+    assert all("file_type" in hit for hit in content)
+    assert all("file_type" not in hit for hit in projected["hits"])
+    assert projected["hits"] == [
+        {key: value for key, value in hit.items() if key != "file_type"}
+        for hit in content
+    ]
     assert projected["hit_count"] == 1
     assert "path" not in projected["counts_by_context"]
 
