@@ -59,7 +59,6 @@ protect_branch() {
     | {
         required_status_checks: {
           strict: true,
-          contexts: .,
           checks: (map({context: ., app_id: $app}))
         },
         enforce_admins: true,
