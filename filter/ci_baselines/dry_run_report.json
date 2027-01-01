@@ -1,6 +1,5 @@
 {
   "stage": 1,
   "markdown_files": 3,
-  "tokens": 3056,
-  "roberta_model": "SamLowe/roberta-base-go_emotions"
+  "tokens": 3071
 }
