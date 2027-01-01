@@ -19,7 +19,7 @@ import os
 import re
 import sys
 import token
-import tokenize
+import tokenize as python_tokenize
 from dataclasses import dataclass
 from bisect import bisect_right
 from pathlib import Path
@@ -467,7 +467,7 @@ def code_tokens(text: str, start: int, end: int) -> list[CodeToken]:
         token.ENDMARKER,
     }
     try:
-        for item in tokenize.generate_tokens(io.StringIO(source).readline):
+        for item in python_tokenize.generate_tokens(io.StringIO(source).readline):
             if item.type in ignored:
                 continue
             result.append(
@@ -478,7 +478,7 @@ def code_tokens(text: str, start: int, end: int) -> list[CodeToken]:
                     offset(item.end, is_end=True),
                 )
             )
-    except (tokenize.TokenError, SyntaxError, ValueError):
+    except (python_tokenize.TokenError, SyntaxError, ValueError):
         pass
     return result
 
