@@ -30,13 +30,13 @@ def code_report() -> dict[str, object]:
 
 def test_code_fixtures_match_expected(capsys: pytest.CaptureFixture[str]) -> None:
     """Python fixtures produce exactly the recorded hits, all in code_file."""
-    expected = json.loads((FIXTURES / "expected.json").read_text(encoding="utf-8"))
+    expected = json.loads((CODE / "expected.json").read_text(encoding="utf-8"))
     report = code_report()
     assert report["include_code"] is True
     assert report["python_files"] == 1
     assert report["markdown_files"] == 0
     assert list(report["files"]) == ["sample_identifiers.py"]
-    assert report["hits"] == expected["code"]["sample_identifiers.py"]
+    assert report["hits"] == expected["sample_identifiers.py"]
     assert report["hits"]
     assert all(hit["context"] == "code_file" for hit in report["hits"])
     assert all(hit["match_type"] in {"exact", "lemma", "stem"} for hit in report["hits"])
