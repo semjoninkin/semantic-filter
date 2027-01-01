@@ -2,18 +2,19 @@
 # The single registry of the models of the dharma filter and the pass of each one.
 # Only openly licensed models are admitted: models trained from scratch, or
 # fine-tuned without a teacher model. No teacher-student compressed models.
-# Every selected Layer 2 entry runs as a separate pass, in the order below.
+# Every selected entry that refers to the model pass runs as a separate
+# sub-pass, in the order below.
 # threshold: a pass flags a line when a counted label has a score at or above
 # this value. 0.5 is the typical threshold stated on the card of the emotion
 # model; for the toxicity model it is the point where the logit is zero.
 # ignored_labels: labels that do not flag a line.
-# The Layer 3 entry is deferred until a CUDA environment is available.
+# The CUDA entry is deferred until a CUDA environment is available.
 # Unknown values are written as null.
 models:
   - id: emotion
     model: SamLowe/roberta-base-go_emotions
     pass: emotion
-    layer: 2
+    runs_in: model
     runtime: local-cpu
     license: MIT
     training_data:
@@ -28,7 +29,7 @@ models:
   - id: toxicity
     model: unitary/toxic-bert
     pass: toxicity
-    layer: 2
+    runs_in: model
     runtime: local-cpu
     license: Apache-2.0
     training_data:
@@ -40,10 +41,10 @@ models:
     ignored_labels: []
     status: selected
 
-  - id: layer3-cuda
+  - id: cuda-deferred
     model: null
     pass: null
-    layer: 3
+    runs_in: null
     runtime: cuda
     license: null
     training_data: null

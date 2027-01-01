@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Tests for Layer 2 passes with a synthetic scorer. No model is loaded."""
+"""Tests for the model passes with a synthetic scorer. No model is loaded."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ sys.path.insert(0, str(FILTER_DIR))
 
 import lexicon_filter  # noqa: E402
 from lexer.models import load_models  # noqa: E402
-from lexer.passes import layer2_entries, record_layer2, review_order  # noqa: E402
+from lexer.passes import model_entries, record_model_passes, review_order  # noqa: E402
 
 LINES = [
     "neutral use",
@@ -66,9 +66,9 @@ def report_for(tmp_path: Path) -> dict[str, Any]:
     return lexicon_filter.build_words_report(tmp_path, entries)
 
 
-def test_selected_layer2_entries_run_in_registry_order() -> None:
+def test_selected_model_entries_run_in_registry_order() -> None:
     entries = load_models(FIXTURE)
-    assert [entry["id"] for entry in layer2_entries(entries)] == [
+    assert [entry["id"] for entry in model_entries(entries, "model")] == [
         "synthetic-emotion",
         "synthetic-toxicity",
     ]
@@ -81,9 +81,9 @@ def test_selected_layer2_entries_run_in_registry_order() -> None:
         "context": "text",
         "status": "needs_review",
     }
-    record_layer2([hit], reversed_entries, factory)
+    record_model_passes([hit], model_entries(reversed_entries, "model"), factory)
     assert factory.created == ["synthetic-toxicity", "synthetic-emotion"]
-    assert hit["layer2"] == {
+    assert hit["model"] == {
         "passes": ["synthetic-toxicity", "synthetic-emotion"],
         "priority": 2,
     }
@@ -93,7 +93,7 @@ def test_union_and_priority_leave_statuses_unchanged(tmp_path: Path) -> None:
     report = report_for(tmp_path)
     before = copy.deepcopy(report)
     factory = SyntheticScorers()
-    record_layer2(report["hits"], load_models(FIXTURE), factory)
+    record_model_passes(report["hits"], model_entries(load_models(FIXTURE), "model"), factory)
 
     assert factory.created == ["synthetic-emotion", "synthetic-toxicity"]
     assert [key for key, _ in factory.calls] == factory.created
@@ -113,47 +113,47 @@ def test_union_and_priority_leave_statuses_unchanged(tmp_path: Path) -> None:
     assert {hit["line"] for hit in content} == {1, 2, 3, 4}
     for hit in content:
         if expected[hit["line"]] is None:
-            assert "layer2" not in hit
+            assert "model" not in hit
         else:
-            assert hit["layer2"] == expected[hit["line"]]
+            assert hit["model"] == expected[hit["line"]]
 
     stripped = copy.deepcopy(report)
     for hit in stripped["hits"]:
-        hit.pop("layer2", None)
+        hit.pop("model", None)
     assert stripped == before
 
     ordered = review_order(report["hits"])
-    priorities = [hit.get("layer2", {}).get("priority", 0) for hit in ordered]
+    priorities = [hit.get("model", {}).get("priority", 0) for hit in ordered]
     assert priorities == sorted(priorities, reverse=True)
     assert priorities[0] == 2
 
 
-def test_deferred_and_other_layers_are_skipped() -> None:
+def test_deferred_and_other_pass_references_are_skipped() -> None:
     entries = load_models(FIXTURE)
     entries[0]["status"] = "deferred"
-    entries[1]["layer"] = 3
+    entries[1]["runs_in"] = "cleanup"
     factory = SyntheticScorers()
     hits = [{"matched": "both use", "status": "needs_review"}]
-    record_layer2(hits, entries, factory)
+    record_model_passes(hits, model_entries(entries, "model"), factory)
     assert factory.created == []
-    assert "layer2" not in hits[0]
+    assert "model" not in hits[0]
 
 
 def test_repository_registry_selects_emotion_then_toxicity() -> None:
-    entries = layer2_entries(load_models(REPO_ROOT / "models.yaml"))
+    entries = model_entries(load_models(REPO_ROOT / "models.yaml"), "model")
     assert [entry["id"] for entry in entries] == ["emotion", "toxicity"]
 
 
 def test_no_hits_load_no_model() -> None:
     factory = SyntheticScorers()
-    record_layer2([], load_models(FIXTURE), factory)
+    record_model_passes([], model_entries(load_models(FIXTURE), "model"), factory)
     assert factory.created == []
 
 
 def test_mismatched_scores_are_rejected() -> None:
     hits = [{"matched": "use", "status": "needs_review"}]
     with pytest.raises(ValueError, match="returned 0 results"):
-        record_layer2(hits, load_models(FIXTURE), lambda entry: lambda texts: [])
+        record_model_passes(hits, model_entries(load_models(FIXTURE), "model"), lambda entry: lambda texts: [])
 
 
 @pytest.mark.parametrize(
@@ -182,7 +182,7 @@ def test_invalid_decision_fields_are_rejected(
         load_models(path)
 
 
-def test_command_line_runs_layer2_only_when_requested(
+def test_command_line_runs_model_passes_only_when_requested(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = tmp_path / "repo"
@@ -201,20 +201,20 @@ def test_command_line_runs_layer2_only_when_requested(
     assert set(dry) == {"stage", "markdown_files", "tokens"}
     assert lexicon_filter.main(common + ["--match-words"]) == 0
     plain = json.loads(out.read_text(encoding="utf-8"))
-    assert all("layer2" not in hit for hit in plain["hits"])
+    assert all("model" not in hit for hit in plain["hits"])
 
     monkeypatch.setattr(lexicon_filter, "create_transformers_scorer", factory)
-    assert lexicon_filter.main(common + ["--match-words", "--layer2"]) == 0
+    assert lexicon_filter.main(common + ["--match-words", "--model-passes"]) == 0
     assert factory.created == ["emotion", "toxicity"]
     report = json.loads(out.read_text(encoding="utf-8"))
-    assert report["hits"][0]["layer2"] == {
+    assert report["hits"][0]["model"] == {
         "passes": ["emotion", "toxicity"],
         "priority": 2,
     }
     assert report["hits"][0]["status"] == plain["hits"][0]["status"]
 
 
-def test_layer2_requires_word_matching() -> None:
+def test_model_passes_require_word_matching() -> None:
     with pytest.raises(SystemExit) as error:
-        lexicon_filter.parse_args(["--dry-run", "--layer2"])
+        lexicon_filter.parse_args(["--dry-run", "--model-passes"])
     assert error.value.code == 2

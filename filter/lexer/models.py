@@ -17,7 +17,7 @@ FIELDS = (
     "id",
     "model",
     "pass",
-    "layer",
+    "runs_in",
     "runtime",
     "license",
     "training_data",
@@ -28,7 +28,6 @@ FIELDS = (
     "status",
 )
 PASSES = ("emotion", "toxicity")
-LAYERS = (2, 3)
 RUNTIMES = ("local-cpu", "cuda")
 STATUSES = ("selected", "deferred")
 TEXT_FIELDS = ("model", "license", "params", "size")
@@ -61,9 +60,11 @@ def _check_entry(path: Path, index: int, item: object) -> dict[str, Any]:
         raise ValueError(f"{where}: unsupported runtime {item['runtime']!r}")
     if not isinstance(item["status"], str) or item["status"] not in STATUSES:
         raise ValueError(f"{where}: unsupported status {item['status']!r}")
-    layer = item["layer"]
-    if type(layer) is not int or layer not in LAYERS:
-        raise ValueError(f"{where}: unsupported layer {layer!r}")
+    runs_in = item["runs_in"]
+    if not (runs_in is None and item["status"] == "deferred") and (
+        not isinstance(runs_in, str) or not runs_in.strip()
+    ):
+        raise ValueError(f"{where}: field runs_in requires a pass name")
 
     deferred = item["status"] == "deferred"
     model_pass = item["pass"]

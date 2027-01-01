@@ -80,10 +80,10 @@ def test_selected_entries_require_text(
         ("pass", "sentiment"),
         ("pass", None),
         ("pass", ["emotion"]),
-        ("layer", 1),
-        ("layer", "2"),
-        ("layer", True),
-        ("layer", None),
+        ("runs_in", ""),
+        ("runs_in", 2),
+        ("runs_in", True),
+        ("runs_in", None),
         ("runtime", "remote"),
         ("runtime", None),
         ("status", "unknown"),
@@ -95,7 +95,8 @@ def test_unsupported_values_are_rejected(
 ) -> None:
     entries = synthetic()
     entries[0][field] = value
-    with pytest.raises(ValueError, match=f"unsupported {field}"):
+    message = "field runs_in requires" if field == "runs_in" else f"unsupported {field}"
+    with pytest.raises(ValueError, match=message):
         load_models(save(tmp_path, entries))
 
 

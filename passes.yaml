@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: CC0-1.0
+# The passes of the dharma filter, in the order in which they run.
+# Each pass has an order number, a name, a kind, and a status.
+# kind selects the implementation from the registry in filter/lexer/strategy.py.
+# status: implemented = the pass runs as part of --match-words;
+#         separate = the pass has its own command and does not change the word report;
+#         placeholder = no implementation exists yet, and the pass does nothing.
+# The model pass expands into one sub-pass per selected entry of models.yaml
+# whose runs_in names this pass, in the order of models.yaml.
+passes:
+  - order: 1
+    name: lexical
+    kind: lexical
+    status: implemented
+
+  - order: 2
+    name: dictionary
+    kind: dictionary
+    status: separate
+
+  - order: 3
+    name: model
+    kind: model
+    status: implemented
+
+  - order: 4
+    name: cleanup
+    kind: cleanup
+    status: implemented

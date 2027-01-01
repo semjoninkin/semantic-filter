@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Real model inference for Layer 2 on CPU.
+"""Real model inference for the model passes on CPU.
 
 Input: a registry entry and a sequence of texts.
 Output: all label scores for each text.

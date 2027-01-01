@@ -8,7 +8,7 @@ stemming (NLTK Snowball, English), spaCy lemmatization (en_core_web_sm),
 matching against words.yaml, and reporting. External lexicon loading and model
 analysis are planned for later stages. Requires Python 3.11 or later. Discovery and dry runs need only the standard
 library; word matching requires PyYAML, NLTK, and spaCy with en_core_web_sm.
-The optional Layer 2 passes also require torch and transformers.
+The optional model passes also require torch and transformers.
 """
 
 from __future__ import annotations
@@ -24,7 +24,9 @@ from lexer.file_types import CONFIG_TYPES, detect_file_type
 from lexer.lemmatization import DEFAULT_SPACY_MODEL  # noqa: F401
 from lexer.inference import create_transformers_scorer
 from lexer.models import load_models
-from lexer.passes import layer2_entries, record_layer2
+from lexer.definitions import load_passes
+from lexer.rules import load_rules
+from lexer.strategy import PassContext, run_passes
 from lexer.matching import WordEntry, load_words, match_text  # noqa: F401
 from lexer.rules import DEFAULT_RULES_PATH  # noqa: F401
 from lexer.report import (  # noqa: F401
@@ -110,7 +112,7 @@ def write_report(report: dict[str, Any], out: Path) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
-        description="Scan Markdown files for lexicon matching and Layer 2 model passes."
+        description="Scan Markdown files for lexicon matching and model passes."
     )
     parser.add_argument(
         "--repo-root",
@@ -136,11 +138,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Match Markdown files against the local word list.",
     )
     parser.add_argument(
-        "--layer2",
+        "--model-passes",
         action="store_true",
         help=(
-            "With --match-words, run every selected Layer 2 entry of models.yaml "
-            "as a separate pass in report mode."
+            "With --match-words, run the model passes of passes.yaml, one sub-pass per "
+            "selected model of models.yaml, in report mode."
         ),
     )
     parser.add_argument(
@@ -174,7 +176,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--rules",
         type=Path,
         default=DEFAULT_RULES_PATH,
-        help="Layer 1 rules for --match-words (default: rules.yaml of this repository).",
+        help="Cleanup rules for --match-words (default: rules.yaml of this repository).",
     )
     parser.add_argument(
         "--reviews",
@@ -183,8 +185,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Review baseline for --match-words (default: filter/reviews.yaml).",
     )
     args = parser.parse_args(argv)
-    if args.layer2 and not args.match_words:
-        parser.error("--layer2 requires --match-words")
+    if args.model_passes and not args.match_words:
+        parser.error("--model-passes requires --match-words")
     return args
 
 
@@ -207,10 +209,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.match_words:
         try:
-            passes = layer2_entries(load_models()) if args.layer2 else []
+            definitions = load_passes()
+            words = load_words(args.words)
+            rules = load_rules(args.rules, {entry.word for entry in words})
+            models = load_models() if args.model_passes else []
             words_report = build_words_report(
                 root,
-                load_words(args.words),
+                words,
                 load_reviews(args.reviews),
                 include_code=args.include_code,
                 include_config=args.include_config,
@@ -219,13 +224,19 @@ def main(argv: list[str] | None = None) -> int:
                 stoplist=load_stoplist(args.stoplist),
                 rules_path=args.rules,
             )
-            if args.layer2:
-                try:
-                    record_layer2(
-                        words_report["hits"], passes, create_transformers_scorer
-                    )
-                except OSError as error:
-                    raise ValueError(str(error)) from error
+            try:
+                run_passes(
+                    definitions,
+                    words_report["hits"],
+                    PassContext(
+                        rules=rules,
+                        models=models,
+                        scorer_factory=create_transformers_scorer,
+                        run_model_passes=args.model_passes,
+                    ),
+                )
+            except OSError as error:
+                raise ValueError(str(error)) from error
         except ValueError as error:
             print(f"Invalid input: {error}", file=sys.stderr)
             return 1

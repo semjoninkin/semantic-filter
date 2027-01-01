@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Layer 2 of the dharma filter: successive model passes in report mode.
+"""Model passes of the dharma filter, in report mode.
 
 Input: the hits of a word report, the entries of models.yaml, and a scorer
 factory.
-Output: a recorded Layer 2 outcome on each hit that at least one pass flags.
-Every selected Layer 2 entry runs as a separate pass, in the order of
-models.yaml. The outcome is the union of the passes. The priority counts the
+Output: a recorded model-pass outcome on each hit that at least one pass flags.
+Every selected entry of models.yaml that refers to the model pass runs as
+a separate sub-pass, in the order of models.yaml. The outcome is the union of the passes. The priority counts the
 passes that flagged a hit and only orders the review. Hit statuses do not
 change.
 Depends on matching (for the line around each hit).
@@ -23,17 +23,19 @@ ScorerFactory = Callable[
 ]
 
 
-def layer2_entries(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Return every selected Layer 2 entry in registry order."""
+def model_entries(
+    entries: list[dict[str, Any]], pass_name: str
+) -> list[dict[str, Any]]:
+    """Return the selected entries that refer to the named pass, in registry order."""
     selected = [
         entry
         for entry in entries
-        if entry["status"] == "selected" and entry["layer"] == 2
+        if entry["status"] == "selected" and entry["runs_in"] == pass_name
     ]
     for entry in selected:
         if entry["runtime"] != "local-cpu":
             raise ValueError(
-                f"models.yaml: Layer 2 entry {entry['id']!r} requires the local-cpu runtime"
+                f"models.yaml: model pass entry {entry['id']!r} requires the local-cpu runtime"
             )
     return selected
 
@@ -57,13 +59,13 @@ def flags_text(entry: dict[str, Any], scores: list[dict[str, Any]]) -> bool:
     )
 
 
-def record_layer2(
+def record_model_passes(
     hits: list[dict[str, Any]],
     entries: list[dict[str, Any]],
     factory: ScorerFactory,
 ) -> None:
-    """Run each selected Layer 2 pass and record the union on the hits."""
-    selected = layer2_entries(entries)
+    """Run each selected model sub-pass and record the union on the hits."""
+    selected = entries
     contexts = [hit_context(hit) for hit in hits]
     unique = list(dict.fromkeys(contexts))
     flagged: list[list[str]] = [[] for _ in hits]
@@ -74,7 +76,7 @@ def record_layer2(
         results = scorer(unique)
         if len(results) != len(unique):
             raise ValueError(
-                f"Layer 2 pass {entry['id']!r} returned {len(results)} results "
+                f"Model pass {entry['id']!r} returned {len(results)} results "
                 f"for {len(unique)} texts"
             )
         decisions = {
@@ -86,15 +88,15 @@ def record_layer2(
         del scorer
     for hit, passes in zip(hits, flagged):
         if passes:
-            hit["layer2"] = {"passes": passes, "priority": len(passes)}
+            hit["model"] = {"passes": passes, "priority": len(passes)}
 
 
 def review_order(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Return hits ordered for review, higher Layer 2 priority first.
+    """Return hits ordered for review, higher model-pass priority first.
 
     The sort is stable: hits with the same priority keep the report order.
     """
     return sorted(
         hits,
-        key=lambda hit: -int(hit.get("layer2", {}).get("priority", 0)),
+        key=lambda hit: -int(hit.get("model", {}).get("priority", 0)),
     )

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC0-1.0
-# Layer 1 rules of the dharma filter (see dharma.md and filter/README.md).
+# Cleanup rules of the dharma filter (see dharma.md and filter/README.md).
 # The list is empty until rules are agreed. Each rule is a mapping:
 #   - id: unique name of the rule
 #     term: canonical entry from words.yaml

@@ -17,7 +17,7 @@ from typing import Any
 from .file_types import CONFIG_TYPES, detect_file_type
 from .matching import WordEntry, match_path_components, match_text
 from .paths import find_path_components
-from .rules import DEFAULT_RULES_PATH, load_rules, record_layer1
+from .rules import DEFAULT_RULES_PATH, load_rules
 from .soft import SOFT_WARNING, find_soft_files, read_soft_text
 from .stoplist import DEFAULT_STOPLIST_PATH, load_stoplist
 from .tokenization import CODE_SUFFIX, CONTEXTS
@@ -253,7 +253,6 @@ def build_words_report(
     hits.extend(path_hits)
     route_all_to_review(hits)
     apply_reviews(hits, reviews)
-    record_layer1(hits, rules)
     report: dict[str, Any] = {
         "pipeline": list(PIPELINE),
         "stage": 1,

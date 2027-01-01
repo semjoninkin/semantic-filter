@@ -37,7 +37,7 @@ from .tokenization import (
 )
 
 # Text immediately left and right of each returned hit, on the same line,
-# keyed by id(hit). Layer 1 rules read it for their before and after checks.
+# keyed by id(hit). Cleanup rules read it for their before and after checks.
 # The entries are not part of the hit dictionaries, so reports stay unchanged.
 HIT_SURROUNDINGS: dict[int, tuple[str, str]] = {}
 

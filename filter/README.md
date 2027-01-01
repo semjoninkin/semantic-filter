@@ -11,9 +11,9 @@ read-only input and remain unchanged.
 - **Harvard General Inquirer**: general semantic and evaluative categories.
 - **NRC VAD**: valence, arousal, and dominance scores.
 - **Moral Foundations**: vocabulary associated with moral foundations.
-- **Layer 2 models**: every selected Layer 2 entry of `models.yaml` runs as a
-  separate pass. Layer 2 always runs the whole list.
-  The passes are described in [Layer 2 model passes](#layer-2-model-passes-report-mode).
+- **Model passes**: every selected entry of `models.yaml` that refers to the
+  model pass runs as a separate sub-pass. The model pass always runs the whole
+  list. The passes are described in [Passes](#passes).
 
 ## Installation
 
@@ -27,12 +27,12 @@ python -m pip install -r filter/requirements.txt
 | Package | Version | Role |
 | --- | --- | --- |
 | `torch` | `2.16.0+cpu` | CPU-only build of PyTorch, from the official PyTorch CPU wheel index `https://download.pytorch.org/whl/cpu` |
-| `transformers` | `5.27.1` | Hugging Face library for the Layer 2 model passes |
+| `transformers` | `5.27.1` | Hugging Face library for the model passes |
 
 Both packages support Python 3.11 and later, including Python 3.12 in CI.
 Installing them downloads no model. Only `filter/lexer/inference.py` imports
-transformers, and only when Layer 2 runs with real models. CI runs Layer 2
-only with a synthetic scorer and neither downloads nor runs any model.
+transformers, and only when the model passes run with real models. CI runs the
+model passes only with a synthetic scorer and neither downloads nor runs any model.
 
 ## Stages
 
@@ -136,9 +136,36 @@ entries with a `keep` field stay `needs_review`, and a recorded decision in
 `reviews.yaml` still turns a `needs_review` hit into `reviewed`. Binary files
 are still skipped in soft mode.
 
-## Layer 1 rules (report mode)
+## Passes
 
-`rules.yaml` in the repository root holds the deterministic Layer 1 rules
+`passes.yaml` in the repository root defines the passes of the filter. It is a
+mapping with one key, `passes`. Each pass has `order` (a unique positive
+integer), `name` (unique), `kind`, and `status`. The order of execution is the
+order number, not the position in the file and not anything written in Python.
+
+| Order | Name | Kind | Status | Existing component |
+| --- | --- | --- | --- | --- |
+| 1 | `lexical` | `lexical` | `implemented` | Word matching against `words.yaml`, which produces the hits |
+| 2 | `dictionary` | `dictionary` | `separate` | Stage 2 dictionary scoring, `filter/score_dictionaries.py`, which writes its own files and does not change the word report |
+| 3 | `model` | `model` | `implemented` | Model passes; one sub-pass per selected entry of `models.yaml` whose `runs_in` is `model`, in file order |
+| 4 | `cleanup` | `cleanup` | `implemented` | Deterministic rules of `rules.yaml`, in report mode |
+
+`status: placeholder` marks a pass that has no implementation. Such a pass does
+nothing. A new pass is added by a new entry in `passes.yaml` and, when its kind
+is new, one implementation class registered in `KINDS` in
+`filter/lexer/strategy.py`.
+
+`filter/lexer/definitions.py` loads and validates `passes.yaml`: order numbers
+and names are unique, and `kind` and `status` are known values.
+`filter/lexer/strategy.py` defines the common interface `Pass` with `apply`,
+and one implementation per kind. `--match-words` applies the passes to the
+hits after the word report is built. The model sub-passes run only with
+`--model-passes`. Report mode is unchanged: passes record outcomes and do not
+change hit statuses.
+
+## Cleanup rules (report mode)
+
+`rules.yaml` in the repository root holds the deterministic cleanup rules
 described in `dharma.md`. It is a mapping with one key, `rules`, whose value
 is a list of rules. The list starts empty, until rules are agreed. Each rule
 has these fields:
@@ -167,13 +194,13 @@ matching rule says `deny`, the outcome is `deny`; otherwise, if any matching
 rule says `allow`, the outcome is `allow`. The checks are literal: no model
 and no part-of-speech analysis take part.
 
-Layer 1 runs in report mode. The outcome is recorded on the hit as
-`layer1: {decision: allow|deny, rules: [ids]}`, where `rules` lists the ids
+The cleanup pass runs in report mode. The outcome is recorded on the hit as
+`cleanup: {decision: allow|deny, rules: [ids]}`, where `rules` lists the ids
 of the rules that gave the decision, in file order. A hit that no rule
-matches has no `layer1` field. The status of the hit does not change:
+matches has no `cleanup` field. The status of the hit does not change:
 every hit stays `needs_review`, or `reviewed` when a recorded review applies.
 With the empty `rules.yaml` of this repository, all reports are the same as
-before Layer 1.
+before the cleanup pass.
 
 ## Model registry
 
@@ -181,7 +208,7 @@ before Layer 1.
 the dharma filter and their passes are declared. It is a mapping with one
 key, `models`, whose value is a list of entries. Each entry has `id` (a unique
 short key), `model` (the Hugging Face name), `pass` (`emotion` or `toxicity`),
-`layer` (2 or 3), `runtime` (`local-cpu` or `cuda`), `license`,
+`runs_in` (the name of the pass in `passes.yaml` that runs the model, or `null`), `runtime` (`local-cpu` or `cuda`), `license`,
 `training_data` (`name` and `license`), `params`, `size`, `threshold`,
 `ignored_labels`, and `status` (`selected` or `deferred`).
 
@@ -189,18 +216,18 @@ short key), `model` (the Hugging Face name), `pass` (`emotion` or `toxicity`),
 fields. A selected entry has a model and a license; a deferred entry may have
 `null` for values that are not known yet. The license of the training data is
 also `null` when no license is recorded for it. The loader reads metadata
-only and downloads no model. The Layer 2 passes take their models from this registry.
+only and downloads no model. The model passes take their models from this registry.
 
-## Layer 2 model passes (report mode)
+## Model passes (report mode)
 
 ```bash
-python filter/lexicon_filter.py --repo-root . --words words.yaml --out word_report.json --match-words --layer2
+python filter/lexicon_filter.py --repo-root . --words words.yaml --out word_report.json --match-words --model-passes
 ```
 
-With `--layer2`, the filter reads every entry of `models.yaml` with
-`status: selected` and `layer: 2` and runs each one as a separate pass, in the
-order of the file. Deferred entries and Layer 3 entries do not run. Without
-`--layer2`, the filter loads no model.
+With `--model-passes`, the model pass reads every entry of `models.yaml` with
+`status: selected` whose `runs_in` names that pass, and runs each one as a
+separate sub-pass, in the order of the file. Deferred entries do not run.
+Without `--model-passes`, the filter loads no model.
 
 Each selected model is a text classifier, not a classifier of single words.
 The context of a hit is the line containing it (for a path hit, the file or
@@ -215,12 +242,12 @@ a positive logit. Neither value was fitted to data. Inputs longer than 512
 tokens are truncated by the tokenizer.
 
 The results are combined as a union. A hit flagged by at least one pass gets
-`layer2: {passes: [...], priority: <n>}`, where `passes` lists the keys of the
+`model: {passes: [...], priority: <n>}`, where `passes` lists the keys of the
 entries in the order they ran, and `priority` is the number of those passes.
 The field is omitted when no pass flags the hit. The priority only orders the
 review: `review_order` in `filter/lexer/passes.py` returns the hits with
 higher priority first, while the report keeps its original order. The status
-of a hit does not change, and its Layer 1 outcome remains on the same hit.
+of a hit does not change, and its cleanup pass outcome remains on the same hit.
 
 `filter/lexer/passes.py` runs the passes with a scorer factory. The command
 line gives it `create_transformers_scorer` from `filter/lexer/inference.py`,
@@ -459,10 +486,12 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/soft.py` | The scan root and excluded directories | Files of unsupported types and their decoded UTF-8 text, with binary files skipped |
 | `filter/lexer/evaluation.py` | Gold items and compiled `words.yaml` entries | Per-item outcomes and precision, recall, and F1 |
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
-| `filter/lexer/rules.py` | The path of `rules.yaml` and the canonical terms of `words.yaml` | Validated Layer 1 rules, and a recorded Layer 1 outcome on each hit that a rule matches, without changing the hit status |
+| `filter/lexer/rules.py` | The path of `rules.yaml` and the canonical terms of `words.yaml` | Validated cleanup rules, and a recorded cleanup outcome on each hit that a rule matches, without changing the hit status |
 | `filter/lexer/models.py` | The path of `models.yaml` | Validated model registry entries |
-| `filter/lexer/passes.py` | Report hits, registry entries, and a scorer factory | Recorded Layer 2 outcomes on the hits that at least one pass flags, without changing the hit status |
-| `filter/lexer/inference.py` | A selected Layer 2 registry entry | A CPU scorer that returns label scores for texts |
+| `filter/lexer/definitions.py` | The path of `passes.yaml` | Validated pass definitions, sorted by order number |
+| `filter/lexer/strategy.py` | Pass definitions, report hits, and a pass context | The hits after every pass has been applied, in order |
+| `filter/lexer/passes.py` | Report hits, registry entries, and a scorer factory | Recorded model-pass outcomes on the hits that at least one pass flags, without changing the hit status |
+| `filter/lexer/inference.py` | A selected model registry entry | A CPU scorer that returns label scores for texts |
 | `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
 

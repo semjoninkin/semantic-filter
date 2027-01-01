@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Layer 1 of the dharma filter: deterministic rules in report mode.
+"""Cleanup pass of the dharma filter: deterministic rules in report mode.
 
 Input: the path of rules.yaml, the canonical terms of words.yaml, and the
 hits of a stage 1 report together with the text around each hit.
-Output: validated rules, and a recorded Layer 1 outcome on each hit that at
+Output: validated rules, and a recorded cleanup outcome on each hit that at
 least one rule matches. The checks are literal: the term, the scope, and
 optional regular expressions on the text left and right of the match on the
 same line. No model and no part-of-speech analysis take part. Report mode
@@ -32,7 +32,7 @@ PROSE_CONTEXTS = ("text", "link", "heading")
 
 @dataclass(frozen=True)
 class Rule:
-    """A validated Layer 1 rule."""
+    """A validated cleanup rule."""
 
     id: str
     term: str
@@ -181,7 +181,7 @@ def rule_matches(rule: Rule, hit: dict[str, Any]) -> bool:
 
 
 def evaluate_hit(hit: dict[str, Any], rules: list[Rule]) -> dict[str, Any] | None:
-    """Return the Layer 1 outcome for one hit, or None when no rule matches.
+    """Return the cleanup outcome for one hit, or None when no rule matches.
 
     Any matching deny rule gives deny; otherwise any matching allow rule
     gives allow. The recorded rule ids are those of the deciding rules, in
@@ -197,12 +197,12 @@ def evaluate_hit(hit: dict[str, Any], rules: list[Rule]) -> dict[str, Any] | Non
     }
 
 
-def record_layer1(hits: list[dict[str, Any]], rules: list[Rule]) -> None:
-    """Record Layer 1 outcomes on hits without changing their status."""
+def record_cleanup(hits: list[dict[str, Any]], rules: list[Rule]) -> None:
+    """Record cleanup outcomes on hits without changing their status."""
     active = [rule for rule in rules if rule.retired is None]
     if not active:
         return
     for hit in hits:
         outcome = evaluate_hit(hit, active)
         if outcome is not None:
-            hit["layer1"] = outcome
+            hit["cleanup"] = outcome
