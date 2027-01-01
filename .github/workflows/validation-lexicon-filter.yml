@@ -42,7 +42,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
-        run: python -m py_compile filter/lexicon_filter.py filter/lexer/*.py filter/check_import_cycles.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py
+        run: python -m py_compile filter/lexicon_filter.py filter/lexer/*.py filter/check_import_cycles.py filter/content_report.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py filter/tests/test_stage1_paths.py
 
       - name: Check package import graph has no cycles
         run: python filter/check_import_cycles.py
@@ -119,14 +119,26 @@ jobs:
           python -m pytest -v -W error -p no:cacheprovider filter/tests --ignore=filter/fixtures/code \
             --junitxml="$RUNNER_TEMP/filter-artifacts/junit.xml"
 
-      - name: Compare JSON reports with the pre-refactor baseline
+      - name: Compare content reports with the pre-refactor baseline
         run: |
           set -euo pipefail
           diff -u filter/ci_baselines/dry_run_report.json lexicon_report.json
-          diff -u filter/ci_baselines/code_report.json "$RUNNER_TEMP/filter-artifacts/code_report.json"
-          diff -u filter/ci_baselines/repository_word_report.json "$RUNNER_TEMP/filter-artifacts/word_report.json"
-          diff -u filter/ci_baselines/repository_word_report.json "$RUNNER_TEMP/filter-artifacts/test-repository-report.json"
-          echo "Report equality check passed: dry-run, code fixture, and repository reports are byte-identical to the baseline."
+          mkdir -p "$RUNNER_TEMP/content-reports"
+          python filter/content_report.py "$RUNNER_TEMP/filter-artifacts/code_report.json" "$RUNNER_TEMP/content-reports/code_report.json"
+          python filter/content_report.py "$RUNNER_TEMP/filter-artifacts/word_report.json" "$RUNNER_TEMP/content-reports/word_report.json" "$RUNNER_TEMP/filter-artifacts/repository-path-hits.json"
+          python filter/content_report.py "$RUNNER_TEMP/filter-artifacts/test-repository-report.json" "$RUNNER_TEMP/content-reports/test-repository-report.json"
+          diff -u filter/ci_baselines/code_report.json "$RUNNER_TEMP/content-reports/code_report.json"
+          diff -u filter/ci_baselines/repository_word_report.json "$RUNNER_TEMP/content-reports/word_report.json"
+          diff -u filter/ci_baselines/repository_word_report.json "$RUNNER_TEMP/content-reports/test-repository-report.json"
+          echo "Content equality check passed: dry-run and content reports are byte-identical to the baseline."
+
+      - name: Check path fixture report
+        run: |
+          set -euo pipefail
+          python filter/lexicon_filter.py --repo-root filter/fixtures/paths             --out "$RUNNER_TEMP/filter-artifacts/path-fixture-report.json" --match-words
+          python filter/content_report.py "$RUNNER_TEMP/filter-artifacts/path-fixture-report.json"             "$RUNNER_TEMP/content-reports/path-fixture-content.json"             "$RUNNER_TEMP/filter-artifacts/path-fixture-hits.json"
+          diff -u filter/fixtures/paths/expected.json "$RUNNER_TEMP/filter-artifacts/path-fixture-hits.json"
+          echo "Path fixture check passed."
 
       - name: Upload report artifact
         if: always()

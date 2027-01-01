@@ -172,6 +172,33 @@ of mathematical uses of *I* in `words.yaml` still applies.
 
 Git ignores the cache directory and generated reports named `lexicon_report.json`.
 
+## Directory and file names
+
+Word matching (`--match-words`) also scans the names of all files and
+directories under the scan root, regardless of file extension. The contents of
+Markdown files, and of Python files with `--include-code`, are scanned
+separately as before. A dry run is unchanged.
+
+- Each directory name is scanned once, not once for every file beneath it.
+  The name of the scan root itself is not scanned.
+- The `filter/` directory is excluded when scanning this repository, as are
+  `.git`, cache directories (`.cache`, `__pycache__`, `.pytest_cache`), and
+  untracked files and directories ignored by Git. Inside a Git working tree,
+  Git determines ignored paths. Outside a Git working tree, local `.gitignore`
+  files are read by the filter.
+- Names are split into words on `/`, `-`, `_`, `.`, and digits. camelCase is
+  not split. A file extension is a word like any other.
+- Each word goes through the same exact, lemma, and stem matching as text.
+  The stop list does not apply to path names.
+- A path hit has `context: path`, and `file` is the relative path of the file
+  or directory. `line` is `null`, because a name has no line number.
+  `matched` is the matching word from that file or directory name.
+  `path_type` is `file` or `directory`. Status rules are the same as for text:
+  stem-only matches and entries with a `keep` field are `needs_review`.
+- Path hits follow the content hits in the report and are included in all
+  aggregate counts, including `counts_by_context.path`. The `files` field
+  continues to count content hits only.
+
 ## Test fixtures
 
 The `fixtures/` directory contains twelve Markdown files:
@@ -207,6 +234,10 @@ python -m pytest -v filter/tests
 - `code/keyword_words.yaml`: fixture-only dictionary for checking keyword
   suppression.
 
+- `paths/`: non-Markdown files and directories whose names exercise exact,
+  lemma, and stem matches, camelCase, digits, extensions, and names without
+  matches. `paths/expected.json` lists the expected path hits.
+
 ## Modules
 
 The implementation is split into the package `filter/lexer/`. Each module
@@ -222,18 +253,22 @@ matching, then the report, then the command-line entry point.
 | `filter/lexer/stoplist.py` | The path of `stoplist.yaml` | The set of names suppressed in code contexts, and a check whether the identifier containing a hit is one of them |
 | `filter/lexer/matching.py` | Document text, compiled `words.yaml` entries, the file name, the code-file flag, and the stop list | Hits with `exact`, `lemma`, or `stem` match types, after stop-list suppression and the import rule (`context: import`, `suggestion: suggest_rename`) |
 | `filter/lexer/report.py` | The scan root, dictionary entries, review decisions, the stop list, and the code flag | The stage 1 report as a dictionary, including file discovery and the review baseline |
+| `filter/lexer/paths.py` | The scan root and excluded directories | Relative file and directory name components with their positions, after exclusions |
 | `filter/lexicon_filter.py` | Command-line arguments | The JSON report file and the printed summary; a thin entry point that re-exports the names used by the tests |
 
-Dependencies: `tokenization` uses only the standard library; `stemming` uses
+Dependencies: `paths` uses only the standard library and Git when available; `tokenization` uses only the standard library; `stemming` uses
 only NLTK; `lemmatization` uses `tokenization`; `stoplist` uses only the
-standard library and PyYAML; `matching` uses `tokenization`, `stemming`,
-`lemmatization`, and `stoplist`; `report` uses `tokenization`, `matching`,
+standard library and PyYAML; `matching` uses `paths`, `tokenization`, `stemming`,
+`lemmatization`, and `stoplist`; `report` uses `paths`, `tokenization`, `matching`,
 and `stoplist`; the entry point uses the package. No module imports the
 entry point. `filter/check_import_cycles.py` checks this import graph in CI.
 
 `filter/ci_baselines/` holds the JSON reports produced by CI before this
-split. CI compares the current dry-run report, the code fixture report, and
-the repository word report with these files byte for byte.
+split. CI compares the current dry-run report directly with its baseline. For the code fixture report and the repository word report,
+`filter/content_report.py` removes path hits and subtracts their counts, and
+CI compares the result with the unchanged baseline byte for byte. Path hits
+from `filter/fixtures/paths/` are compared separately with
+`filter/fixtures/paths/expected.json`.
 
 ## Continuous integration
 

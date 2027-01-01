@@ -14,7 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .matching import WordEntry, match_text
+from .matching import WordEntry, match_path_components, match_text
+from .paths import find_path_components
 from .stoplist import DEFAULT_STOPLIST_PATH, load_stoplist
 from .tokenization import CODE_SUFFIX, CONTEXTS
 
@@ -168,6 +169,9 @@ def build_words_report(
         )
         file_counts[relative] = len(file_hits)
         hits.extend(file_hits)
+    excluded = Path(__file__).resolve().parent.parent
+    components = find_path_components(root, (excluded,))
+    hits.extend(match_path_components(components, entries))
     apply_reviews(hits, reviews)
     return {
         "pipeline": list(PIPELINE),

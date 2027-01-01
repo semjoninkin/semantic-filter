@@ -21,6 +21,7 @@ from typing import Any
 from .lemmatization import lemmatize_tokens
 from .stemming import stem_word
 from .stoplist import DEFAULT_STOPLIST_PATH, is_stoplisted, load_stoplist
+from .paths import PathComponent
 from .tokenization import (
     CODE_CONTEXTS,
     DERIVED_TOKEN_PATTERN,
@@ -117,6 +118,7 @@ def match_text(
     file: str,
     code_file: bool = False,
     stoplist: frozenset[str] | None = None,
+    path_names: bool = False,
 ) -> list[dict[str, Any]]:
     """Match Markdown or Python source against candidate word entries.
 
@@ -138,7 +140,15 @@ def match_text(
         line_starts.append(offset)
         offset += len(raw)
 
-    if code_file:
+    if path_names:
+        # Each line is one word from a file or directory name.
+        blocks = [
+            Block("path", [index])
+            for index in range(len(lines))
+            if lines[index].strip()
+        ]
+        contexts = ["path"] * len(text)
+    elif code_file:
         # Python source is matched line by line; every hit is code_file.
         blocks = [
             Block("code", [index])
@@ -200,6 +210,9 @@ def match_text(
         derived_hits(text, entries, file, line_starts, contexts, collected)
     )
     collected.sort(key=lambda item: (item[0], item[1]))
+    if path_names:
+        # The stop list and the import rule do not apply to path names.
+        return [hit for _, _, hit in collected]
     if stoplist is None:
         stoplist = load_stoplist(DEFAULT_STOPLIST_PATH)
 
@@ -218,6 +231,27 @@ def match_text(
                 hit["context"] = "import"
                 hit["suggestion"] = "suggest_rename"
         result.append(hit)
+    return result
+
+
+def match_path_components(
+    components: list[PathComponent], entries: list[WordEntry]
+) -> list[dict[str, Any]]:
+    """Match words from file and directory names against the dictionary."""
+    # Batch distinct-line matching; retain one line per component.
+    text = chr(10).join(component.text for component in components)
+    if not components:
+        return []
+    hits = match_text(text, entries, "", path_names=True)
+    result: list[dict[str, Any]] = []
+    for hit in hits:
+        component = components[hit["line"] - 1]
+        path_hit = dict(hit)
+        path_hit["file"] = component.path
+        path_hit["line"] = None
+        path_hit["context"] = "path"
+        path_hit["path_type"] = component.path_type
+        result.append(path_hit)
     return result
 
 

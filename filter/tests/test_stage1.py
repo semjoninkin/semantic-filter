@@ -45,10 +45,13 @@ def assert_fixture_category(category: str) -> None:
 
     assert list(report["files"]) == sorted(expected[category])
     actual = [
-        {**hit, "file": f"{category}/{hit['file']}"} for hit in report["hits"]
+        {**hit, "file": f"{category}/{hit['file']}"}
+        for hit in report["hits"]
+        if hit["context"] != "path"
     ]
     assert actual == wanted
-    assert report["hit_count"] == len(wanted)
+    assert report["hit_count"] == len(wanted) + report["counts_by_context"]["path"]
+    assert sum(1 for hit in report["hits"] if hit["context"] == "path") == report["counts_by_context"]["path"]
 
     if category == "negative":
         assert actual == []
@@ -123,9 +126,13 @@ def test_repository_itself(
         name == "filter" or name.startswith("filter/") or ".git" in Path(name).parts
         for name in report["files"]
     )
-    assert report["hits"] == sorted(
-        report["hits"], key=lambda hit: (hit["file"], hit["line"])
+    content_hits = [hit for hit in report["hits"] if hit["context"] != "path"]
+    path_hits = [hit for hit in report["hits"] if hit["context"] == "path"]
+    assert report["hits"] == content_hits + path_hits
+    assert content_hits == sorted(
+        content_hits, key=lambda hit: (hit["file"], hit["line"])
     )
+    assert path_hits == sorted(path_hits, key=lambda hit: hit["file"])
     for hit in report["hits"]:
         fields = {
             "file",
@@ -140,6 +147,8 @@ def test_repository_itself(
             "decision",
             "review_note",
         }
+        if hit["context"] == "path":
+            fields.add("path_type")
         if hit["context"] == "import":
             fields.add("suggestion")
             assert hit["suggestion"] == "suggest_rename"
@@ -159,32 +168,47 @@ def test_repository_itself(
             "heading",
             "code_file",
             "import",
+            "path",
         }
-        assert hit["file"] in report["files"]
-        assert isinstance(hit["line"], int) and hit["line"] >= 1
+        if hit["context"] == "path":
+            path = REPO_ROOT / hit["file"]
+            assert hit["line"] is None
+            assert path.exists()
+            assert hit["path_type"] == ("directory" if path.is_dir() else "file")
+            assert ".git" not in Path(hit["file"]).parts
+            assert Path(hit["file"]).parts[0] != "filter"
+            assert hit["matched"] in path.name
+        else:
+            assert hit["file"] in report["files"]
+            assert isinstance(hit["line"], int) and hit["line"] >= 1
         assert isinstance(hit["term"], str) and hit["term"]
         assert isinstance(hit["category"], str) and hit["category"]
         assert isinstance(hit["matched"], str) and hit["matched"]
         assert hit["status"] in {"flagged", "needs_review", "reviewed"}
         assert hit["keep"] is None or isinstance(hit["keep"], str)
-        lines = (
-            (REPO_ROOT / hit["file"])
-            .read_text(encoding="utf-8")
-            .splitlines(keepends=True)
-        )
-        first_line = lines[hit["line"] - 1]
-        from_start = "".join(lines[hit["line"] - 1:])
-        assert any(
-            from_start.startswith(hit["matched"], offset)
-            for offset in range(len(first_line))
-        )
+        if hit["context"] != "path":
+            lines = (
+                (REPO_ROOT / hit["file"])
+                .read_text(encoding="utf-8")
+                .splitlines(keepends=True)
+            )
+            first_line = lines[hit["line"] - 1]
+            from_start = "".join(lines[hit["line"] - 1:])
+            assert any(
+                from_start.startswith(hit["matched"], offset)
+                for offset in range(len(first_line))
+            )
 
     cleared = {entry.word for entry in entries if entry.status == "cleared"}
     assert not any(hit["term"] in cleared for hit in report["hits"])
     assert report["hit_count"] == len(report["hits"])
-    assert sum(report["files"].values()) == report["hit_count"]
+    assert sum(report["files"].values()) + len(path_hits) == report["hit_count"]
     for name in ("README.md", "SOURCES.md"):
-        category_hits = [hit for hit in report["hits"] if hit["file"] == name]
+        category_hits = [
+            hit
+            for hit in report["hits"]
+            if hit["file"] == name and hit["context"] != "path"
+        ]
         assert report["files"][name] == len(category_hits)
     assert report["counts_by_status"] == {
         status: sum(1 for hit in report["hits"] if hit["status"] == status)
@@ -197,7 +221,7 @@ def test_repository_itself(
     assert report["notes"] == [lexicon_filter.REVIEW_NOTE, lexicon_filter.WORD_FORMS_NOTE]
     assert report["counts_by_context"] == {
         context: sum(1 for hit in report["hits"] if hit["context"] == context)
-        for context in ("text", "code_block", "inline_code", "link", "heading", "code_file", "import")
+        for context in ("text", "code_block", "inline_code", "link", "heading", "code_file", "import", "path")
     }
     assert sum(report["counts_by_context"].values()) == report["hit_count"]
 

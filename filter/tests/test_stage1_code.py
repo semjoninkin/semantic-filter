@@ -36,9 +36,9 @@ def test_code_fixtures_match_expected(capsys: pytest.CaptureFixture[str]) -> Non
     assert report["python_files"] == 2
     assert report["markdown_files"] == 1
     assert list(report["files"]) == sorted(expected)
-    assert report["hits"] == [hit for name in sorted(expected) for hit in expected[name]]
+    assert [hit for hit in report["hits"] if hit["context"] != "path"] == [hit for name in sorted(expected) for hit in expected[name]]
     assert report["hits"]
-    sample = [hit for hit in report["hits"] if hit["file"] == "sample_identifiers.py"]
+    sample = [hit for hit in report["hits"] if hit["file"] == "sample_identifiers.py" and hit["context"] != "path"]
     assert sample == expected["sample_identifiers.py"]
     assert all(hit["context"] == "code_file" for hit in sample)
     assert all(hit["match_type"] in {"exact", "lemma", "stem"} for hit in report["hits"])
@@ -53,7 +53,7 @@ def test_code_fixtures_match_expected(capsys: pytest.CaptureFixture[str]) -> Non
 def test_identifiers_are_not_split() -> None:
     """camelCase and snake_case identifiers produce no hits."""
     report = code_report()
-    hits = [hit for hit in report["hits"] if hit["file"] == "sample_identifiers.py"]
+    hits = [hit for hit in report["hits"] if hit["file"] == "sample_identifiers.py" and hit["context"] != "path"]
     identifier_lines = {4, 5, 6, 7, 8, 9}
     source = (CODE / "sample_identifiers.py").read_text(encoding="utf-8").splitlines()
     assert source[3] == 'userName = "account"'
@@ -115,7 +115,7 @@ def test_default_scan_ignores_python() -> None:
     assert default_code["include_code"] is False
     assert default_code["python_files"] == 0
     assert list(default_code["files"]) == ["stoplist_prose.md"]
-    assert default_code["hits"] == expected["stoplist_prose.md"]
+    assert [hit for hit in default_code["hits"] if hit["context"] != "path"] == expected["stoplist_prose.md"]
 
     repository = lexicon_filter.build_words_report(REPO_ROOT, entries())
     assert repository["python_files"] == 0

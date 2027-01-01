@@ -29,7 +29,9 @@ def assert_exact_fixture(category: str) -> list[dict[str, object]]:
     report = lexicon_filter.build_words_report(FIXTURES / category, entries())
     assert list(report["files"]) == sorted(expected[category])
     actual = [
-        {**hit, "file": f"{category}/{hit['file']}"} for hit in report["hits"]
+        {**hit, "file": f"{category}/{hit['file']}"}
+        for hit in report["hits"]
+        if hit["context"] != "path"
     ]
     wanted = [
         hit
@@ -37,7 +39,8 @@ def assert_exact_fixture(category: str) -> list[dict[str, object]]:
         for hit in expected[category][name]
     ]
     assert actual == wanted
-    assert report["hit_count"] == len(wanted)
+    assert report["hit_count"] == len(wanted) + report["counts_by_context"]["path"]
+    assert sum(1 for hit in report["hits"] if hit["context"] == "path") == report["counts_by_context"]["path"]
     return actual
 
 
@@ -187,7 +190,7 @@ def test_reviews_baseline_is_applied() -> None:
     report = lexicon_filter.build_words_report(
         FIXTURES / "reviews", entries(), reviews
     )
-    assert report["hits"] == expected["reviews"]["reviews.md"]
+    assert [hit for hit in report["hits"] if hit["context"] != "path"] == expected["reviews"]["reviews.md"]
     assert report["counts_by_status"]["reviewed"] == 1
     reviewed = [hit for hit in report["hits"] if hit["status"] == "reviewed"]
     assert reviewed[0]["decision"] == "keep"

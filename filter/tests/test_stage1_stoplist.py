@@ -95,7 +95,7 @@ def test_imports_suggest_renaming_without_changing_files(tmp_path: Path) -> None
     report = json.loads(output.read_text(encoding="utf-8"))
     expected = json.loads((CODE / "expected.json").read_text(encoding="utf-8"))
     for name in before:
-        assert [hit for hit in report["hits"] if hit["file"] == name] == expected[name]
+        assert [hit for hit in report["hits"] if hit["file"] == name and hit["context"] != "path"] == expected[name]
         assert (CODE / name).read_bytes() == before[name]
 
     suggestions = [hit for hit in report["hits"] if "suggestion" in hit]
