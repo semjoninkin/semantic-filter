@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: CC0-1.0
 # CPU base Conda environment. Always required, and installed in CI.
-# Python packages come from filter/requirements.txt, the single pin list
-# shared with the pip-based CI jobs.
+# Every dependency is a conda-forge package pinned here.
+# pytorch is pinned with a CPU build string so the CPU build is selected.
+# conda-forge has no pytorch 2.16.0; 2.15.0 is the closest available version.
 name: semantic-filter
 channels:
   - conda-forge
   - nodefaults
 dependencies:
   - python=3.12.16
-  - pip=26.3.1
-  - pip:
-      - -r ../../filter/requirements.txt
+  - pyyaml=6.0.5
+  - pytest=9.2.0
+  - nltk=3.10.4
+  - spacy=3.8.21
+  - spacy-model-en_core_web_sm=3.8.0
+  - pytorch=2.15.0=cpu_generic_py312_he39f7a4_6
+  - transformers=5.27.1

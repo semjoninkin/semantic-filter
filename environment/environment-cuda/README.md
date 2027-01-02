@@ -8,7 +8,7 @@ The variant is selected manually with `--env semantic-filter-cuda`. Nothing dete
 
 | File | Purpose |
 | --- | --- |
-| [environment.yml](./environment.yml) | Conda environment `semantic-filter-cuda`: Python 3.12.16 and the pins of `filter/requirements.txt`, with the CUDA build `torch==2.16.0+cu132` in place of the CPU wheel |
+| [environment.yml](./environment.yml) | Conda environment `semantic-filter-cuda`: Python 3.12.16 and the same conda-forge packages as the CPU environment, with `pytorch=2.15.0` pinned to the CUDA build `cuda129_generic_py312_hb604262_206` |
 | [tests/](./tests/) | Placeholder for CUDA-specific tests |
 
 ## Setup

@@ -38,9 +38,11 @@ The names differ from the embeddings environments (`environment`, `environment-c
 
 ## Dependencies
 
-The CPU environment installs Python 3.12.16 and pip from conda-forge, then installs the pinned packages from [filter/requirements.txt](../filter/requirements.txt) through a pip `-r` entry. That file stays the single list of package pins, shared with the existing pip-based CI jobs.
+Every dependency is a conda-forge package pinned directly in the environment file, as in the embeddings layout. The CPU environment pins Python 3.12.16, `pyyaml=6.0.5`, `pytest=9.2.0`, `nltk=3.10.4`, `spacy=3.8.21`, `spacy-model-en_core_web_sm=3.8.0`, `pytorch=2.15.0` with the CPU build string `cpu_generic_py312_he39f7a4_6`, and `transformers=5.27.1`.
 
-The CUDA environment installs the same file, then replaces the CPU wheel of torch with `torch==2.16.0+cu132` from the PyTorch CUDA 13.2 wheel index. The torch version matches the CPU pin `2.16.0+cpu`.
+conda-forge does not publish PyTorch 2.16.0. The closest available version is 2.15.0, so both the CPU and CUDA environments pin 2.15.0.
+
+The CUDA environment pins the same packages, with `pytorch=2.15.0` and the CUDA build string `cuda129_generic_py312_hb604262_206`.
 
 The Metal environment is a scaffold with no dependencies yet.
 
@@ -61,8 +63,8 @@ bash environment/sync-conda-environments.sh
 
 ## CI
 
-A separate CI job creates `semantic-filter` from its YAML file, runs the existing test suite inside it, runs the sync script, and previews `semantic-filter-cuda` with a dry run. The existing pip-based jobs stay unchanged.
+CI creates `semantic-filter` from its YAML file with `mamba-org/setup-micromamba`. The existing jobs keep their names. A separate job runs the test suite inside that environment, runs the sync script, and previews `semantic-filter-cuda` with a dry run.
 
 ## Remaining work
 
-Dockerfiles for the CPU and CUDA variants are not included yet. The compiler toolchain script from the embeddings layout is not included, because the pinned packages are wheels. The Metal dependencies are not defined yet.
+Dockerfiles for the CPU and CUDA variants are not included yet. The compiler toolchain script from the embeddings layout is not included, because the pinned conda-forge packages are prebuilt. The Metal dependencies are not defined yet.
