@@ -17,20 +17,21 @@ read-only input and remain unchanged.
 
 ## Installation
 
-All dependencies are installed with pip from the pinned files
-`filter/requirements.txt`:
+All dependencies are conda-forge packages pinned in
+[environment/environment/environment.yml](../environment/environment/environment.yml).
+See [environment/README.md](../environment/README.md).
 
 ```bash
-python -m pip install -r filter/requirements.txt
+bash environment/environment/setup-environment.sh
 ```
 
 | Package | Version | Role |
 | --- | --- | --- |
-| `torch` | `2.16.0+cpu` | CPU-only build of PyTorch, from the official PyTorch CPU wheel index `https://download.pytorch.org/whl/cpu` |
+| `pytorch` | `2.15.0`, CPU build `cpu_generic_py312_he39f7a4_6` | CPU build of PyTorch from conda-forge |
 | `transformers` | `5.27.1` | Hugging Face library for the model passes |
 
-Both packages support Python 3.11 and later, including Python 3.12 in CI.
-Installing them downloads no model. Only `filter/lexer/inference.py` imports
+conda-forge does not publish PyTorch 2.16.0, so the environment pins 2.15.0.
+Installing the environment downloads no model. Only `filter/lexer/inference.py` imports
 transformers, and only when the model passes run with real models. CI runs the
 model passes only with a synthetic scorer and neither downloads nor runs any model.
 
@@ -40,7 +41,7 @@ model passes only with a synthetic scorer and neither downloads nor runs any mod
    excluding `.git` and the script's directory `filter/`, counting of lowercase
    word tokens, and matching against the local `words.yaml`. Stage 1 requires
    Python 3.11 or later. Discovery and dry runs need only the standard library;
-   word matching also requires the pinned packages in `filter/requirements.txt`.
+   word matching also requires the packages pinned in `environment/environment/environment.yml`.
 2. **Lexicon loading (planned):** download and loading of the three lexicons at
    run time into a cache directory.
 3. **Run and report (planned):** scoring of texts with the lexicons and RoBERTa,
@@ -550,7 +551,7 @@ The **Semantic Filter** workflow in
 targeting `main` and `staging`. It runs for
 every changed file, because the self-scan reads file names as well as the
 contents of several file types, and it also supports manual starts.
-With Python 3.12, it installs the pinned dependencies from `filter/requirements.txt`, compiles the script and tests,
+It creates the CPU Conda environment `semantic-filter` from `environment/environment/environment.yml`, compiles the script and tests,
 runs dry scans of the fixtures and this repository, matches this repository
 against `words.yaml`, and runs the tests. It uploads the reports and JUnit test
 results as workflow artifacts. CI is report-only: findings in the scanned texts

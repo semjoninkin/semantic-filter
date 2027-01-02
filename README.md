@@ -157,3 +157,5 @@ The run itself is small: a few hundred thousand words take minutes, at most abou
 ## Status
 
 Draft. Neither the lexicon filter nor the contextual embedding method has been run yet. The models and the neutral corpus are not chosen yet. Words marked `candidate` are still under discussion. Words marked `cleared` were reviewed and are not a problem; they are listed so that they are not reviewed again.
+
+- [environment/README.md](environment/README.md): Conda environments for CPU, CUDA, and Metal.

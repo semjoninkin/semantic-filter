@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: CC0-1.0
+# Placeholder for the Apple Silicon (macOS Metal / MPS) Conda environment.
+# Added on top of the CPU base environment. Not installed in CI.
+# Dependencies stay unspecified until the Metal setup is defined.
+name: semantic-filter-metal
+channels:
+  - conda-forge
+  - nodefaults
+dependencies: []

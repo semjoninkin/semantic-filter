@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        shell: bash
+        shell: bash -el {0}
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -30,18 +30,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Create the CPU Conda environment
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: filter/requirements.txt
+          environment-file: environment/environment/environment.yml
+          micromamba-version: "2.10.0-1"
+          cache-environment: true
+          cache-environment-key: micromamba-environment-validation-lexicon-filter-semantic-filter
 
       - name: Validate interpreter with CPython regression tests
         run: bash filter/validate_interpreter.sh
-
-      - name: Install pinned dependencies
-        run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
 
       - name: Compile lexicon filter and tests
         run: python -m py_compile filter/score_dictionaries.py filter/lexicon_filter.py filter/evaluate_gold.py filter/lexer/*.py filter/check_import_cycles.py filter/content_report.py filter/tests/test_stage1.py filter/tests/test_stage1_extensions.py filter/tests/test_stage1_code.py filter/tests/test_stage1_stoplist.py filter/tests/test_stage1_paths.py filter/tests/test_stage1_config.py filter/tests/test_stage1_soft.py filter/tests/test_gold_evaluation.py
@@ -379,7 +377,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        shell: bash
+        shell: bash -el {0}
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -388,15 +386,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Create the CPU Conda environment
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: filter/requirements.txt
-
-      - name: Install pinned dependencies
-        run: python -m pip install --disable-pip-version-check -r filter/requirements.txt
+          environment-file: environment/environment/environment.yml
+          micromamba-version: "2.10.0-1"
+          cache-environment: true
+          cache-environment-key: micromamba-environment-validation-lexicon-filter-dictionary-scoring
 
       - name: Cache downloaded dictionaries
         uses: actions/cache@v6
@@ -405,6 +401,7 @@ jobs:
           key: lexicons-${{ hashFiles('filter/lexicons.yaml') }}
 
       - name: Probe General Inquirer download
+        shell: bash
         run: |
           set -uo pipefail
           for url in \
@@ -434,3 +431,46 @@ jobs:
           name: dictionary-scores
           path: ${{ runner.temp }}/dictionary-scores/
           if-no-files-found: warn
+
+  conda-environment:
+    name: Conda CPU Environment
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout semantic-filter
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Create the CPU Conda environment
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
+        with:
+          environment-file: environment/environment/environment.yml
+          micromamba-version: "2.10.0-1"
+          cache-environment: true
+          cache-environment-key: micromamba-environment-validation-lexicon-filter-conda-environment
+
+      - name: Verify the CPU environment
+        run: |
+          set -euo pipefail
+          python -c 'import sys; assert sys.version.split()[0] == "3.12.16", sys.version; print(sys.version)'
+          python -c 'import yaml, pytest, nltk, spacy, torch, transformers; print(torch.__version__)'
+
+      - name: Run the test suite in the CPU environment
+        run: |
+          set -euo pipefail
+          python -m pytest -v -W error -p no:cacheprovider filter/tests --ignore=filter/fixtures/code
+
+      - name: Check declared Conda environments
+        run: |
+          set -euo pipefail
+          bash environment/sync-conda-environments.sh
+
+      - name: Preview the CUDA environment setup
+        run: |
+          set -euo pipefail
+          bash environment/environment/setup-environment.sh --env semantic-filter-cuda --dry-run --recreate
