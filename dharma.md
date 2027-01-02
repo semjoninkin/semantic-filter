@@ -44,8 +44,6 @@ If dharma is formalizable as a set of constraints, verification becomes **determ
 
 `models.yaml` in the repository root is the only place where the models and their passes are declared. Every selected entry that refers to the model pass runs as a separate sub-pass, in the order of that file.
 
-[environment/README.md](environment/README.md) is the canonical description of the development environment.
-
 ## Non-goals
 
 - Not rewriting or censoring scientific works.

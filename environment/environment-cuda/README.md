@@ -30,4 +30,4 @@ GitHub Actions CI runs on CPU-only runners. It installs only the CPU base enviro
 
 ## Remaining work
 
-Dockerfiles are planned as described in [../README.md](../README.md#planned-work).
+A CUDA Dockerfile is not included yet.

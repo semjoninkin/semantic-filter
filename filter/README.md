@@ -169,7 +169,7 @@ change hit statuses.
 ## Cleanup rules (report mode)
 
 `rules.yaml` in the repository root holds the deterministic cleanup rules
-described in `Dharma.md`. It is a mapping with one key, `rules`, whose value
+described in `dharma.md`. It is a mapping with one key, `rules`, whose value
 is a list of rules. The list starts empty, until rules are agreed. Each rule
 has these fields:
 
