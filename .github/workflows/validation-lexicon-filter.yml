@@ -541,4 +541,7 @@ jobs:
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
             docker tag semantic-filter-env:ci "${image}:latest"
             docker push "${image}:latest"
+            version="$(cat VERSION)"
+            docker tag semantic-filter-env:ci "${image}:${version}"
+            docker push "${image}:${version}"
           fi
