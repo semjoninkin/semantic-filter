@@ -12,15 +12,15 @@
   "python_files": 0,
   "include_code": false,
   "files": {
+    "DHARMA.md": 0,
     "README.md": 146,
     "SOURCES.md": 15,
-    "dharma.md": 0,
     "environment/README.md": 0,
-    "environment/environment/tests/README.md": 0,
     "environment/environment-cuda/README.md": 0,
     "environment/environment-cuda/tests/README.md": 0,
     "environment/environment-metal/README.md": 0,
-    "environment/environment-metal/tests/README.md": 0
+    "environment/environment-metal/tests/README.md": 0,
+    "environment/environment/tests/README.md": 0
   },
   "hit_count": 161,
   "counts_by_status": {
