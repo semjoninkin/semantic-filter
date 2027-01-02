@@ -28,4 +28,16 @@ if (( ${#modules[@]} == 0 )); then
   exit 1
 fi
 
+if python -c "import test.__main__" >/dev/null 2>&1; then
+  exec python -m test -j0 --timeout 600 "${modules[@]}"
+fi
+
+# conda-forge Python ships only a small part of the test package.
+# Load the matching CPython regression suite from the upstream source archive.
+py_version="$(python -c 'import sys; print(".".join(map(str, sys.version_info[:3])))')"
+suite_dir="$(mktemp -d)"
+archive="$suite_dir/Python-$py_version.tar.xz"
+curl -fsSL "https://www.python.org/ftp/python/$py_version/Python-$py_version.tar.xz" -o "$archive"
+tar -xJf "$archive" -C "$suite_dir" "Python-$py_version/Lib/test"
+export PYTHONPATH="$suite_dir/Python-$py_version/Lib${PYTHONPATH:+:$PYTHONPATH}"
 exec python -m test -j0 --timeout 600 "${modules[@]}"

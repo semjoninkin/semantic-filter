@@ -64,7 +64,7 @@ protect_branch() {
   local expected actual
 
   expected="$(jq -n --arg branch "$branch" --argjson app "$actions_app_id" '
-    ["Semantic Filter Tests and Dry Run", "Stage 2 Dictionary Scoring", "validate"]
+    ["Semantic Filter Tests and Dry Run", "Stage 2 Dictionary Scoring", "validate", "Conda CPU Environment", "Docker Image Build & Test (environment)"]
     + (if $branch == "main" then ["PR into main must come from staging"] else [] end)
     | {
         required_status_checks: {

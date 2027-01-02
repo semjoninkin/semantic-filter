@@ -8,24 +8,30 @@
   ],
   "stage": 1,
   "mode": "words",
-  "markdown_files": 3,
+  "markdown_files": 9,
   "python_files": 0,
   "include_code": false,
   "files": {
+    "DHARMA.md": 0,
     "README.md": 146,
     "SOURCES.md": 15,
-    "dharma.md": 0
+    "environment/README.md": 5,
+    "environment/environment/tests/README.md": 0,
+    "environment/environment-cuda/README.md": 2,
+    "environment/environment-cuda/tests/README.md": 0,
+    "environment/environment-metal/README.md": 0,
+    "environment/environment-metal/tests/README.md": 0
   },
-  "hit_count": 161,
+  "hit_count": 168,
   "counts_by_status": {
     "flagged": 0,
-    "needs_review": 161,
+    "needs_review": 168,
     "reviewed": 0
   },
   "counts_by_match_type": {
     "exact": 135,
     "lemma": 11,
-    "stem": 15
+    "stem": 22
   },
   "notes": [
     "README.md describes technical senses in the keep field and assigns the distinction between technical and other senses to review, but it defines no automatic rule for that distinction. Matches for entries with a keep field are therefore marked needs_review.",
@@ -33,9 +39,9 @@
   ],
   "counts_by_context": {
     "text": 158,
-    "code_block": 0,
-    "inline_code": 1,
-    "link": 2,
+    "code_block": 2,
+    "inline_code": 3,
+    "link": 5,
     "heading": 0,
     "code_file": 0,
     "import": 0
@@ -2131,6 +2137,97 @@
       "keep": "an argument or proof that rests on a source, a theorem or an axiom (relies on the axiom of choice)",
       "context": "text",
       "match_type": "exact",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "environment/README.md",
+      "line": 21,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tools",
+      "status": "needs_review",
+      "keep": null,
+      "context": "code_block",
+      "match_type": "stem",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "environment/README.md",
+      "line": 136,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tools",
+      "status": "needs_review",
+      "keep": null,
+      "context": "inline_code",
+      "match_type": "stem",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "environment/README.md",
+      "line": 136,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tools",
+      "status": "needs_review",
+      "keep": null,
+      "context": "link",
+      "match_type": "stem",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "environment/README.md",
+      "line": 136,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tools",
+      "status": "needs_review",
+      "keep": null,
+      "context": "inline_code",
+      "match_type": "stem",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "environment/README.md",
+      "line": 140,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tools",
+      "status": "needs_review",
+      "keep": null,
+      "context": "code_block",
+      "match_type": "stem",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "environment/environment-cuda/README.md",
+      "line": 13,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tools",
+      "status": "needs_review",
+      "keep": null,
+      "context": "link",
+      "match_type": "stem",
+      "decision": null,
+      "review_note": null
+    },
+    {
+      "file": "environment/environment-cuda/README.md",
+      "line": 13,
+      "term": "tool",
+      "category": "instrumentality",
+      "matched": "tools",
+      "status": "needs_review",
+      "keep": null,
+      "context": "link",
+      "match_type": "stem",
       "decision": null,
       "review_note": null
     }
