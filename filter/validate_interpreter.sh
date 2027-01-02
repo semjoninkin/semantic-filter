@@ -28,4 +28,9 @@ if (( ${#modules[@]} == 0 )); then
   exit 1
 fi
 
-exec python -m test -j0 --timeout 600 "${modules[@]}"
+if python -c "import test.__main__" >/dev/null 2>&1; then
+  exec python -m test -j0 --timeout 600 "${modules[@]}"
+fi
+
+# conda-forge Python ships the test package without test.__main__.
+exec python -m test.regrtest -j0 --timeout 600 "${modules[@]}"

@@ -35,7 +35,7 @@ jobs:
         with:
           environment-file: environment/environment/environment.yml
           micromamba-version: "2.10.0-1"
-          cache-environment: true
+          cache-environment: false
 
       - name: Validate interpreter with CPython regression tests
         run: bash filter/validate_interpreter.sh
@@ -390,7 +390,7 @@ jobs:
         with:
           environment-file: environment/environment/environment.yml
           micromamba-version: "2.10.0-1"
-          cache-environment: true
+          cache-environment: false
 
       - name: Cache downloaded dictionaries
         uses: actions/cache@v6
@@ -399,6 +399,7 @@ jobs:
           key: lexicons-${{ hashFiles('filter/lexicons.yaml') }}
 
       - name: Probe General Inquirer download
+        shell: bash
         run: |
           set -uo pipefail
           for url in \
@@ -448,7 +449,7 @@ jobs:
         with:
           environment-file: environment/environment/environment.yml
           micromamba-version: "2.10.0-1"
-          cache-environment: true
+          cache-environment: false
 
       - name: Verify the CPU environment
         run: |
