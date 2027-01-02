@@ -144,6 +144,7 @@ bash environment/environment-cuda/install-gpu-tools.sh --dry-run
 
 - Paths are under `environment/` instead of `bootstrap/environment/`, and the Conda environment names are `semantic-filter` and `semantic-filter-cuda`.
 - The runtime checks inside the images assert the packages pinned here. embeddings checks mpmath, Pillow, and SageMath, which this repository does not use.
+- The CPU image also installs `git`, which embeddings does not. Two tests in `filter/tests` create temporary Git repositories with `git init`, and the filter asks Git which untracked files are ignored.
 - The default command of the CPU image runs `python -m pytest -v -W error -p no:cacheprovider filter/tests --ignore=filter/fixtures/code`, the same suite CI runs.
 - The CUDA image uses the CUDA 12.9 base image, as described above.
 - The Docker actions in CI are pinned by commit SHA, matching the micromamba action in the other jobs. embeddings pins them by version tag.

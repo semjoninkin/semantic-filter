@@ -25,6 +25,7 @@ RUN apt-get update && \
       make \
       pkg-config \
       ninja-build \
+      git \
       ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
