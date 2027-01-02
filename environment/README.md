@@ -26,7 +26,7 @@ environment/
 
 The CPU base `semantic-filter` is always required. GPU variants are added on top of it. They never replace it.
 
-| Target hardware | Conda environments |
+| Hardware | Conda environments |
 | --- | --- |
 | CPU only | `semantic-filter` |
 | NVIDIA CUDA GPU (Linux) | `semantic-filter` and `semantic-filter-cuda` |

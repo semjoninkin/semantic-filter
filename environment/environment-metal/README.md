@@ -4,7 +4,7 @@
 
 Placeholder for Apple Silicon Macs with the Metal / MPS backends. Add it on top of the CPU base environment in [../environment/](../environment/).
 
-Linux containers do not expose the Apple Metal GPU, so this variant targets a native macOS Conda setup and has no Dockerfile.
+Linux containers do not expose the Apple Metal GPU, so this variant is for a native macOS Conda setup and has no Dockerfile.
 
 | File | Purpose |
 | --- | --- |
