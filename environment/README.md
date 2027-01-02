@@ -114,7 +114,7 @@ docker run --rm semantic-filter-env
 docker run --rm -it semantic-filter-env micromamba run -n semantic-filter bash
 ```
 
-GitHub Actions CI builds this image as `semantic-filter-env:ci`, runs the same default command inside the container, scans the built image for verified secrets with TruffleHog, and on `push` publishes it to the GitHub Container Registry under the repository name.
+GitHub Actions CI builds this image as `semantic-filter-env:ci`, runs the same default command inside the container, scans the built image for verified secrets with TruffleHog, and on `push` publishes it to the GitHub Container Registry under the repository name with the commit SHA as its tag. The `latest` tag is moved only by a push to `main`.
 
 ### CUDA Docker image
 
@@ -149,3 +149,4 @@ bash environment/environment-cuda/install-gpu-tools.sh --dry-run
 - The CUDA image is built on the CUDA 12.9 base image, as described above.
 - The Docker actions in CI are pinned by commit SHA, matching the micromamba action in the other jobs. embeddings pins them by version tag.
 - Base images are pinned by tag, as in embeddings, not by digest.
+- embeddings moves the `latest` image tag on a push to any branch. Here only a push to `main` moves it, so `latest` always points to an image built from `main`.
