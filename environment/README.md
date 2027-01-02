@@ -81,7 +81,7 @@ bash environment/sync-conda-environments.sh
 
 ## CI
 
-The workflows [.github/workflows/validation-lexicon-filter.yml](../.github/workflows/validation-lexicon-filter.yml) and [.github/workflows/validate.yml](../.github/workflows/validate.yml) install the CPU environment from [environment/environment.yml](./environment/environment.yml) with `mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39` (v3.2.1) and micromamba `2.10.0-1`. Environment caching is disabled.
+The workflows [.github/workflows/validation-lexicon-filter.yml](../.github/workflows/validation-lexicon-filter.yml) and [.github/workflows/validate.yml](../.github/workflows/validate.yml) install the CPU environment from [environment/environment.yml](./environment/environment.yml) with `mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39` (v3.2.1) and micromamba `2.10.0-1`. Environment caching is enabled, with a separate cache key for each job.
 
 | Job | Environment checks |
 | --- | --- |

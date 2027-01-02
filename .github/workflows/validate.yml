@@ -13,7 +13,8 @@ jobs:
         with:
           environment-file: environment/environment/environment.yml
           micromamba-version: "2.10.0-1"
-          cache-environment: false
+          cache-environment: true
+          cache-environment-key: micromamba-environment-validate-validate
       - name: Check YAML and compile patterns
         run: |
           python - <<'PY'

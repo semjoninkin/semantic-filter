@@ -35,7 +35,8 @@ jobs:
         with:
           environment-file: environment/environment/environment.yml
           micromamba-version: "2.10.0-1"
-          cache-environment: false
+          cache-environment: true
+          cache-environment-key: micromamba-environment-validation-lexicon-filter-semantic-filter
 
       - name: Validate interpreter with CPython regression tests
         run: bash filter/validate_interpreter.sh
@@ -390,7 +391,8 @@ jobs:
         with:
           environment-file: environment/environment/environment.yml
           micromamba-version: "2.10.0-1"
-          cache-environment: false
+          cache-environment: true
+          cache-environment-key: micromamba-environment-validation-lexicon-filter-dictionary-scoring
 
       - name: Cache downloaded dictionaries
         uses: actions/cache@v6
@@ -449,7 +451,8 @@ jobs:
         with:
           environment-file: environment/environment/environment.yml
           micromamba-version: "2.10.0-1"
-          cache-environment: false
+          cache-environment: true
+          cache-environment-key: micromamba-environment-validation-lexicon-filter-conda-environment
 
       - name: Verify the CPU environment
         run: |
