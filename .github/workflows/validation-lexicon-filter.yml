@@ -474,3 +474,71 @@ jobs:
         run: |
           set -euo pipefail
           bash environment/environment/setup-environment.sh --env semantic-filter-cuda --dry-run --recreate
+
+  docker-validation:
+    name: Docker Image Build & Test (environment)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout semantic-filter
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build CPU Docker image from environment/environment.yml
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: environment/environment/Dockerfile
+          tags: semantic-filter-env:ci
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          load: true
+          push: false
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Show built image size
+        run: docker images semantic-filter-env:ci
+
+      - name: Run the filter test suite inside container
+        run: |
+          set -euo pipefail
+          docker run --rm semantic-filter-env:ci
+
+      - name: Scan built image for secrets with TruffleHog
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/trufflesecurity/trufflehog:3.101.0 \
+            docker --image docker://semantic-filter-env:ci \
+            --results=verified \
+            --fail \
+            --fail-on-scan-errors \
+            --no-update
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and push tested image to GHCR
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker tag semantic-filter-env:ci "${image}:${GITHUB_SHA}"
+          docker push "${image}:${GITHUB_SHA}"
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            docker tag semantic-filter-env:ci "${image}:latest"
+            docker push "${image}:latest"
+          fi

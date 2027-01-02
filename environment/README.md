@@ -9,12 +9,16 @@ environment/
 ├── README.md
 ├── sync-conda-environments.sh                 # shared; checks */environment.yml
 ├── environment/
-│   ├── environment.yml                        # name: semantic-filter (CPU, installed in CI)
+│   ├── environment.yml                        # name: semantic-filter (CPU, installed in CI and Docker)
+│   ├── Dockerfile
 │   ├── setup-environment.sh
+│   ├── install-toolchain.sh
 │   └── tests/
 ├── environment-cuda/
 │   ├── environment.yml                        # name: semantic-filter-cuda (NVIDIA CUDA, not installed in CI)
+│   ├── Dockerfile                             # nvidia/cuda:12.9.2-cudnn-runtime-ubuntu22.04 + micromamba 2.10.0
 │   ├── README.md
+│   ├── install-gpu-tools.sh
 │   └── tests/
 └── environment-metal/
     ├── environment.yml                        # name: semantic-filter-metal (Apple Silicon placeholder)
@@ -89,11 +93,60 @@ The workflows [.github/workflows/validation-lexicon-filter.yml](../.github/workf
 | Stage 2 Dictionary Scoring | Scores dictionaries in `semantic-filter` |
 | validate | Checks `words.yaml` in `semantic-filter` |
 | Conda CPU Environment | Runs the test suite in `semantic-filter`, runs `sync-conda-environments.sh`, and runs the setup dry run for `semantic-filter-cuda` |
+| Docker Image Build & Test (environment) | Builds the CPU image from [environment/Dockerfile](./environment/Dockerfile), runs the filter test suite inside the container, and scans the image for verified secrets |
 
 CI never installs `semantic-filter-cuda` or `semantic-filter-metal`. The CUDA variant appears in CI only as a dry run of the setup script.
 
 The conda-forge Python package omits most of the CPython regression suite. The interpreter check `filter/validate_interpreter.sh` downloads the matching CPython source archive from python.org to run those regression tests.
 
-## Planned work
+## Docker images
 
-Dockerfiles and the scripts that install system and GPU programs are planned for a separate branch after this one is merged.
+The Docker layout follows embeddings. The repository root also contains [`.dockerignore`](../.dockerignore).
+
+### CPU Docker image
+
+[`environment/Dockerfile`](./environment/Dockerfile) builds the CPU container image from `mambaorg/micromamba:2.10.0-debian13-slim` and [`environment/environment.yml`](./environment/environment.yml). It installs the same native build software as [`install-toolchain.sh`](./environment/install-toolchain.sh), verifies Python `3.12.16`, the CPU build of PyTorch `2.15.0`, transformers `5.27.1`, and spaCy `3.8.21` with `en_core_web_sm`, and defines a healthcheck. Its default command runs the filter test suite:
+
+```bash
+docker build -f environment/environment/Dockerfile -t semantic-filter-env .
+docker run --rm semantic-filter-env
+# Override the default command, for example to open a shell:
+docker run --rm -it semantic-filter-env micromamba run -n semantic-filter bash
+```
+
+GitHub Actions CI builds this image as `semantic-filter-env:ci`, runs the same default command inside the container, scans the built image for verified secrets with TruffleHog, and on `push` publishes it to the GitHub Container Registry under the repository name with the commit SHA as its tag. The `latest` tag is moved only by a push to `main`.
+
+### CUDA Docker image
+
+[`environment-cuda/Dockerfile`](./environment-cuda/Dockerfile) builds a GPU container image from `nvidia/cuda:12.9.2-cudnn-runtime-ubuntu22.04` and [`environment-cuda/environment.yml`](./environment-cuda/environment.yml). The CUDA 12.9 base matches the conda-forge `pytorch` build `cuda129_generic_py312_hb604262_206`. the embeddings CUDA image is based on `nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04`, because its CUDA environment pins `pytorch-cuda=12.4`. micromamba `2.10.0` is copied from the CPU base image, and the environment is created with `CONDA_OVERRIDE_CUDA="12.9"`. The build checks Python `3.12.16`, PyTorch `2.15.0`, and a CUDA build version starting with `12.9`. The default command prints the Python and PyTorch versions and CUDA availability. The CUDA image is not built or run by CI, because the GitHub-hosted runners are CPU-only.
+
+```bash
+docker build -f environment/environment-cuda/Dockerfile -t semantic-filter-env-cuda .
+docker run --rm --gpus all semantic-filter-env-cuda
+```
+
+Running with GPU access requires an NVIDIA GPU host and the NVIDIA Container Toolkit. The build itself does not require a GPU.
+
+### Apple Silicon / Metal
+
+Linux containers cannot access the Apple Metal GPU, so [environment-metal/](./environment-metal/) has no Dockerfile, as in embeddings.
+
+### System and GPU programs
+
+[`environment/install-toolchain.sh`](./environment/install-toolchain.sh) installs the native build packages (`gcc`, `g++`, `clang`, `gfortran`, `cmake`, `make`, `pkg-config`, `ninja-build`) on Debian with `apt` and then checks each program with `--version`. [`environment-cuda/install-gpu-tools.sh`](./environment-cuda/install-gpu-tools.sh) optionally installs `nvidia-smi` on a Debian host that has an NVIDIA GPU, and exits `0` when no NVIDIA GPU is detected. Both scripts support `--dry-run`. Unlike embeddings, CI does not run `install-gpu-tools.sh`; the Conda CPU Environment job keeps the checks it already had.
+
+```bash
+bash environment/environment/install-toolchain.sh --dry-run
+bash environment/environment-cuda/install-gpu-tools.sh --dry-run
+```
+
+### Differences from embeddings
+
+- Paths are under `environment/` instead of `bootstrap/environment/`, and the Conda environment names are `semantic-filter` and `semantic-filter-cuda`.
+- The runtime checks inside the images assert the packages pinned here. embeddings checks mpmath, Pillow, and SageMath, which this repository does not include.
+- The CPU image also installs `git`, which embeddings does not. Two tests in `filter/tests` create temporary Git repositories with `git init`, and the filter asks Git which untracked files are ignored.
+- The default command of the CPU image runs `python -m pytest -v -W error -p no:cacheprovider filter/tests --ignore=filter/fixtures/code`, the same suite CI runs.
+- The CUDA image is built on the CUDA 12.9 base image, as described above.
+- The Docker actions in CI are pinned by commit SHA, matching the micromamba action in the other jobs. embeddings pins them by version tag.
+- Base images are pinned by tag, as in embeddings, not by digest.
+- embeddings moves the `latest` image tag on a push to any branch. Here only a push to `main` moves it, so `latest` always points to an image built from `main`.
