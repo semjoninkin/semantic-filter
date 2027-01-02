@@ -24,6 +24,8 @@ All dependencies are installed with pip from the pinned files
 python -m pip install -r filter/requirements.txt
 ```
 
+The same pins can be installed into the Conda environment `semantic-filter`. See [environment/README.md](../environment/README.md).
+
 | Package | Version | Role |
 | --- | --- | --- |
 | `torch` | `2.16.0+cpu` | CPU-only build of PyTorch, from the official PyTorch CPU wheel index `https://download.pytorch.org/whl/cpu` |

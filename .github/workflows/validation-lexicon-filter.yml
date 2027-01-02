@@ -434,3 +434,45 @@ jobs:
           name: dictionary-scores
           path: ${{ runner.temp }}/dictionary-scores/
           if-no-files-found: warn
+
+  conda-environment:
+    name: Conda CPU Environment
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout semantic-filter
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Create the CPU Conda environment
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
+        with:
+          environment-file: environment/environment/environment.yml
+          micromamba-version: "2.10.0-1"
+          cache-environment: true
+
+      - name: Verify the CPU environment
+        run: |
+          set -euo pipefail
+          python -c 'import sys; assert sys.version.split()[0] == "3.12.16", sys.version; print(sys.version)'
+          python -c 'import yaml, pytest, nltk, spacy, torch, transformers; print(torch.__version__)'
+
+      - name: Run the test suite in the CPU environment
+        run: |
+          set -euo pipefail
+          python -m pytest -v -W error -p no:cacheprovider filter/tests --ignore=filter/fixtures/code
+
+      - name: Check declared Conda environments
+        run: |
+          set -euo pipefail
+          bash environment/sync-conda-environments.sh
+
+      - name: Preview the CUDA environment setup
+        run: |
+          set -euo pipefail
+          bash environment/environment/setup-environment.sh --env semantic-filter-cuda --dry-run --recreate

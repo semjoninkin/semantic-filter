@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: CC0-1.0
+# NVIDIA CUDA Conda environment, added on top of the CPU base environment.
+# Not installed in CI. CI only previews its setup with a dry run.
+# The shared pins come from filter/requirements.txt. That file selects the
+# CPU wheel of torch, so the last pip entry replaces it with the CUDA build
+# of the same torch version.
+name: semantic-filter-cuda
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12.16
+  - pip=26.3.1
+  - pip:
+      - -r ../../filter/requirements.txt
+      - --extra-index-url https://download.pytorch.org/whl/cu132
+      - --force-reinstall
+      - --no-deps
+      - torch==2.16.0+cu132

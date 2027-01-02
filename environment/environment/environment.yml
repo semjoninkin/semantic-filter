@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: CC0-1.0
+# CPU base Conda environment. Always required, and installed in CI.
+# Python packages come from filter/requirements.txt, the single pin list
+# shared with the pip-based CI jobs.
+name: semantic-filter
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12.16
+  - pip=26.3.1
+  - pip:
+      - -r ../../filter/requirements.txt

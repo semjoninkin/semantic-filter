@@ -153,6 +153,7 @@ The run itself is small: a few hundred thousand words take minutes, at most abou
 - [words.yaml](words.yaml): the word list.
 - [SOURCES.md](SOURCES.md): external sources and links.
 - [LICENSE](LICENSE): CC0 1.0.
+- [environment/README.md](environment/README.md): Conda environments for CPU, CUDA, and Metal.
 
 ## Status
 
